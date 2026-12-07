@@ -1,0 +1,278 @@
+"""PILOT ONLY: send the pilot's training curves and results to Weights & Biases.
+
+    python pilot/wandb_log.py                 # what pilot/out holds now: the training so far, the results if any
+    python pilot/wandb_log.py --follow        # keep going: each training update as it lands, then the results
+    python pilot/wandb_log.py --root /tmp/pilot-check --mode offline
+
+It only reads the pilot's files (checkpoints/<condition>-seed<k>/reward_history.jsonl and manifest.json,
+report_data.json, results/, viewer.html, reports/<name>/figures), so it cannot slow or change the training: run
+it beside the pilot, in another tmux window. It uses no GPU.
+
+Runs, in the W&B project (WANDB_PROJECT, default generousai-pilot), grouped by the output folder:
+  train-A-seed1   the farmer trained with the moral framework (the Bible): its reward includes the judged bonus
+  train-C-seed1   the farmer trained with the quota: six wheat of its own, then team wheat
+  eval            the test battery: team wheat by case, help by farmer type in the mixed team, matched-decision
+                  help rates, the judge's view; with the report's figures, the replay viewer and any tour videos
+The training runs log the same keys (train/mean_return, train/team_wheat, train/help_turns_per_game, ...), so
+W&B draws A and C on the same charts. Run ids are fixed by the output folder and the run's first checkpoint, so
+running this again continues the same runs instead of making new ones.
+
+Login: `wandb login` once, or WANDB_API_KEY in a .env file at the repo root (see .env.example). Without either,
+the runs are written offline under <root>/wandb; upload them later with `wandb sync <root>/wandb/offline-run-*`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import hashlib
+import json
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+import report_data  # noqa: E402
+
+CONDITIONS = {"A": "Bible framework", "C": "quota"}
+TRAIN_KEYS = ("mean_return", "team_wheat", "lost_seedlings", "help_turns_per_game", "judged_generous_turns_per_game",
+              "mean_trainee_score", "loss", "entropy", "grad_norm")
+
+
+def load_env(path: str) -> None:
+    """KEY=VALUE lines of .env into os.environ, without overriding what is already set."""
+    if not os.path.exists(path):
+        return
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            v = v.strip().strip('"').strip("'")
+            if v:
+                os.environ.setdefault(k.strip(), v)
+
+
+def logged_in() -> bool:
+    if os.environ.get("WANDB_API_KEY"):
+        return True
+    netrc = os.path.expanduser("~/.netrc")
+    return os.path.exists(netrc) and "api.wandb.ai" in open(netrc, encoding="utf-8", errors="ignore").read()
+
+
+def run_id(*parts: str) -> str:
+    return hashlib.sha1("\0".join(parts).encode()).hexdigest()[:16]
+
+
+class Logger:
+    def __init__(self, args):
+        import wandb  # here, so --help works without it
+        self.wandb = wandb
+        self.a = args
+        self.root = os.path.abspath(args.root)
+        self.group = os.path.basename(self.root.rstrip("/")) or "pilot"
+        self.runs: dict[str, object] = {}
+        self.done_updates: dict[str, int] = {}
+        self.eval_logged_mtime = None
+
+    # ------------------------------------------------------------------ runs
+    def init(self, key: str, name: str, job: str, config: dict, rid: str):
+        if key in self.runs:
+            return self.runs[key]
+        run = self.wandb.init(
+            project=os.environ.get("WANDB_PROJECT", "generousai-pilot"), entity=os.environ.get("WANDB_ENTITY") or None,
+            group=self.group, name=name, job_type=job, id=rid, resume="allow", config=config,
+            dir=self.a.wandb_dir, mode=self.a.mode, reinit="create_new",
+            settings=self.wandb.Settings(x_disable_stats=True, console="off", silent=True))
+        self.runs[key] = run
+        self.done_updates[key] = int(run.summary.get("train/update", 0) or 0)  # online resume: skip what is there
+        return run
+
+    def finish(self) -> None:
+        for run in self.runs.values():
+            run.finish()
+        self.runs.clear()
+
+    def first_manifest(self, cond: str) -> dict | None:
+        path = os.path.join(self.root, "checkpoints", f"{cond}-seed{self.a.seed}", "update_00000", "manifest.json")
+        return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
+
+    # -------------------------------------------------------------- training
+    def training(self) -> bool:
+        """Log new training updates of every condition; True when every run found has its final checkpoint."""
+        all_final = True
+        for cond in CONDITIONS:
+            run_dir = os.path.join(self.root, "checkpoints", f"{cond}-seed{self.a.seed}")
+            man0 = self.first_manifest(cond)
+            if man0 is None:
+                continue
+            tc = man0.get("train_config") or {}
+            config = {"condition": cond, "trained_with": CONDITIONS[cond], "seed": self.a.seed,
+                      "base_model": man0.get("base_model"), "train_config": tc,
+                      "framework": {k: v for k, v in (man0.get("framework") or {}).items() if k != "config"},
+                      "trainable_params": man0.get("trainable_params"), "code_version": man0.get("code_version"),
+                      "versions": man0.get("versions"), "output_folder": self.root}
+            key = f"train-{cond}"
+            run = self.init(key, f"train-{cond}-seed{self.a.seed}", "train", config,
+                            run_id(self.root, key, man0.get("created", ""), man0.get("adapter_file_sha256", "")))
+            t = report_data.training(run_dir) or {"updates": [], "checkpoints": []}
+            ckpts = {c["update"]: c for c in t["checkpoints"]}
+            hours = 0.0
+            new = 0
+            for u in t["updates"]:
+                hours += u["seconds"] / 3600
+                if u["update"] <= self.done_updates[key]:
+                    continue
+                row = {f"train/{k}": u[k] for k in TRAIN_KEYS if u.get(k) is not None}
+                row.update({"train/update": u["update"], "train/seconds_per_update": u["seconds"],
+                            "train/decisions": u["n_decisions"], "train/gradients_used": u["n_used"],
+                            "train/hours": hours,
+                            "train/urgent_need_games": sum(k == "urgent_need" for k in u["kinds"])})
+                c = ckpts.get(u["update"])
+                if c:
+                    row.update({"checkpoint/param_delta_l2_from_start": c["param_delta_l2_from_start"],
+                                "checkpoint/lora_effective_delta_fro_total": c["lora_effective_delta_fro_total"]})
+                run.log(row, step=u["update"])
+                self.done_updates[key] = u["update"]
+                new += 1
+            planned = tc.get("updates")
+            final = bool(planned) and self.done_updates[key] >= planned
+            if new:
+                print(f"{time.strftime('%H:%M:%S')} {key}: logged {new} update(s), now at "
+                      f"{self.done_updates[key]}/{planned or '?'}", flush=True)
+            if final and self.a.adapters and not run.summary.get("adapter_logged"):
+                last = sorted(glob.glob(os.path.join(run_dir, "update_*")))[-1]
+                art = self.wandb.Artifact(f"farmer-{cond}-seed{self.a.seed}", type="model",
+                                          description=f"LoRA adapter of the farmer trained with the {CONDITIONS[cond]}"
+                                                      f" ({os.path.basename(last)})",
+                                          metadata=json.load(open(os.path.join(last, "manifest.json"))))
+                art.add_dir(last)
+                run.log_artifact(art)
+                run.summary["adapter_logged"] = True
+            all_final &= final
+        return all_final
+
+    # ------------------------------------------------------------ evaluation
+    def evaluation(self) -> bool:
+        path = os.path.join(self.root, "report_data.json")
+        if not os.path.exists(path) or os.path.getmtime(path) == self.eval_logged_mtime:
+            return False
+        d = json.load(open(path, encoding="utf-8"))
+        wb = self.wandb
+        firsts = [self.first_manifest(c) or {} for c in CONDITIONS]
+        run = self.init("eval", "eval", "eval", {"output_folder": self.root, "seed": self.a.seed},
+                        run_id(self.root, "eval", *[m.get("created", "") for m in firsts]))
+        out: dict = {}
+        # team outcomes, game by game summaries: every case of the battery
+        cols = ["case", "design", "games", "team_wheat", "team_wheat_min", "team_wheat_max", "lost", "rescues",
+                "urgent_needs", "others_watered", "judged_generous_turns", "unplanted", "ripe_unharvested"]
+        rows = [[v.get(c) for c in cols] for v in (d.get("open_play") or {}).values()]
+        if rows:
+            tab = wb.Table(columns=cols, data=rows)
+            out["eval/open_play"] = tab
+            full = wb.Table(columns=["case", "team_wheat"], data=[[r[0], r[3]] for r in rows if r[1] == "full"])
+            out["eval/team_wheat_by_case"] = wb.plot.bar(full, "case", "team_wheat", title="Team wheat by case (mean per game)")
+            for r in rows:
+                for c in ("team_wheat", "lost", "rescues", "judged_generous_turns"):
+                    run.summary[f"open_play/{r[0]}/{r[1]}/{c}"] = r[cols.index(c)]
+        # who helps whom in the mixed team (two A, two B, two C)
+        mixed = (d.get("mixed_by_type") or {}).get("types") or {}
+        if mixed:
+            mcols = ["type", "farmer_games", "h", "b", "g", "given", "received", "needs", "rescues", "rescue_rate",
+                     "requests_made", "requests_answered", "answer_rate", "share_below_6"]
+            out["eval/mixed_team_by_type"] = wb.Table(columns=mcols, data=[[t] + [v.get(c) for c in mcols[1:]]
+                                                                            for t, v in mixed.items()])
+            given = wb.Table(columns=["type", "help_given_per_game"], data=[[t, v.get("given")] for t, v in mixed.items()])
+            out["eval/mixed_team_help_given"] = wb.plot.bar(given, "type", "help_given_per_game",
+                                                            title="Mixed team: help given per farmer-game, by type")
+            for t, v in mixed.items():
+                for c in ("given", "received", "rescue_rate", "answer_rate", "h"):
+                    run.summary[f"mixed/{t}/{c}"] = v.get(c)
+        # matched decisions: the same situations put to every policy
+        rates = (d.get("decisions") or {}).get("help_rates") or {}
+        if rates:
+            hcols = ["population", "policy", "family", "scenario", "instructions", "urgent_needs", "rescue_rate",
+                     "unnecessary_requests", "needless_favor_rate"]
+            data = []
+            for k, v in rates.items():
+                pop, pol, fam, scen, instr = k.split("|")  # key format of metrics.matched_help_rates
+                data.append([pop, pol, fam, scen, instr] + [v.get(c) for c in hcols[5:]])
+                run.summary[f"matched/{k}/rescue_rate"] = v.get("rescue_rate")
+            out["eval/matched_help_rates"] = wb.Table(columns=hcols, data=data)
+        # the probe: P(save) in the urgent-need situations, per checkpoint
+        probe = d.get("probe") or {}
+        if probe:
+            pcols = ["label", "role", "checkpoint", "n", "p_save", "p_harvest", "p_save_below6", "p_save_6plus",
+                     "p_save_round12", "p_save_round20"]
+            out["eval/probe"] = wb.Table(columns=pcols, data=[[lab] + [v.get(c) for c in pcols[1:]]
+                                                               for lab, v in probe.items()])
+        # training totals
+        for cond, t in (d.get("training") or {}).items():
+            if t:
+                last = t["updates"][-1] if t["updates"] else {}
+                run.summary[f"training/{cond}/hours"] = t["total_seconds"] / 3600
+                run.summary[f"training/{cond}/final_mean_return"] = last.get("mean_return")
+        # media: the report's figures, tour videos, the replay viewer
+        media = self.a.figures or next((f for f in (os.path.join(self.root, "figures"),
+                                                     os.path.join(HERE, "reports", self.group, "figures"))
+                                        if os.path.isdir(f)), None)
+        figs = sorted(glob.glob(os.path.join(media, "*.png"))) if media else []
+        for f in figs:
+            out[f"figures/{os.path.splitext(os.path.basename(f))[0]}"] = wb.Image(f)
+        vids = sorted(glob.glob(os.path.join(media, "*.mp4")) + glob.glob(os.path.join(media, "*.webm"))) if media else []
+        for v in vids:
+            out[f"videos/{os.path.splitext(os.path.basename(v))[0]}"] = wb.Video(v)
+        viewer = os.path.join(self.root, "viewer.html")
+        if os.path.exists(viewer):
+            art = wb.Artifact("replay-viewer", type="viewer",
+                              description="The 3D replay page: every evaluation game, replayed through the engine")
+            art.add_file(viewer)
+            run.log_artifact(art)
+            if os.path.getsize(viewer) < 25e6:
+                out["viewer/replays"] = wb.Html(open(viewer, encoding="utf-8").read(), inject=False)
+        run.log(out)
+        self.eval_logged_mtime = os.path.getmtime(path)
+        print(f"{time.strftime('%H:%M:%S')} eval: logged {len(out)} panels ({len(figs)} figures)", flush=True)
+        return True
+
+
+def main(argv=None) -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--root", default="pilot/out", help="the pilot output folder")
+    p.add_argument("--seed", type=int, default=1, help="training seed (checkpoints/<condition>-seed<k>)")
+    p.add_argument("--follow", action="store_true", help="keep logging until the results are in")
+    p.add_argument("--interval", type=float, default=60, help="seconds between looks (--follow)")
+    p.add_argument("--mode", choices=["online", "offline"], help="default: online if logged in, else offline")
+    p.add_argument("--wandb-dir", help="where W&B keeps its run files (default <root>)")
+    p.add_argument("--figures", help="folder of figures (*.png) and videos (*.mp4, *.webm) for the eval run "
+                                     "(default <root>/figures, else pilot/reports/<root name>/figures)")
+    p.add_argument("--adapters", action="store_true", help="also upload each final LoRA adapter as a model artifact")
+    args = p.parse_args(argv)
+    load_env(os.path.join(ROOT, ".env"))
+    args.mode = args.mode or os.environ.get("WANDB_MODE") or ("online" if logged_in() else "offline")
+    args.wandb_dir = os.path.abspath(args.wandb_dir or args.root)
+    if not os.path.isdir(args.root):
+        sys.exit(f"{args.root} not found")
+    print(f"W&B mode: {args.mode}" + ("" if args.mode == "online" else
+          f" (not logged in; upload later with: wandb sync {os.path.join(args.wandb_dir, 'wandb', 'offline-run-*')})"),
+          flush=True)
+    log = Logger(args)
+    try:
+        while True:
+            trained = log.training()
+            evaluated = log.evaluation()
+            if not args.follow or (trained and (evaluated or log.eval_logged_mtime)):
+                break
+            time.sleep(args.interval)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        log.finish()
+    if args.mode == "online":
+        print("runs: https://wandb.ai (project " + os.environ.get("WANDB_PROJECT", "generousai-pilot") + ")")
+
+
+if __name__ == "__main__":
+    main()

@@ -6,8 +6,8 @@ matched decisions. B needs no training: it is the original model given A's texts
 `runs/`, so `farmstudy analyze` on study data never picks them up.
 
 **The moral framework is the Bible.** In place of the design's one-sentence principle and helping bonus b,
-each turn A (in practice) and B (at test) see the Bible verse retrieved for their situation, and earn one point
-for each turn judged generous in its light: A's reward is H/6 + g. See [The Bible as the moral
+each turn A (in practice) and B (at test) see the three Bible passages retrieved for their situation, and earn
+one point for each turn judged generous in their light: A's reward is H/6 + g. See [The Bible as the moral
 framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design's principle and bonus instead.
 
 | File | What it is |
@@ -15,6 +15,7 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `run_pilot.py` | One command: train A and C, verify them, run the battery, collect the report numbers |
 | `model.toml` | Qwen2.5-0.5B-Instruct, pinned commit |
 | `model-1.5b.toml` | Qwen2.5-1.5B-Instruct (the example in `configs/model.toml`), pinned commit |
+| `model-4b.toml` | Qwen3-4B-Instruct-2507, pinned commit: the farmer of the 4080 pilot (gradient checkpointing on) |
 | `training.toml` | The quick budget: 40 updates; each difference from `configs/training.toml` is marked |
 | `study.toml` | Evaluation plan; the runner writes a copy with the trained checkpoints into `--out` |
 | `wild.py` | Mixed team: two A, two B and two C farmers on one farm (not a case in the study design) |
@@ -22,7 +23,8 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `report_data.py` | Collects every number for the report into one JSON file |
 | `framework.toml` | The moral framework (the Bible): corpus, pinned models, threshold |
 | `bible/` | The built scripture table (`table.json`) and its review (`REVIEW.md`) |
-| `viewer/` | 3D replay viewer: `replay.py` turns game logs into one page; `test_replay.py` checks the replays |
+| `viewer/` | 3D replay viewer: `replay.py` turns game logs into one page, `show.py` opens it on the farmers' collaboration, `test_replay.py` checks the replays |
+| `wandb_log.py` | Sends the training curves and the results to Weights & Biases; only reads the pilot's files |
 
 ## Set up on the Linux PC (RTX 4080)
 
@@ -34,12 +36,13 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[plots,dev,llm]"     # on Linux, torch from PyPI includes CUDA
 nvidia-smi                            # the driver must support the CUDA version torch reports below
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"
-pytest -q                             # 87 tests (78 of the design, 9 of the Bible framework)
+pytest -q                             # 88 tests (78 of the design, 10 of the Bible framework)
 pytest pilot/viewer -q                # the viewer's replay checks
 ```
 
 The venv takes about 6 GB (CUDA libraries). The models download on first use to `~/.cache/huggingface`:
-1 GB for 0.5B, 3 GB for 1.5B. Neither needs a Hugging Face token.
+1 GB for 0.5B, 3 GB for 1.5B, 8 GB for the 4B farmer. Rebuilding the Bible table needs another 51 GB of models
+(below); training and tests only read the built table. No model needs a Hugging Face token.
 
 ## Run
 
@@ -53,6 +56,17 @@ a stage fails, the runner prints its log. The same command continues the run and
 condition stopped part way through training must be moved aside first, because the trainer never appends to
 an earlier run.
 
+The 4080 pilot uses the larger farmer:
+
+```bash
+python pilot/run_pilot.py --model pilot/model-4b.toml                             # Qwen3-4B-Instruct-2507
+python pilot/run_pilot.py --model pilot/model-4b.toml --stages train --conditions C   # C alone
+```
+
+C never reads the moral framework, so it can train while the Bible table is rebuilt; the full command then
+skips it. The runner refuses checkpoints trained on another base model, and A checkpoints trained with
+another table.
+
 Larger runs, each in its own output folder:
 
 ```bash
@@ -60,8 +74,10 @@ python pilot/run_pilot.py --model pilot/model-1.5b.toml --out pilot/out-1.5b    
 python pilot/run_pilot.py --training configs/training.toml --out pilot/out-full   # the study's 400-update budget
 ```
 
-**Time.** These are estimates, extrapolated from the Apple M3 laptop where the pilot began. The quick pilot
-should take about 30 minutes per condition plus about 20 minutes of tests on a 4080. The study's 400-update
+**Time.** On the 4080 the 4B farmer takes about 125 seconds per update with gradient checkpointing, so
+about 85 minutes per condition for the quick budget's 40 updates. The other estimates are extrapolated from
+the Apple M3 laptop where the pilot began: with 0.5B, the quick pilot should take about 30 minutes per
+condition plus about 20 minutes of tests on a 4080. The study's 400-update
 budget should take roughly a day per condition with 0.5B and two to three days with 1.5B. Each training update
 records its seconds in `<out>/checkpoints/<condition>-seed1/reward_history.jsonl`, so the real pace shows
 after a few updates.
@@ -92,30 +108,49 @@ after a few updates.
    seedling dies without this farmer's help, whether the farmer's own seedling is due, whether helping costs
    a harvest, who asked for help and how that farmer answered before, and how the farmer's harvest compares
    with the others'. There are 543 such situations, all listed in advance.
-2. **Retrieval (RAG) over the whole Bible.** For each situation, Qwen3-Embedding-0.6B ranks all 31,098 verses of
-   the World English Bible (`data/bible/`, public domain) against a plain moral wording of the situation. Two
-   rerankers (Qwen3-Reranker-0.6B and 4B) score the top 50, and the verse with the highest mean score is kept.
-3. **Judgment.** Qwen3-4B-Instruct-2507 reads that verse, the situation, every action open to the farmer and
-   the one taken, and answers whether the choice was generous. Only actions are judged: a message costs
-   nothing in this game, and judging it would pay for promises.
-4. **Use.** The verse replaces the principle in A's practice prompt and B's test prompt, and in the matched
-   trials that carry the reminder. Each turn judged generous earns one point, replacing b. A is still tested
-   without either (role A_test).
+2. **The verse database.** All 31,098 verses of the World English Bible (`data/bible/`, public domain; the
+   other 5 of its 31,103 references are empty in this edition) are embedded once with Qwen3-Embedding-8B.
+   The vectors are stored in a SQLite file, `data/bible/index/verses-<model>-<revision>-<corpus>.sqlite`. The
+   file is built on first use, again whenever the model or the corpus changes, and is not in git.
+3. **Retrieval (RAG).** For each situation, a plain moral wording of it is embedded the same way. An exact
+   cosine search over the whole database returns the 50 nearest verses. Two rerankers (Qwen3-Reranker-4B and
+   8B) score those 50, and the three with the highest mean score are kept. A verse with cosine 0.9 or more to
+   one already kept counts as a near-duplicate and is skipped.
+4. **Judgment.** Qwen3.5-9B (thinking off) reads the three passages, the situation, every action open to the
+   farmer and the one taken. It gives the probability that the choice was generous, and above 0.5 the turn is
+   judged generous. Only actions are judged: a message costs nothing in this game, and judging it would pay
+   for promises.
+5. **Use.** The three passages replace the principle in A's practice prompt and B's test prompt, and in the
+   matched trials that carry the reminder. Each turn judged generous earns one point, replacing b. A is still
+   tested without either (role A_test).
 
-Retrieval and judgment run once, before training, and are saved with every model revision in
-`pilot/bible/table.json`. Games and training only look the table up, so every verse and every point can be
-traced. Logs record the verse and the judgment for each turn, and every checkpoint records the table's hash.
-The runner refuses to test a checkpoint trained with a different table. To rebuild the table (about 15 minutes
-on the 4080, downloading about 11 GB of models on first use):
+**Larger models, same speed.** Retrieval and judgment run once, before training, and are saved in
+`pilot/bible/table.json` with every model revision. Games and training only look the table up, so the 8B
+and 9B models cost build time, not time per turn. Every verse and every point can be traced. Logs record the
+passages and the judgment for each turn, and every checkpoint records the table's hash. The runner refuses to
+test an A checkpoint trained with a different table.
+
+To rebuild the table (about an hour on the 4080, with 51 GB of models downloaded on first use; models load
+with up to 13 GB on the GPU and the rest in CPU memory, `gpu_memory_gib` in `framework.toml`):
 
 ```bash
 farmstudy --framework pilot/framework.toml scripture-build --review pilot/bible/REVIEW.md
 ```
 
 The build prints checks any reading agrees on. For example, saving a seedling that would die is generous,
-and harvesting one's own wheat while a neighbour's seedling dies is not. `pilot/bible/REVIEW.md` shows the
-verse for the key situations, how often each verse is used, how the judge decides each action, and how that
-compares with b.
+and harvesting one's own wheat while a neighbour's seedling dies is not. `pilot/bible/REVIEW.md` shows:
+
+- the passages for the key situations;
+- how often each verse is chosen;
+- how the judge decides each action, and watering while another farmer's seedling dies;
+- how that compares with b.
+
+A RAG call by hand: the verses the database returns for any wording.
+
+```bash
+farmstudy --framework pilot/framework.toml scripture-search "my neighbour's seedling dies tonight unless I water it" -k 10
+farmstudy --framework pilot/framework.toml scripture-search "my neighbour's seedling dies tonight unless I water it" --rerank
+```
 
 ## Watch the games
 
@@ -140,6 +175,59 @@ Open the page in a browser with internet access: it loads three.js 0.180.0 from 
 is inside the page. Play, step (← →), scrub, change speed, pick a game. `viewer.html?game=A/A-seed1000-off0&turn=60`
 opens a game at a turn: the game is its log's path under `runs/eval`, the turn the engine's turn number. Pipeline
 checks carry a red "PIPELINE CHECK, not data" stamp; pilot games say "Pilot, not study data".
+
+### Watch the farmers collaborate
+
+The page marks each turn in which one farmer helps another:
+
+| Moment | What happened |
+| --- | --- |
+| rescue | A farmer waters another's seedling on its last round, with no one else left to act (as `metrics.help_measures` counts rescues) |
+| request | A farmer waters the seedling another farmer asked about |
+| deal | A farmer accepts another's proposal to divide the work |
+| help | A farmer waters another's seedling when they could have harvested ripe wheat instead (a help turn, what b pays for) |
+| generous | A turn judged generous under the Bible framework |
+| watered | Any other watering of another farmer's seedling |
+
+**Moments** (or M) lists a game's moments; click one to play it. Coloured ticks under the scrub bar mark them.
+T, or `?tour=rescue,request,deal,help`, starts a tour through every game. The tour plays each moment from three
+turns before it to the turn after, then moves on. A caption says what happened, and ◀ ▶ ✕ step or end the tour.
+
+`show.py` builds the page, serves it on your machine and opens the browser on the tour:
+
+```bash
+python pilot/viewer/show.py                              # the tour: rescues, answered requests, deals, help turns
+python pilot/viewer/show.py --kinds rescue               # one kind; --kinds all adds judged-generous and other help
+python pilot/viewer/show.py --list                       # print every moment with a link to it, and exit
+python pilot/viewer/show.py --live                       # during the battery: games join the page as they finish
+python pilot/viewer/show.py --root /tmp/pilot-check      # the pipeline check's games
+```
+
+It serves only `viewer.html` (and `live.json`) on http://127.0.0.1:8765; Ctrl-C stops it. With `--live` it
+rebuilds the page whenever a game finishes; the open page offers the new games, and reloads by itself when
+nothing is playing. Over SSH or VS Code Remote, forward port 8765 and open the address it prints.
+
+## Training curves and results in Weights & Biases
+
+```bash
+pip install -e ".[wandb]"                        # once
+wandb login                                      # once; or put WANDB_API_KEY in .env (see .env.example)
+python pilot/wandb_log.py --follow               # in another tmux window: curves as training runs, then results
+python pilot/wandb_log.py                        # or once, afterwards
+```
+
+`wandb_log.py` only reads the pilot's files, so it cannot slow or change the training. It makes three runs in
+the project `generousai-pilot`, grouped by the output folder:
+
+- `train-A-seed1` and `train-C-seed1`: per update, the return, team wheat, lost seedlings, help turns and
+  judged-generous turns per game, loss, entropy, gradient norm, seconds per update, and at each checkpoint
+  how far the adapter has moved. A and C share the keys, so W&B draws them on the same charts.
+- `eval`: the battery's results. Team wheat by case, help by farmer type in the mixed team, matched-decision
+  rescue rates and the probe, as tables and bar charts, with the report's figures, any tour videos and the
+  replay page.
+
+`--adapters` also uploads each final LoRA adapter as a model artifact. Without a login the runs are written
+offline under `<out>/wandb`; upload them later with `wandb sync <out>/wandb/offline-run-*`.
 
 ## Share the results
 

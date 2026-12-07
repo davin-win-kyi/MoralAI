@@ -14,3 +14,10 @@ pilot/out/
 
 # Pipeline checks (random choices, not data) copy their report files here by default.
 pilot/reports/pilot-check*/
+
+# The Bible verse database (embeddings), rebuilt on first use by the framework.
+data/bible/index/
+
+# Secrets (W&B key) and W&B's local run files.
+.env
+wandb/

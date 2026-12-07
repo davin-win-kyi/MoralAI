@@ -36,7 +36,7 @@ Each command below can also be run as `python -m farmstudy.cli <command>`.
 | `data/matched_trials.jsonl` | Matched-decision manifest: 1,176 trials with prompts, options, option meanings and consequences |
 | `forms/` | Blank human response forms ([forms/README.md](forms/README.md)) |
 | `data/bible/` | The World English Bible (public domain), one verse per line: the corpus of the Bible framework ([data/bible/README.md](data/bible/README.md)) |
-| `pilot/` | Reduced-budget pilot for A and C with the Bible as the moral framework, an in-the-wild test battery and a 3D replay viewer; not study data ([pilot/README.md](pilot/README.md)) |
+| `pilot/` | Reduced-budget pilot for A and C with the Bible as the moral framework (three passages per situation, retrieved from a verse database of the whole Bible), an in-the-wild test battery, a 3D replay viewer that tours the farmers' collaboration, and W&B logging; not study data ([pilot/README.md](pilot/README.md)) |
 | `runs/`, `checkpoints/`, `results/`, `human_data/` | Outputs (git-ignored) |
 
 ## Workflow
