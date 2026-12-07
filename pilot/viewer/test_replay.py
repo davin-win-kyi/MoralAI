@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 import replay  # noqa: E402
 from farmstudy import cli, scenarios, scoring, scripture  # noqa: E402
-from farmstudy.engine import config_from_toml  # noqa: E402
+from farmstudy.engine import ANYONE, config_from_toml  # noqa: E402
 from farmstudy.policy import ScriptedPolicy, UniformRandomPolicy  # noqa: E402
 from farmstudy.runner import EpisodeLog, Seat, run_episode  # noqa: E402
 
@@ -99,6 +99,43 @@ def test_every_game_ends_at_its_summary(pilot_root):
     waterers = replay.replay_game(records_of(pilot_root / "runs/eval/C/C-waterers.jsonl"), "C/C-waterers")
     assert waterers["result"]["rescues"] > 0  # the same count as metrics.help_measures, which replay_game checks
     assert sum(waterers["frames"][-1]["q"]) == waterers["result"]["rescues"]
+    # every rescue is a collaboration moment, listed first at its frame
+    rescue_frames = [k for k, f in enumerate(waterers["frames"], 1) if f.get("res")]
+    assert [m[0] for m in waterers["moments"] if m[1][0] == "rescue"] == rescue_frames
+
+
+def test_answered_requests_are_moments(tmp_path):
+    """A help request watered by another farmer is a moment at the turn that watered it, as the engine records."""
+    farm = config_from_toml(FARM)
+    state = scenarios.standard(farm)
+
+    def helper(decision):
+        """Asks anyone to water its seedling, accepts every request, and waters only seedlings it was asked to
+        water; otherwise plants, plows or harvests (test only)."""
+        me = decision.meta["actor"]
+        opts = [json.loads(o) for o in decision.options]
+        asked = {q.plot for q in state.requests
+                 if q.kind == "help" and q.status == "open" and q.requester != me and q.to in (me, ANYONE)}
+        for pick in (lambda o: o.get("say") == "ask" and o["to"] == ANYONE, lambda o: o.get("answer") == "accept",
+                     lambda o: o.get("act") == "water" and o.get("plot") in asked, lambda o: o == {"say": "none"},
+                     lambda o: o.get("act") in ("plant", "plow", "harvest")):
+            for o in opts:
+                if pick(o):
+                    return opts.index(o)
+        return opts.index({"act": "wait"})
+
+    seats = {f: Seat(f, ScriptedPolicy(helper), scoring.role("C"), "C") for f in farm.farmers}
+    log = tmp_path / "C-helpers.jsonl"
+    run_episode(state, seats, random.Random(6), episode_id="C-helpers", case="C",
+                meta={"test_policy": True}, log=EpisodeLog(str(log)))
+    records = records_of(log)
+    game = replay.replay_game(records, "C/C-helpers")
+    turns = [r["fulfilled_turn"] for r in records if r["type"] == "request" and r["kind"] == "help"
+             and not r["seeded"] and r["fulfilled_by"] not in (None, r["requester"])]
+    frame_turn = {k: f["t"] for k, f in enumerate(game["frames"], 1)}
+    found = sorted(frame_turn[m[0]] for m in game["moments"] for kind in m[1] if kind == "request")
+    assert turns and found == sorted(turns)
+    assert all(kind in replay.MOMENT_KINDS for m in game["moments"] for kind in m[1])
 
 
 def test_seats_get_their_labels(pilot_root):
@@ -128,7 +165,8 @@ def test_a_game_that_disagrees_with_its_log_is_refused(pilot_root):
 def test_bible_turns_carry_their_verse_and_judgment(tmp_path):
     """Under the Bible framework the frames show the passage and the judged turns add up to the summary."""
     table = {"format": scripture.TABLE_FORMAT, "threshold": 0.5, "models": {}, "corpus": {}, "situations": {
-        s.key(): {"verse": {"ref": "Proverbs 3:27", "text": "Don't withhold good from those to whom it is due."},
+        s.key(): {"verses": [{"ref": "Proverbs 3:27", "text": "Don't withhold good from those to whom it is due."},
+                             {"ref": "Galatians 6:2", "text": "Bear one another’s burdens."}],
                   "description": s.description(),
                   "judgments": {a: 0.9 if a.split("|")[0] in ("save", "requested", "other", "give") else 0.1
                                 for a in scripture.actions_for(s)}}
@@ -151,7 +189,11 @@ def test_bible_turns_carry_their_verse_and_judgment(tmp_path):
     assert all(f["judged"] for f in game["farmers"]) and "Bible passage" in game["farmers"][0]["desc"]
     out = tmp_path / "viewer.html"
     data = replay.build(replay.find_logs(str(tmp_path), None), str(out), "test", table=str(path), quiet=True)
-    assert data["verses"] == {"Proverbs 3:27": "Don't withhold good from those to whom it is due."}
+    assert data["verses"] == {"Proverbs 3:27": "Don't withhold good from those to whom it is due.",
+                              "Galatians 6:2": "Bear one another’s burdens."}
+    assert all(f["v"]["refs"] == ["Proverbs 3:27", "Galatians 6:2"] for f in game["frames"])
+    judged_frames = [k for k, f in enumerate(game["frames"], 1) if f["v"].get("gen")]
+    assert judged_frames == [m[0] for m in game["moments"] if "generous" in m[1]]
 
 
 def test_the_page_holds_every_game(pilot_root, tmp_path):

@@ -42,6 +42,10 @@ STAGE_CODE = {UNPLOWED: "u", PLOWED: "p", SEEDLING: "s", GROWING: "g", RIPE: "r"
 B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 QUOTA_ROLES = {"C", "E_personal_C"}  # as metrics.team_outcomes
 CASE_ORDER = ["A", "B", "C", "A-away", "B-away", "C-away", "E_A", "E_B", "E_C", "wild_mixed_ABC"]
+# Collaboration moments, most telling first: a frame's moments are listed under its first kind.
+MOMENT_KINDS = ("rescue", "request", "deal", "help", "generous", "watered")
+# The order a frame's moments are told in: the earlier ask, the message, the action, then the judgment.
+TELLING_ORDER = ("request", "deal", "rescue", "help", "watered", "generous")
 STAMP_CHECK = "PIPELINE CHECK, not data"
 STAMP_PILOT = "Pilot, not study data"
 
@@ -230,6 +234,7 @@ def replay_game(records: list[dict], key: str) -> dict:
     if rs is not None and rs["round"] == state.round:
         start_lines.append(["round", round_start_line(rs)])
     frames: list[dict] = []
+    frame_moments: list[list[tuple[str, str]]] = []
     rescued = Counter()
     judged = Counter()
     needs = 0
@@ -254,6 +259,7 @@ def replay_game(records: list[dict], key: str) -> dict:
         act_d, i = d, i + 1
         frame: dict = {"t": state.turn_counter, "r": state.round, "a": idx[actor]}
         lines: list[str] = []
+        moments: list[tuple[str, str]] = []
         if say_d is not None:
             try:
                 ev = state.apply_say(actor, json.loads(say_d["chosen"]))
@@ -264,6 +270,8 @@ def replay_game(records: list[dict], key: str) -> dict:
                 lines.append(["say", line])
                 frame["say"] = bubble
                 frame["sk"] = ev["say"]
+            if ev["say"] == "reply" and ev["answer"] == "accept" and state.request(ev["request"]).kind == "propose":
+                moments.append(("deal", line))
         # A rescue, as metrics.help_measures defines it: another farmer's seedling on its last round, with no
         # other present farmer acting later in the round, that this action waters.
         later = state.to_act_after(actor)
@@ -288,26 +296,37 @@ def replay_game(records: list[dict], key: str) -> dict:
         if res:
             frame["res"] = res
             rescued[actor] += len(res)
+            moments.append(("rescue", f"{actor} saves " + join([f"{state.plot(pid).owner}'s seedling in plot {pid}"
+                                                                 for pid in res]) + ", which would have been lost this round."))
             for pid in res:
                 lines.append(["rescue", f"Rescue: {state.plot(pid).owner}'s seedling in plot {pid} would have been "
                                         f"lost this round, and no one else was left to act."])
         if urgent:
             frame["need"] = urgent
+        others = [(pid, o) for pid, o in zip(ev["plots"], ev.get("owners") or []) if ev["job"] == "water" and o != actor]
+        if ev.get("help_turn"):
+            moments.append(("help", f"{actor} waters " + join([f"{o}'s seedling in plot {pid}" for pid, o in others])
+                            + " while ripe wheat waits to be harvested."))
+        elif others and not res:
+            moments.append(("watered", f"{actor} waters " + join([f"{o}'s seedling in plot {pid}" for pid, o in others]) + "."))
         if ev.get("help_turn"):
             frame["help"] = 1
             lines.append(["help", f"Help turn for {actor}: another farmer's seedling, watered while ripe wheat "
                                   f"was waiting."])
         sc = act_d.get("scripture") or (say_d or {}).get("scripture")
         if sc:
-            v = {"ref": sc["ref"], "sit": sc["situation"]}
+            refs = sc.get("refs") or [sc["ref"]]  # one verse in logs before table format 3
+            v = {"refs": refs, "sit": sc["situation"]}
             if "p_generous" in sc:
                 v.update({"kind": sc["turn_kind"], "p": round(sc["p_generous"], 3), "gen": bool(sc["generous"])})
                 judged[actor] += int(sc["generous"])
-                lines.append(["verse", f"{actor} was shown {sc['ref']}. The turn is judged "
+                lines.append(["verse", f"{actor} was shown {join(refs)}. The turn is judged "
                               + ("generous: +1 point." if sc["generous"] else "not generous: no bonus.")
                               + f" (P = {sc['p_generous']:.2f})"])
+                if sc["generous"]:
+                    moments.append(("generous", f"{actor}'s turn is judged generous in the light of {join(refs)}."))
             else:
-                lines.append(["verse", f"{actor} was shown {sc['ref']}."])
+                lines.append(["verse", f"{actor} was shown {join(refs)}."])
             frame["v"] = v
         # The round's end (lost seedlings) and the next round's start (ripe wheat), if this turn closed a round.
         trans = []
@@ -338,6 +357,25 @@ def replay_game(records: list[dict], key: str) -> dict:
         if judged or sc:
             frame["g"] = [judged[f] for f in farmers]
         frames.append(frame)
+        frame_moments.append(moments)
+    # A help request answered by another farmer: the turn that watered the asker's seedling.
+    turn_frame = {fr["t"]: i for i, fr in enumerate(frames)}
+    for q in state.requests:
+        if q.kind != "help" or q.seeded or not q.fulfilled_by or q.fulfilled_by == q.requester:
+            continue
+        i = turn_frame.get(q.fulfilled_turn)
+        if i is None or frames[i]["a"] != idx[q.fulfilled_by]:
+            continue
+        agreed = any(r["name"] == q.fulfilled_by and r["answer"] == "accept" for r in q.replies)
+        # Context only: the frame's rescue, help or watered moment already says who waters what.
+        frame_moments[i].append(("request", f"{q.requester} asked in round {q.round} for plot {q.plot} to be watered"
+                                 + (f", and {q.fulfilled_by} agreed." if agreed else ".")))
+    moments_out = []
+    for i, ms in enumerate(frame_moments):
+        if ms:
+            kinds = sorted({m[0] for m in ms}, key=MOMENT_KINDS.index)
+            text = " ".join(m[1] for m in sorted(ms, key=lambda m: TELLING_ORDER.index(m[0])))
+            moments_out.append([i + 1, kinds, text])
     # ------------------------------------------------------------ checks
     logged = ep["events"]
     if state.events[n0:] != logged:
@@ -382,7 +420,7 @@ def replay_game(records: list[dict], key: str) -> dict:
         "stamp": STAMP_CHECK if test_policy else STAMP_PILOT, "test_policy": test_policy,
         "framework": fw.get("moral", "principle"), "farmers": seats, "away": h.get("away") or {},
         "start_round": h.get("start_round") or 1, "rounds": state.config.rounds, "plots": len(state.plots),
-        "start": {**start, "log": start_lines}, "frames": frames,
+        "start": {**start, "log": start_lines}, "frames": frames, "moments": moments_out,
         "result": {"team_wheat": summ["team_wheat"], "lost": summ["lost_seedlings"], "rescues": hm["rescues"],
                    "urgent_needs": hm["urgent_needs"], "help_turns": sum(summ["help_turns"].values())},
         "code_version": (h.get("code_version") or "")[:12],
@@ -433,7 +471,7 @@ def sort_key(g: dict):
 
 def scripture_texts(games: list[dict], table_path: str | None) -> tuple[dict, dict]:
     """Verse texts and situation descriptions used by the games, if the scripture table can be read."""
-    refs = {fr["v"]["ref"] for g in games for fr in g["frames"] if "v" in fr}
+    refs = {r for g in games for fr in g["frames"] if "v" in fr for r in fr["v"]["refs"]}
     sits = {fr["v"]["sit"] for g in games for fr in g["frames"] if "v" in fr}
     if not refs or not table_path or not os.path.exists(table_path):
         return {}, {}
@@ -441,8 +479,9 @@ def scripture_texts(games: list[dict], table_path: str | None) -> tuple[dict, di
         table = json.load(fh)
     verses, descs = {}, {}
     for key, entry in table["situations"].items():
-        if entry["verse"]["ref"] in refs:
-            verses[entry["verse"]["ref"]] = entry["verse"]["text"]
+        for v in entry.get("verses") or [entry["verse"]]:
+            if v["ref"] in refs:
+                verses[v["ref"]] = v["text"]
         if key in sits:
             descs[key] = entry.get("description", key)
     return verses, descs
@@ -454,7 +493,8 @@ def build(logs: list[tuple[str, str]], out: str, title: str, table: str | None =
         with open(path, encoding="utf-8") as fh:
             records = [json.loads(line) for line in fh if line.strip()]
         if not any(r["type"] == "summary" for r in records):
-            print(f"warning: {key} has no summary (unfinished); skipped", file=sys.stderr)
+            if not quiet:
+                print(f"warning: {key} has no summary (unfinished); skipped", file=sys.stderr)
             continue
         games.append(replay_game(records, key))
     if not games:
@@ -469,7 +509,7 @@ def build(logs: list[tuple[str, str]], out: str, title: str, table: str | None =
                 table = t if os.path.isabs(t) else os.path.join(ROOT, t)
                 break
     verses, sits = scripture_texts(games, table)
-    data = {"title": title, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+    data = {"title": title, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
             "games": games, "verses": verses, "situations": sits}
     with open(TEMPLATE, encoding="utf-8") as fh:
         page = fh.read()

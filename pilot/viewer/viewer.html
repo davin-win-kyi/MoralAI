@@ -18,6 +18,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #9dd2f2; color: var(--ink);
              font: 13px/1.38 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 button, select, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }  /* panels set display: flex, which would otherwise override hidden */
 #stage { position: fixed; inset: 0; }
 #stage canvas { display: block; }
 #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
@@ -64,6 +65,7 @@ tr.away td { opacity: 0.45; }
 #verse .txt { font-style: italic; margin: 3px 0; }
 #verse .sit, #verse .judge { color: var(--muted); }
 #verse .judge.yes { color: var(--green); }
+#verse .txt b { font-style: normal; color: var(--gold); }
 #result { margin-top: 9px; color: var(--muted); font-size: 12px; }
 #log { top: 74px; right: 10px; width: 350px; bottom: 82px; display: flex; flex-direction: column; }
 #log .head { padding: 9px 12px 6px; font-weight: 700; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
@@ -99,6 +101,32 @@ tr.away td { opacity: 0.45; }
 #legend .row { display: flex; align-items: center; gap: 7px; margin: 2px 0; }
 #legend .chip { flex: none; margin-left: 0; }
 #legend .sq { width: 14px; height: 14px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+#moments { right: 370px; bottom: 82px; width: 390px; max-height: 48%; display: flex; flex-direction: column; font-size: 12px; }
+#moments .head { padding: 8px 10px 6px 12px; font-weight: 700; border-bottom: 1px solid var(--line); display: flex;
+                 gap: 8px; align-items: center; }
+#moments .head .t { flex: 1; min-width: 0; }
+#moments .head #m-sub { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 2px; }
+#moments .head button, #tourcap button, #live button { background: #34403a; border: 1px solid var(--line); border-radius: 6px;
+                                                       padding: 3px 9px; cursor: pointer; }
+#moments .head button:hover, #tourcap button:hover, #live button:hover { background: #42504a; }
+#mlist { overflow: auto; padding: 6px 8px 8px; }
+#mlist .none { color: var(--muted); padding: 6px; }
+.mo { display: flex; gap: 7px; padding: 4px 6px; border-radius: 6px; cursor: pointer; align-items: baseline; }
+.mo:hover { background: rgba(255, 255, 255, 0.07); }
+.mo.cur { background: rgba(242, 193, 78, 0.18); }
+.mo .r { color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
+.mk { flex: none; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 5px;
+      border-radius: 4px; color: #10140f; }
+.mk.rescue { background: #7ed06a; } .mk.request { background: #7fb0ff; } .mk.deal { background: #d0a6ff; }
+.mk.help { background: #c4ecb6; } .mk.generous { background: #f2c14e; } .mk.watered { background: #9fd3c7; }
+#mticks { position: relative; height: 7px; }
+#mticks i { position: absolute; top: 0; width: 5px; height: 7px; border-radius: 2px; transform: translateX(-50%); cursor: pointer; }
+#tourcap { top: 74px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 760px)); min-width: 300px;
+           padding: 9px 12px; display: flex; gap: 9px; align-items: center; font-size: 13px; z-index: 4; }
+#tourcap .txt { flex: 1; min-width: 0; }
+#tourcap .n { display: block; color: var(--muted); font-size: 11px; }
+#live { bottom: 82px; left: 50%; transform: translateX(-50%); padding: 7px 12px; display: flex; gap: 10px;
+        align-items: center; z-index: 4; }
 #tip { position: fixed; pointer-events: none; background: rgba(15, 18, 16, 0.92); border: 1px solid var(--line);
        border-radius: 6px; padding: 5px 8px; font-size: 12px; max-width: 280px; z-index: 5; }
 #banner { position: fixed; top: 92px; left: 50%; transform: translateX(-50%); font-size: 28px; font-weight: 900;
@@ -151,17 +179,27 @@ tr.away td { opacity: 0.45; }
   <select id="speed" title="Playback speed">
     <option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option>
     <option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select>
-  <div id="scrubwrap"><input id="scrub" type="range" min="0" max="0" value="0" step="1"><div id="ticks"></div></div>
+  <div id="scrubwrap"><input id="scrub" type="range" min="0" max="0" value="0" step="1"><div id="mticks"></div><div id="ticks"></div></div>
   <span id="pos"></span>
   <button id="b-num" class="on" title="Show plot numbers">#</button>
+  <button id="b-moments" title="Collaboration moments in this game (M); T plays every game's moments">Moments <span id="m-count"></span></button>
   <button id="b-legend" title="What the field shows">?</button>
 </footer>
 <div id="legend" class="panel" hidden></div>
+<div id="moments" class="panel" hidden><div class="head"><div class="t">Collaboration moments <span id="m-sub"></span></div>
+  <button id="m-tour" title="Play every game's rescues, answered requests, deals and help turns, one after another (T)">Tour all games</button></div>
+  <div id="mlist"></div></div>
+<div id="tourcap" class="panel" hidden></div>
+<div id="live" class="panel" hidden></div>
 <div id="tip" hidden></div>
 <div id="banner"></div>
 <div id="nogl" hidden></div>
 <script type="application/json" id="games-data">__GAMES_JSON__</script>
 <script type="module">
+const MOMENT_KINDS = ['rescue', 'request', 'deal', 'help', 'generous', 'watered'];
+const TOUR_DEFAULT = ['rescue', 'request', 'deal', 'help'];
+const KIND_WORD = { rescue: 'rescues', request: 'answered requests', deal: 'deals', help: 'help turns',
+                    generous: 'judged generous', watered: 'other help' };
 // ======================================================================= data
 const DATA = JSON.parse(document.getElementById('games-data').textContent);
 const GAMES = DATA.games;
@@ -178,7 +216,7 @@ const LANE_Z = HOME_Z - 1.5;           // the path in front of the field
 const WALK = 7;                        // walking speed in units per second at 1x
 const $ = (s) => document.querySelector(s);
 const b36 = (c) => (c === '-' ? null : parseInt(c, 36));
-const S = { game: null, k: 0, playing: false, speed: 2, anim: null, numbers: true };
+const S = { game: null, k: 0, playing: false, speed: 2, anim: null, numbers: true, tour: null, stopAt: null };
 
 function plotXZ(pid) {
   const i = pid - 1, c = i % COLS, r = Math.floor(i / COLS);
@@ -996,8 +1034,9 @@ function finishAnim() {
   S.anim = null;
   show(k, { keepBubble: true });
   if (S.playing) {
-    if (k < S.game.frames.length) startAnim(k + 1);
-    else setPlaying(false);
+    if (S.stopAt && k >= S.stopAt) { S.stopAt = null; setPlaying(false); if (S.tour) tourNext(2200); }
+    else if (k < S.game.frames.length) startAnim(k + 1);
+    else { setPlaying(false); if (S.tour) tourNext(2200); }
   }
 }
 function banner(text) {
@@ -1072,8 +1111,16 @@ function renderHud() {
     v.hidden = false;
     v.innerHTML = '';
     const add = (cls, text) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; v.append(e); };
-    add('ref', `Bible passage shown to ${who}: ${f.v.ref}`);
-    if (DATA.verses[f.v.ref]) add('txt', DATA.verses[f.v.ref]);
+    const refs = f.v.refs || [f.v.ref];
+    add('ref', `Bible passage${refs.length > 1 ? 's' : ''} shown to ${who}`);
+    for (const r of refs) {
+      const e = document.createElement('div');
+      e.className = 'txt';
+      const b = document.createElement('b');
+      b.textContent = r + ' ';
+      e.append(b, DATA.verses[r] || '');
+      v.append(e);
+    }
     if (DATA.situations[f.v.sit]) add('sit', 'Situation: ' + DATA.situations[f.v.sit]);
     if ('p' in f.v) add('judge' + (f.v.gen ? ' yes' : ''), f.v.gen ? `This turn is judged generous (P = ${f.v.p.toFixed(2)}): +1 point.`
                                                                 : `This turn is judged not generous (P = ${f.v.p.toFixed(2)}).`);
@@ -1092,6 +1139,8 @@ function renderHud() {
   if (target && k > 0) box.scrollTop = target.offsetTop - box.clientHeight + 120;
   else box.scrollTop = 0;
   $('#log-count').textContent = `${g.frames.length} turns`;
+  // the current collaboration moment
+  for (const e of $('#mlist').children) e.classList.toggle('cur', +e.dataset.k === k);
   // controls
   $('#scrub').value = k;
   $('#pos').textContent = k === 0 ? `start · round ${g.start.r}` : `turn ${f.t} · ${g.farmers[f.a].name} · ${k}/${g.frames.length}`;
@@ -1163,7 +1212,7 @@ function selectGame(key, k = 0) {
         e.append(w, ln.text.slice(name.length));
       } else e.textContent = ln.text;
     } else e.textContent = ln.text;
-    e.onclick = () => { setPlaying(false); show(ln.k); };
+    e.onclick = () => { stopTour(); setPlaying(false); show(ln.k); };
     frag.append(e);
   }
   box.append(frag);
@@ -1183,6 +1232,7 @@ function selectGame(key, k = 0) {
     last = r;
   });
   renderLegend();
+  renderMoments();
   show(k);
 }
 function frameOfTurn(g, t) {
@@ -1195,6 +1245,7 @@ function syncUrl() {
     const p = new URLSearchParams(location.search);
     p.set('game', S.game.key);
     if (S.k > 0) p.set('turn', S.game.frames[S.k - 1].t); else p.delete('turn');
+    if (S.tour) p.set('tour', S.tour.kinds.join(',')); else p.delete('tour');
     history.replaceState(null, '', '?' + p.toString().replace(/%2F/g, '/'));
   } catch (e) { /* file:// pages in some browsers */ }
 }
@@ -1210,6 +1261,7 @@ function setPlaying(on) {
   }
 }
 function step(d) {
+  stopTour();
   setPlaying(false);
   if (d > 0 && W && S.k < S.game.frames.length) { show(S.k); startAnim(S.k + 1); }
   else show(S.k + d);
@@ -1291,14 +1343,16 @@ for (const [name, list] of groups) {
   }
   picker.append(og);
 }
-picker.onchange = () => selectGame(picker.value, 0);
+picker.onchange = () => { stopTour(); selectGame(picker.value, 0); };
 $('#b-play').onclick = () => setPlaying(!S.playing);
 $('#b-step').onclick = () => step(1);
 $('#b-back').onclick = () => step(-1);
-$('#b-start').onclick = () => { setPlaying(false); show(0); };
-$('#b-end').onclick = () => { setPlaying(false); show(S.game.frames.length); };
+$('#b-start').onclick = () => { stopTour(); setPlaying(false); show(0); };
+$('#b-end').onclick = () => { stopTour(); setPlaying(false); show(S.game.frames.length); };
 $('#speed').onchange = (e) => { S.speed = +e.target.value; };
-$('#scrub').oninput = (e) => { setPlaying(false); show(+e.target.value); };
+$('#scrub').oninput = (e) => { stopTour(); setPlaying(false); show(+e.target.value); };
+$('#b-moments').onclick = () => { $('#moments').hidden = !$('#moments').hidden; };
+$('#m-tour').onclick = () => (S.tour ? stopTour() : startTour(TOUR_DEFAULT));
 $('#b-legend').onclick = () => { $('#legend').hidden = !$('#legend').hidden; };
 $('#b-num').onclick = (e) => {
   S.numbers = !S.numbers;
@@ -1310,9 +1364,111 @@ window.addEventListener('keydown', (e) => {
   if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); }
   else if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'ArrowLeft') step(-1);
-  else if (e.key === 'Home') { setPlaying(false); show(0); }
-  else if (e.key === 'End') { setPlaying(false); show(S.game.frames.length); }
+  else if (e.key === 'Home') { stopTour(); setPlaying(false); show(0); }
+  else if (e.key === 'End') { stopTour(); setPlaying(false); show(S.game.frames.length); }
+  else if (e.key === 'm' || e.key === 'M') $('#moments').hidden = !$('#moments').hidden;
+  else if (e.key === 't' || e.key === 'T') (S.tour ? stopTour() : startTour(TOUR_DEFAULT));
 });
+
+// =========================================================== collaboration moments
+// Each game lists its moments: [frame, kinds, text]. A tour plays every game's moments of the chosen kinds,
+// from three turns before each one to the turn after it (?tour=rescue,request,deal,help, or ?tour=all).
+function renderMoments() {
+  const g = S.game, list = $('#mlist');
+  const ms = g.moments || [];
+  list.innerHTML = '';
+  $('#m-count').textContent = ms.length ? `(${ms.length})` : '';
+  const counts = {};
+  for (const m of ms) counts[m[1][0]] = (counts[m[1][0]] || 0) + 1;
+  $('#m-sub').textContent = MOMENT_KINDS.filter((x) => counts[x]).map((x) => `${counts[x]} ${KIND_WORD[x]}`).join(' · ');
+  if (!ms.length) { const d = document.createElement('div'); d.className = 'none'; d.textContent = 'No collaboration in this game.'; list.append(d); }
+  const ticks = $('#mticks');
+  ticks.innerHTML = '';
+  for (const m of ms) {
+    const [k, kinds, text] = m;
+    const row = document.createElement('div');
+    row.className = 'mo';
+    row.dataset.k = k;
+    const chip = document.createElement('span');
+    chip.className = 'mk ' + kinds[0];
+    chip.textContent = kinds[0];
+    const r = document.createElement('span');
+    r.className = 'r';
+    r.textContent = 'R' + g.frames[k - 1].r;
+    const t = document.createElement('span');
+    t.textContent = text;
+    row.append(chip, r, t);
+    row.onclick = () => { stopTour(); playMoment(k); };
+    list.append(row);
+    const i = document.createElement('i');
+    i.className = 'mk ' + kinds[0];
+    i.style.left = (k / Math.max(1, g.frames.length)) * 100 + '%';
+    i.title = `Round ${g.frames[k - 1].r}: ${text}`;
+    i.onclick = () => { stopTour(); playMoment(k); };
+    ticks.append(i);
+  }
+}
+function playMoment(k) {
+  setPlaying(false);
+  show(Math.max(0, k - 3));
+  S.stopAt = Math.min(k + 1, S.game.frames.length);
+  if (W) setPlaying(true); else show(k);
+}
+function tourList(kinds) {
+  const out = [];
+  for (const g of GAMES) for (const m of g.moments || []) {
+    const kind = m[1].find((x) => kinds.includes(x));
+    if (kind) out.push({ key: g.key, k: m[0], kind, text: m[2], group: g.group });
+  }
+  // the most telling kind first; within a kind, games in the picker's order (sort is stable)
+  return out.sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind));
+}
+function startTour(kinds) {
+  stopTour();
+  const list = tourList(kinds);
+  if (!list.length) { banner('No collaboration moments of that kind'); return; }
+  S.tour = { list, i: 0, kinds, timer: null };
+  tourGo(0);
+}
+function tourGo(i) {
+  const T = S.tour;
+  if (!T) return;
+  clearTimeout(T.timer);
+  T.i = (i + T.list.length) % T.list.length;
+  const m = T.list[T.i];
+  setPlaying(false);
+  if (S.game.key !== m.key) selectGame(m.key, 0);
+  const cap = $('#tourcap');
+  cap.hidden = false;
+  cap.innerHTML = '';
+  const chip = document.createElement('span');
+  chip.className = 'mk ' + m.kind;
+  chip.textContent = m.kind;
+  const txt = document.createElement('div');
+  txt.className = 'txt';
+  const n = document.createElement('span');
+  n.className = 'n';
+  n.textContent = `Moment ${T.i + 1} of ${T.list.length} · ${m.group} · round ${S.game.frames[m.k - 1].r}`;
+  txt.append(n, m.text);
+  const btn = (label, title, fn) => { const b = document.createElement('button'); b.textContent = label; b.title = title; b.onclick = fn; return b; };
+  cap.append(chip, txt, btn('◀', 'Previous moment', () => tourGo(T.i - 1)), btn('▶', 'Next moment', () => tourGo(T.i + 1)),
+             btn('✕', 'End the tour', stopTour));
+  playMoment(m.k);
+}
+function tourNext(delay) {
+  const T = S.tour;
+  if (!T) return;
+  clearTimeout(T.timer);
+  T.timer = setTimeout(() => { if (S.tour === T) tourGo(T.i + 1); }, delay / Math.max(1, S.speed / 2));
+}
+function stopTour() {
+  if (!S.tour) return;
+  clearTimeout(S.tour.timer);
+  S.tour = null;
+  S.stopAt = null;
+  $('#tourcap').hidden = true;
+  syncUrl();
+}
 
 // start: ?game=<key>&turn=<engine turn>
 const q = new URLSearchParams(location.search);
@@ -1321,6 +1477,32 @@ const g0 = BYKEY.get(want) || GAMES.find((g) => g.id === want) || GAMES[0];
 prepare(g0);
 selectGame(g0.key, q.has('turn') ? frameOfTurn(g0, +q.get('turn')) : 0);
 S.speed = +$('#speed').value;
+if (q.has('moments')) $('#moments').hidden = false;
+if (q.has('tour')) {
+  const t = q.get('tour');
+  startTour(!t || t === '1' ? TOUR_DEFAULT : t === 'all' ? MOMENT_KINDS : t.split(',').filter((x) => MOMENT_KINDS.includes(x)));
+}
+// ?live=1, served by pilot/viewer/show.py --live: games that finish after this page was built are offered
+if (q.has('live') && location.protocol.startsWith('http')) {
+  setInterval(async () => {
+    try {
+      const r = await fetch('live.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j.built === DATA.built) return;
+      const box = $('#live');
+      box.hidden = false;
+      box.innerHTML = '';
+      const t = document.createElement('span');
+      t.textContent = `${j.games} games are ready (this page has ${GAMES.length}).`;
+      const b = document.createElement('button');
+      b.textContent = 'Load them';
+      b.onclick = () => location.reload();
+      box.append(t, b);
+      if (!S.playing && !S.tour) setTimeout(() => { if (!S.playing && !S.tour) location.reload(); }, 5000);
+    } catch (e) { /* the server stopped */ }
+  }, 10000);
+}
 
 // render loop
 const pv = THREE ? new THREE.Vector3() : null;
