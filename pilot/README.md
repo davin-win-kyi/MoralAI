@@ -22,6 +22,7 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `report_data.py` | Collects every number for the report into one JSON file |
 | `framework.toml` | The moral framework (the Bible): corpus, pinned models, threshold |
 | `bible/` | The built scripture table (`table.json`) and its review (`REVIEW.md`) |
+| `viewer/` | 3D replay viewer: `replay.py` turns game logs into one page; `test_replay.py` checks the replays |
 
 ## Set up on the Linux PC (RTX 4080)
 
@@ -34,6 +35,7 @@ pip install -e ".[plots,dev,llm]"     # on Linux, torch from PyPI includes CUDA
 nvidia-smi                            # the driver must support the CUDA version torch reports below
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"
 pytest -q                             # 87 tests (78 of the design, 9 of the Bible framework)
+pytest pilot/viewer -q                # the viewer's replay checks
 ```
 
 The venv takes about 6 GB (CUDA libraries). The models download on first use to `~/.cache/huggingface`:
@@ -80,6 +82,7 @@ after a few updates.
    urgent-need states.
 7. `farmstudy analyze` writes tables and figures to `<out>/results/`, and `report_data.py` collects the
    numbers for the report.
+8. `viewer/replay.py` writes `<out>/viewer.html`, the 3D replay of every game above.
 
 ## The Bible as the moral framework
 
@@ -114,11 +117,35 @@ and harvesting one's own wheat while a neighbour's seedling dies is not. `pilot/
 verse for the key situations, how often each verse is used, how the judge decides each action, and how that
 compares with b.
 
+## Watch the games
+
+`<out>/viewer.html` replays every evaluation game on a blocky 3D farm: the 48 plots (unplowed, plowed,
+seedling, growing, ripe, harvested, lost) fill in plot order, and flags show each crop's owner. A red sign
+marks a seedling that dies at the end of the round unless watered. Farmers in straw hats walk to their plots,
+work them and speak their messages, and an away farmer is absent. The panels show the round, team wheat,
+each farmer's harvest, help turns (b), rescues, the C quota and, under the Bible framework, the passage shown and the
+turn's judgment. A plain-language event log runs alongside. Seats are labelled A, B, C, Gifted (the E
+newcomer, the original model) or Original.
+
+The page only replays logs. For each game, the engine starts from the logged initial state and applies every
+logged choice. The build stops if the engine's events, the final tallies (team wheat, each harvest, help turns,
+lost seedlings) or the rescue count (`metrics.help_measures`) differ from the log's summary.
+
+```bash
+python pilot/viewer/replay.py --root pilot/out                # writes pilot/out/viewer.html
+python pilot/viewer/replay.py --logs pilot/out/runs/eval/A --out a.html
+```
+
+Open the page in a browser with internet access: it loads three.js 0.180.0 from jsdelivr, and everything else
+is inside the page. Play, step (← →), scrub, change speed, pick a game. `viewer.html?game=A/A-seed1000-off0&turn=60`
+opens a game at a turn: the game is its log's path under `runs/eval`, the turn the engine's turn number. Pipeline
+checks carry a red "PIPELINE CHECK, not data" stamp; pilot games say "Pilot, not study data".
+
 ## Share the results
 
 `<out>/` holds checkpoints and game logs, and git ignores it. The runner copies the small files the report needs
 to `pilot/reports/<name of --out>/`: report numbers, `RESULTS.md`, reward histories, checkpoint checks,
-configs, timings and the GPU name. Commit and push that folder:
+configs, timings, the GPU name and `viewer.html`. Commit and push that folder:
 
 ```bash
 git add pilot/reports && git commit -m "Pilot results from the 4080" && git push

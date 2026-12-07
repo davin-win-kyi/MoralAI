@@ -10,6 +10,9 @@ The moral framework is the Bible (pilot/framework.toml, src/farmstudy/scripture.
 with the verse retrieved for each situation and a bonus for each turn judged generous in its light, in place of
 the design's principle and helping bonus. Every stage records the framework table's hash.
 
+At the end of the evaluation, <out>/viewer.html replays every game in 3D (pilot/viewer/): each game is
+replayed by the engine from its log and checked against the log's summary.
+
 Stages run in order. A stage whose output already exists is skipped, so a stopped run continues with the
 same command. A training run stopped part way cannot be continued (the trainer never appends to an earlier
 run): move its folder aside and start again. Logs: <out>/logs/. The numbers for the report are copied to
@@ -230,6 +233,9 @@ class Runner:
         self.run("report data", [sys.executable, "pilot/report_data.py", "--root", self.out, "--seed", str(self.a.seed),
                                  "--out", os.path.join(self.out, "report_data.json"),
                                  *(["--include-test-policies"] if self.a.test_policy else [])])
+        # 8. The 3D replay viewer: every game above, replayed by the engine and checked against its summary.
+        self.run("replay viewer", [sys.executable, "pilot/viewer/replay.py", "--root", self.out,
+                                   "--out", os.path.join(self.out, "viewer.html")])
 
     def collect(self) -> None:
         """Copy the small files the report needs, with the environment and timings, to --reports.
@@ -239,7 +245,8 @@ class Runner:
         files = [("report_data.json", "report_data.json"), ("results/RESULTS.md", "RESULTS.md"),
                  ("results/matched_summary.json", "matched_summary.json"),
                  ("results/matched_help_rates.json", "matched_help_rates.json"),
-                 ("probe/urgent_need.jsonl", "probe_urgent_need.jsonl"), ("study.toml", "study.toml")]
+                 ("probe/urgent_need.jsonl", "probe_urgent_need.jsonl"), ("study.toml", "study.toml"),
+                 ("viewer.html", "viewer.html")]
         for cond in CONDITIONS:
             files.append((os.path.join("checkpoints", f"{cond}-seed{self.a.seed}", "reward_history.jsonl"),
                           f"reward_history_{cond}.jsonl"))

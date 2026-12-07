@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm replays</title>
+<!-- Built by pilot/viewer/replay.py. It only replays logged games: every frame below was produced by the
+     farm engine from a game log and checked against that game's summary. -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }
+</script>
+<style>
+:root { --panel: rgba(24, 30, 26, 0.84); --ink: #f4f0e4; --muted: #b8b3a2; --line: rgba(255, 255, 255, 0.13);
+        --gold: #f2c14e; --green: #7ed06a; --red: #ff6b5e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #9dd2f2; color: var(--ink);
+             font: 13px/1.38 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, select, input { font: inherit; color: inherit; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; }
+#labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+         box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22); }
+#top { top: 10px; left: 10px; right: 10px; height: 54px; display: flex; align-items: center; gap: 14px; padding: 0 14px; }
+#top .brand { min-width: 0; flex: 1; }
+#top .t1 { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#top .t2 { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#picker { background: #2c3530; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; max-width: 420px; }
+.stamp { font-weight: 800; letter-spacing: 0.04em; padding: 6px 11px; border-radius: 6px; border: 2px solid;
+         text-transform: uppercase; font-size: 12px; white-space: nowrap; transform: rotate(-2deg); }
+.stamp.check { color: #ff8a7a; border-color: #ff6b5e; background: rgba(120, 20, 10, 0.45); }
+.stamp.pilot { color: #ffd479; border-color: #f2b84b; background: rgba(110, 70, 0, 0.42); }
+#hud { top: 74px; left: 10px; width: 352px; padding: 12px 12px 10px; max-height: calc(100% - 160px); overflow: auto; }
+.big { display: flex; gap: 8px; margin-bottom: 8px; }
+.big > div { flex: 1; background: rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 6px 8px; }
+.big .lbl { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.big .val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.big .of { color: var(--muted); font-size: 13px; margin-left: 2px; }
+#need { color: #ffb3a8; font-size: 12px; margin: 0 2px 8px; min-height: 0; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { color: var(--muted); font-weight: 600; font-size: 11px; text-align: right; padding: 3px 4px; cursor: help;
+     border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child { text-align: left; }
+td { padding: 4px 4px; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.05); white-space: nowrap; }
+td:first-child { text-align: left; }
+tr.actor td { background: rgba(242, 193, 78, 0.16); }
+tr.away td { opacity: 0.45; }
+.sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.chip { display: inline-block; min-width: 22px; padding: 0 5px; border-radius: 5px; font-size: 11px; font-weight: 700;
+        text-align: center; color: #10140f; cursor: help; margin-left: 5px; }
+.chip.A { background: #7fd07a; } .chip.B { background: #7fb0ff; } .chip.C { background: #f2c14e; }
+.chip.Gifted { background: #d0a6ff; } .chip.Original { background: #c9c9c9; }
+.awaytag { color: var(--muted); font-size: 11px; margin-left: 4px; }
+.bar { display: inline-block; width: 46px; height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 4px;
+       vertical-align: 1px; overflow: hidden; margin-right: 4px; }
+.bar > i { display: block; height: 100%; background: var(--gold); }
+.bar.full > i { background: var(--green); }
+#verse { margin-top: 10px; background: rgba(255, 245, 220, 0.08); border-left: 3px solid var(--gold); padding: 7px 9px;
+         border-radius: 0 7px 7px 0; font-size: 12px; }
+#verse .ref { font-weight: 700; color: var(--gold); }
+#verse .txt { font-style: italic; margin: 3px 0; }
+#verse .sit, #verse .judge { color: var(--muted); }
+#verse .judge.yes { color: var(--green); }
+#result { margin-top: 9px; color: var(--muted); font-size: 12px; }
+#log { top: 74px; right: 10px; width: 350px; bottom: 82px; display: flex; flex-direction: column; }
+#log .head { padding: 9px 12px 6px; font-weight: 700; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+#log .head span { color: var(--muted); font-weight: 400; font-size: 12px; }
+#lines { flex: 1; overflow: auto; padding: 6px 8px 10px; }
+.ln { padding: 2px 6px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+.ln:hover { background: rgba(255, 255, 255, 0.07); }
+.ln.cur { background: rgba(242, 193, 78, 0.18); }
+.ln.fut { display: none; }
+.ln.round, .ln.start { color: #a9d8ff; margin-top: 6px; font-weight: 600; }
+.ln.end { color: var(--muted); }
+.ln.lost { color: #ffb0a6; }
+.ln.say { color: #e8e0c8; }
+.ln.say::before { content: "“ "; color: var(--muted); }
+.ln.rescue { color: var(--green); font-weight: 600; }
+.ln.help { color: #b9e8ad; }
+.ln.verse { color: #f5dc9a; }
+.ln .who { font-weight: 700; }
+#controls { left: 10px; right: 10px; bottom: 10px; height: 62px; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+#controls button { background: #34403a; border: 1px solid var(--line); border-radius: 7px; min-width: 36px; height: 34px;
+                   cursor: pointer; padding: 0 9px; }
+#controls button:hover { background: #42504a; }
+#controls button.primary { background: #c99a2e; color: #1b1406; font-weight: 800; min-width: 46px; }
+#controls button.on { outline: 2px solid var(--gold); }
+#scrubwrap { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 120px; }
+#scrub { width: 100%; accent-color: var(--gold); }
+#ticks { position: relative; height: 10px; font-size: 9px; color: var(--muted); }
+#ticks span { position: absolute; transform: translateX(-50%); }
+#pos { min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+#speed { background: #2c3530; border: 1px solid var(--line); border-radius: 7px; padding: 6px; }
+#legend { left: 372px; bottom: 82px; width: 360px; padding: 10px 12px; font-size: 12px; }
+#legend h4 { margin: 6px 0 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+#legend .row { display: flex; align-items: center; gap: 7px; margin: 2px 0; }
+#legend .chip { flex: none; margin-left: 0; }
+#legend .sq { width: 14px; height: 14px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+#tip { position: fixed; pointer-events: none; background: rgba(15, 18, 16, 0.92); border: 1px solid var(--line);
+       border-radius: 6px; padding: 5px 8px; font-size: 12px; max-width: 280px; z-index: 5; }
+#banner { position: fixed; top: 92px; left: 50%; transform: translateX(-50%); font-size: 28px; font-weight: 900;
+          color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); opacity: 0; pointer-events: none; letter-spacing: 0.03em; }
+#banner.show { animation: banner 1.6s ease-out; }
+@keyframes banner { 0% { opacity: 0; transform: translate(-50%, 10px); } 15% { opacity: 1; transform: translate(-50%, 0); }
+                    75% { opacity: 1; } 100% { opacity: 0; } }
+#nogl { position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%); background: var(--panel); padding: 14px 18px;
+        border-radius: 10px; border: 1px solid var(--line); max-width: 420px; text-align: center; }
+.tag { position: absolute; transform: translate(-50%, -100%); padding: 1px 6px; border-radius: 5px; font-size: 11px;
+       font-weight: 700; background: rgba(20, 24, 22, 0.78); white-space: nowrap; border-bottom: 2px solid; }
+.tag.actor { background: rgba(60, 46, 10, 0.92); }
+.bubble { position: absolute; transform: translate(-50%, -100%); background: #fffdf4; color: #1d1a12; padding: 5px 9px;
+          border-radius: 9px; font-size: 12px; font-weight: 600; max-width: 220px; text-align: center;
+          box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); border: 2px solid #2b2a24; }
+.bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -6px; border: 6px solid transparent;
+                 border-top-color: #2b2a24; }
+.float { position: absolute; transform: translate(-50%, -100%); font-weight: 900; font-size: 15px; white-space: nowrap;
+         text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+.float.rescue { color: #9dff7a; } .float.lost { color: #ff8f80; } .float.wheat { color: #ffd65c; } .float.note { color: #fff; font-size: 13px; }
+@media (max-width: 1100px) { #log { width: 280px; } #hud { width: 310px; } #legend { left: 330px; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="labels"></div>
+<header id="top" class="panel">
+  <div class="brand"><div class="t1" id="g-title">Farm replays</div><div class="t2" id="g-sub"></div></div>
+  <select id="picker" title="Choose a game"></select>
+  <div id="stamp" class="stamp pilot">Pilot, not study data</div>
+</header>
+<aside id="hud" class="panel">
+  <div class="big">
+    <div><span class="lbl">Round</span><span class="val" id="h-round">–</span><span class="of" id="h-of"></span></div>
+    <div><span class="lbl">Team wheat</span><span class="val" id="h-wheat">–</span></div>
+    <div><span class="lbl">Seeds left</span><span class="val" id="h-seeds">–</span></div>
+  </div>
+  <div id="need"></div>
+  <table id="farmers"><thead><tr></tr></thead><tbody></tbody></table>
+  <div id="verse" hidden></div>
+  <div id="result"></div>
+</aside>
+<aside id="log" class="panel"><div class="head">Event log <span id="log-count"></span></div><div id="lines"></div></aside>
+<footer id="controls" class="panel">
+  <button id="b-start" title="First turn (Home)">⏮</button>
+  <button id="b-back" title="Previous turn (←)">◀</button>
+  <button id="b-play" class="primary" title="Play or pause (space)">▶</button>
+  <button id="b-step" title="Next turn (→)">▶❘</button>
+  <button id="b-end" title="Last turn (End)">⏭</button>
+  <select id="speed" title="Playback speed">
+    <option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option>
+    <option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select>
+  <div id="scrubwrap"><input id="scrub" type="range" min="0" max="0" value="0" step="1"><div id="ticks"></div></div>
+  <span id="pos"></span>
+  <button id="b-num" class="on" title="Show plot numbers">#</button>
+  <button id="b-legend" title="What the field shows">?</button>
+</footer>
+<div id="legend" class="panel" hidden></div>
+<div id="tip" hidden></div>
+<div id="banner"></div>
+<div id="nogl" hidden></div>
+<script type="application/json" id="games-data">__GAMES_JSON__</script>
+<script type="module">
+// ======================================================================= data
+const DATA = JSON.parse(document.getElementById('games-data').textContent);
+const GAMES = DATA.games;
+const BYKEY = new Map(GAMES.map((g) => [g.key, g]));
+const COLORS = ['#e2504c', '#3d7fe0', '#9b62e0', '#1fa597', '#f08a2a', '#e257ad'];
+const SKIN = ['#f0c8a6', '#c58f63', '#e7b88e', '#8f5b3a', '#f4d4b6', '#b07651'];
+const HAIR = ['#5b3b23', '#2a1c12', '#a8682f', '#1b130d', '#d8a444', '#3a2315'];
+const STAGE = { u: 'unplowed', p: 'plowed', s: 'seedling', g: 'growing', r: 'ripe', h: 'harvested', d: 'lost' };
+const COLS = 8, PS = 2, GAP = 0.55, STEP = PS + GAP;
+const FIELD_W = COLS * PS + (COLS - 1) * GAP;
+const Z0 = 3.4;                        // centre z of the front row: plots 1-8
+const HOME_Z = Z0 + PS / 2 + 3.6;      // where each farmer waits for a turn
+const LANE_Z = HOME_Z - 1.5;           // the path in front of the field
+const WALK = 7;                        // walking speed in units per second at 1x
+const $ = (s) => document.querySelector(s);
+const b36 = (c) => (c === '-' ? null : parseInt(c, 36));
+const S = { game: null, k: 0, playing: false, speed: 2, anim: null, numbers: true };
+
+function plotXZ(pid) {
+  const i = pid - 1, c = i % COLS, r = Math.floor(i / COLS);
+  return [-FIELD_W / 2 + PS / 2 + c * STEP, Z0 - r * STEP];
+}
+function homeX(i) { return (i - 2.5) * 3.3; }
+
+// Precompute, for every frame k (0 = the start, k = after the k-th logged turn): plots, round and tallies.
+function prepare(g) {
+  if (g._plots) return g;
+  let cur = [];
+  for (let i = 0; i < g.plots; i++) cur.push(g.start.P.substr(i * 3, 3));
+  const plots = [cur], rounds = [g.start.r], over = [false];
+  const zeros = g.farmers.map(() => 0);
+  const stats = [{ h: g.start.h, b: g.start.b, q: zeros, g: g.start.g || zeros, s: g.start.s }];
+  let lastG = g.start.g || zeros;
+  for (const f of g.frames) {
+    const next = cur.slice();
+    for (const [pid, c] of f.d) next[pid - 1] = c;
+    let r = f.r, done = false;
+    for (const t of f.tr || []) {
+      for (const [pid, c] of t.d) next[pid - 1] = c;
+      if (t.next) r = t.next; else done = true;
+    }
+    if (f.g) lastG = f.g;
+    plots.push(next); rounds.push(r); over.push(done);
+    stats.push({ h: f.h, b: f.b, q: f.q, g: lastG, s: f.s });
+    cur = next;
+  }
+  const lines = [];
+  for (const [cls, text] of g.start.log) lines.push({ k: 0, cls, text });
+  g.frames.forEach((f, i) => {
+    for (const [cls, text] of f.log) lines.push({ k: i + 1, cls, text, a: f.a });
+    for (const t of f.tr || []) for (const [cls, text] of t.log) lines.push({ k: i + 1, cls, text });
+  });
+  Object.assign(g, { _plots: plots, _rounds: rounds, _over: over, _stats: stats, _lines: lines,
+                     _judged: g.farmers.some((x) => x.judged), _quota: g.farmers.some((x) => x.quota) });
+  return g;
+}
+function isAway(g, name, rnd) { return (g.away[name] || []).includes(rnd); }
+
+// ================================================================== 3D setup
+let THREE = null, OrbitControls = null;
+try {
+  THREE = await import('three');
+  ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+} catch (e) {
+  THREE = null;
+  const m = $('#nogl');
+  m.hidden = false;
+  m.textContent = 'The 3D field needs three.js from cdn.jsdelivr.net, which did not load (offline?). ' +
+                  'The scores, event log and controls still work.';
+}
+let W = null;   // the 3D world, when three.js loaded
+
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v) => Math.max(0, Math.min(255, Math.round(f >= 1 ? v + (255 - v) * (f - 1) : v * f)));
+  return '#' + ((1 << 24) | (ch(n >> 16) << 16) | (ch((n >> 8) & 255) << 8) | ch(n & 255)).toString(16).slice(1);
+}
+// Pixel art drawn here, pixel by pixel, from seeded noise: no image files.
+function paint(w, h, seed, fn) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const r = rng(seed);
+  const dot = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+  const pick = (a) => a[Math.floor(r() * a.length)];
+  fn({ g, r, dot, pick, w, h });
+  return c;
+}
+const PAL = {
+  grass: ['#5ea83b', '#66b143', '#58a036', '#6db94b', '#529533'],
+  dirt: ['#8b5d38', '#83562f', '#956642', '#7a4f2c'],
+  dry: ['#a3733f', '#9b6b39', '#ab7b47'], dryF: ['#6f4a2b', '#684528'], dryR: ['#b98a52', '#b2834c'],
+  wet: ['#5f3d22', '#583820', '#664226'], wetF: ['#3e2716', '#3a2414'], wetR: ['#74502f', '#6d4a2b'],
+  pale: ['#b28a58', '#a98252', '#bb945f'], paleF: ['#86643e', '#7e5d39'], paleR: ['#c8a26c', '#c09a64'],
+  dead: ['#857a6c', '#7b7062', '#8e8374', '#80766a'],
+  straw: ['#e6c35a', '#dcb84e', '#efcf6a'],
+  wood: ['#a0703f', '#94673a', '#a8784a'],
+  bark: ['#6b4a2e', '#5f4128', '#74512f'],
+  leaves: ['#3e8e3a', '#367f32', '#47a043', '#2f7a2c'],
+  path: ['#cfae72', '#c4a266', '#d8b97d', '#bd9a5e'],
+  stone: ['#8d8d8d', '#7f7f7f', '#999999', '#747474'],
+  denim: ['#3c5d8f', '#35537f', '#46689c'],
+};
+function furrows(seed, base, furrow, ridge, specks) {
+  return paint(16, 16, seed, ({ dot, pick, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const row = y % 4;
+      dot(x, y, row === 3 ? pick(furrow) : row === 0 ? pick(ridge) : pick(base));
+    }
+    for (let i = 0; i < (specks || 0); i++) dot((r() * 16) | 0, (r() * 16) | 0, '#c7b49a');
+  });
+}
+function makeCanvases() {
+  const C = {};
+  C.grassTop = paint(16, 16, 11, ({ dot, pick, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, pick(PAL.grass));
+    for (let i = 0; i < 7; i++) dot((r() * 16) | 0, (r() * 16) | 0, '#86cf5f');
+  });
+  C.grassSide = paint(16, 16, 12, ({ dot, pick, r }) => {
+    for (let x = 0; x < 16; x++) {
+      const d = 3 + ((r() * 3) | 0);
+      for (let y = 0; y < 16; y++) dot(x, y, y < d ? pick(PAL.grass) : pick(PAL.dirt));
+    }
+  });
+  C.dirt = paint(16, 16, 13, ({ dot, pick, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, pick(PAL.dirt));
+    for (let i = 0; i < 5; i++) dot((r() * 16) | 0, (r() * 16) | 0, '#a39887');
+  });
+  C.meadow = paint(16, 16, 14, ({ dot, pick, r }) => {   // unworked ground: long, paler grass
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++)
+      dot(x, y, r() < 0.05 ? pick(PAL.dirt) : pick(['#86b84f', '#8fc057', '#7cae47', '#94c45e']));
+    for (let i = 0; i < 10; i++) { const x = (r() * 16) | 0, y = 1 + ((r() * 15) | 0); dot(x, y, '#5f9334'); dot(x, y - 1, '#6fa33d'); }
+    for (let i = 0; i < 3; i++) dot((r() * 16) | 0, (r() * 16) | 0, '#e8e3a0');
+  });
+  C.dry = furrows(15, PAL.dry, PAL.dryF, PAL.dryR);
+  C.wet = furrows(16, PAL.wet, PAL.wetF, PAL.wetR);
+  C.pale = furrows(17, PAL.pale, PAL.paleF, PAL.paleR, 4);
+  C.dead = paint(16, 16, 18, ({ dot, pick, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, pick(PAL.dead));
+    for (let k = 0; k < 4; k++) {   // cracks
+      let x = (r() * 16) | 0, y = (r() * 16) | 0;
+      for (let n = 0; n < 7; n++) { dot(x, y, '#5b5248'); x = (x + (r() < 0.5 ? 1 : 15)) % 16; y = (y + (r() < 0.7 ? 1 : 0)) % 16; }
+    }
+  });
+  C.straw = paint(16, 16, 19, ({ dot, pick }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const weave = ((x >> 1) + (y >> 1)) % 2 === 0;
+      dot(x, y, y % 4 === 3 ? '#b88f2e' : weave ? pick(PAL.straw) : shade(pick(PAL.straw), 0.88));
+    }
+  });
+  C.wood = paint(16, 16, 20, ({ dot, pick, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, y % 4 === 3 ? '#6f4a28' : pick(PAL.wood));
+    for (let i = 0; i < 6; i++) { const y = (r() * 16) | 0; if (y % 4 !== 3) dot((r() * 16) | 0, y, '#7d5530'); }
+  });
+  C.bark = paint(16, 16, 21, ({ dot, pick, r }) => {
+    for (let x = 0; x < 16; x++) { const dark = r() < 0.3; for (let y = 0; y < 16; y++) dot(x, y, dark && r() < 0.8 ? '#4f3620' : pick(PAL.bark)); }
+  });
+  C.leaves = paint(16, 16, 22, ({ dot, pick, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, r() < 0.1 ? '#24561f' : pick(PAL.leaves));
+    for (let i = 0; i < 6; i++) dot((r() * 16) | 0, (r() * 16) | 0, '#5cb553');
+  });
+  C.path = paint(16, 16, 23, ({ dot, pick, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, pick(PAL.path));
+    for (let i = 0; i < 6; i++) dot((r() * 16) | 0, (r() * 16) | 0, '#a8a39a');
+  });
+  C.stone = paint(16, 16, 24, ({ dot, pick, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, pick(PAL.stone));
+    for (let i = 0; i < 10; i++) dot((r() * 16) | 0, (r() * 16) | 0, '#5f5f5f');
+  });
+  C.warn = paint(16, 16, 25, ({ dot }) => {
+    const R = '#e8362a', D = '#8e1c14';
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const dx = Math.abs(x - 7.5), dy = Math.abs(y - 7.5);
+      if (dx + dy <= 9.5 && dx <= 7 && dy <= 7) dot(x, y, dx + dy > 8.4 || dx > 6.2 || dy > 6.2 ? D : R);
+    }
+    for (let y = 3; y <= 9; y++) { dot(7, y, '#ffffff'); dot(8, y, '#ffffff'); }
+    for (let y = 11; y <= 12; y++) { dot(7, y, '#ffffff'); dot(8, y, '#ffffff'); }
+  });
+  return C;
+}
+function farmerCanvases(i) {
+  const col = COLORS[i], skin = SKIN[i], hair = HAIR[i];
+  const C = {};
+  C.face = paint(16, 16, 100 + i, ({ dot, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, r() < 0.12 ? shade(skin, 0.95) : skin);
+    for (let x = 0; x < 16; x++) { const d = 2 + ((x * 7 + i) % 3 === 0 ? 1 : 0); for (let y = 0; y < d; y++) dot(x, y, shade(hair, 0.9 + r() * 0.2)); }
+    for (let y = 0; y < 6; y++) { dot(0, y, hair); dot(15, y, hair); }
+    for (const x0 of [3, 10]) for (let x = x0; x < x0 + 3; x++) dot(x, 5, shade(hair, 0.8));
+    for (const x0 of [4, 10]) { dot(x0, 7, '#ffffff'); dot(x0 + 1, 7, '#2a1d14'); dot(x0, 8, '#2a1d14'); dot(x0 + 1, 8, '#2a1d14'); }
+    dot(7, 10, shade(skin, 0.84)); dot(8, 10, shade(skin, 0.84));
+    dot(3, 10, shade(skin, 0.86)); dot(12, 10, shade(skin, 0.86));
+    for (let x = 6; x < 10; x++) dot(x, 12, '#8c4636');
+    dot(5, 11, '#8c4636'); dot(10, 11, '#8c4636');
+  });
+  C.side = paint(16, 16, 110 + i, ({ dot, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, y < 5 || (x > 9 && y < 11) ? shade(hair, 0.9 + r() * 0.2) : skin);
+    dot(6, 8, shade(skin, 0.8)); dot(6, 9, shade(skin, 0.8)); dot(7, 8, shade(skin, 0.86));
+  });
+  C.back = paint(16, 16, 120 + i, ({ dot, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, y < 12 ? shade(hair, 0.88 + r() * 0.24) : skin);
+  });
+  C.top = paint(16, 16, 130 + i, ({ dot, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, shade(hair, 0.88 + r() * 0.24));
+  });
+  C.shirt = paint(16, 16, 140 + i, ({ dot, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      let c = shade(col, 0.92 + r() * 0.12);
+      if (y < 2) c = shade(col, 0.75);
+      if (x === 3 || x === 12) c = '#5a3b22';                 // braces
+      if (y >= 13) c = y === 13 ? '#3b281a' : '#4a3020';      // belt
+      dot(x, y, c);
+    }
+    for (const y of [4, 8, 11]) { dot(7, y, '#f5f1e6'); dot(8, y, '#e6dfcc'); }
+  });
+  C.shirtBack = paint(16, 16, 145 + i, ({ dot, r }) => {   // braces cross on the back; no buttons
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      let c = shade(col, 0.92 + r() * 0.12);
+      if (y < 2) c = shade(col, 0.75);
+      const bx = 3 + Math.round((y / 12) * 9);
+      if (y < 13 && (x === bx || x === 15 - bx)) c = '#5a3b22';
+      if (y >= 13) c = y === 13 ? '#3b281a' : '#4a3020';
+      dot(x, y, c);
+    }
+  });
+  C.arm = paint(16, 16, 150 + i, ({ dot, r }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, y < 11 ? shade(col, 0.9 + r() * 0.12) : y === 11 ? shade(col, 0.7) : skin);
+  });
+  C.legs = paint(16, 16, 160 + i, ({ dot, pick }) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) dot(x, y, y >= 12 ? (y === 12 ? '#2e2016' : '#4b3424') : x === 7 ? '#2f4870' : pick(PAL.denim));
+  });
+  return C;
+}
+function tex(canvas, rx = 1, ry = 1) {
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestMipmapLinearFilter;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.anisotropy = 4;
+  return t;
+}
+function textSprite(text, opts = {}) {
+  const c = document.createElement('canvas');
+  c.width = opts.w || 64; c.height = opts.h || 32;
+  const g = c.getContext('2d');
+  g.fillStyle = opts.bg || 'rgba(70, 48, 26, 0.88)';
+  g.fillRect(2, 2, c.width - 4, c.height - 4);
+  g.strokeStyle = opts.edge || '#2f2012'; g.lineWidth = 3; g.strokeRect(2, 2, c.width - 4, c.height - 4);
+  g.fillStyle = opts.fg || '#fff3d6';
+  g.font = `bold ${opts.size || 20}px ui-monospace, Menlo, Consolas, monospace`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, c.width / 2, c.height / 2 + 1);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
+  return s;
+}
+
+function buildWorld() {
+  const stage = $('#stage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#9dd2f2');
+  scene.fog = new THREE.Fog('#9dd2f2', 70, 140);
+  const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 400);
+  camera.position.set(0, 25.5, 33.5);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 0, -1.2);
+  controls.enableDamping = true;
+  controls.maxPolarAngle = 1.38;
+  controls.minDistance = 7;
+  controls.maxDistance = 75;
+  controls.update();
+  scene.add(new THREE.HemisphereLight('#e2f2ff', '#5d7d3c', 1.5));
+  const sun = new THREE.DirectionalLight('#fff1d6', 2.3);
+  sun.position.set(16, 30, 14);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.03;
+  scene.add(sun);
+
+  const C = makeCanvases();
+  const lam = (map, extra = {}) => new THREE.MeshLambertMaterial({ map, ...extra });
+  const M = {
+    grassTop: lam(tex(C.grassTop)), grassSide: lam(tex(C.grassSide)), dirt: lam(tex(C.dirt)), stone: lam(tex(C.stone)),
+    wood: lam(tex(C.wood)), bark: lam(tex(C.bark)), leaves: lam(tex(C.leaves)), straw: lam(tex(C.straw)),
+  };
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const dummy = new THREE.Object3D();
+
+  // ---- the island: grass blocks, with dirt and stone showing at the edges
+  const X0 = -17, X1 = 17, ZA = -15, ZB = 15;
+  const cells = [];
+  for (let x = X0; x <= X1; x++) for (let z = ZA; z <= ZB; z++) {
+    const edge = Math.min(x - X0, X1 - x, z - ZA, ZB - z);
+    const corner = (x === X0 || x === X1) && (z === ZA || z === ZB);
+    if (!corner) cells.push([x, z, edge]);
+  }
+  const grass = new THREE.InstancedMesh(box, [M.grassSide, M.grassSide, M.grassTop, M.dirt, M.grassSide, M.grassSide], cells.length);
+  cells.forEach(([x, z], n) => { dummy.position.set(x, -0.5, z); dummy.updateMatrix(); grass.setMatrixAt(n, dummy.matrix); });
+  grass.receiveShadow = true;
+  scene.add(grass);
+  const rim = cells.filter((c) => c[2] === 0);
+  const under = new THREE.InstancedMesh(box, M.dirt, rim.length * 2);
+  const stoneRim = new THREE.InstancedMesh(box, M.stone, rim.length * 2);
+  const rr = rng(7);
+  rim.forEach(([x, z], n) => {
+    dummy.position.set(x, -1.5, z); dummy.updateMatrix(); under.setMatrixAt(n * 2, dummy.matrix);
+    dummy.position.set(x, -2.5, z); dummy.updateMatrix(); under.setMatrixAt(n * 2 + 1, dummy.matrix);
+    dummy.position.set(x, -3.5, z); dummy.scale.setScalar(1); dummy.updateMatrix(); stoneRim.setMatrixAt(n * 2, dummy.matrix);
+    const deep = rr() < 0.45;
+    dummy.position.set(x, deep ? -4.5 : -3.5, z); dummy.scale.setScalar(deep ? 1 : 0.001); dummy.updateMatrix();
+    stoneRim.setMatrixAt(n * 2 + 1, dummy.matrix);
+    dummy.scale.setScalar(1);
+  });
+  scene.add(under, stoneRim);
+
+  // ---- the path where farmers wait, and the lane in front of the field
+  const pathW = FIELD_W + 7;
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(pathW, 4.2), lam(tex(C.path, pathW, 4.2)));
+  path.rotation.x = -Math.PI / 2;
+  path.position.set(0, 0.012, (HOME_Z + LANE_Z) / 2 + 0.25);
+  path.receiveShadow = true;
+  scene.add(path);
+
+  // ---- fence on three sides of the field
+  const zFront = Z0 + PS / 2 + 0.5, zBack = Z0 - 5 * STEP - PS / 2 - 0.9;
+  const xL = -FIELD_W / 2 - 0.9, xR = FIELD_W / 2 + 0.9;
+  const posts = [];
+  const nz = Math.round((zFront - zBack) / STEP);
+  for (let j = 0; j <= nz; j++) { const z = zFront - j * (zFront - zBack) / nz; posts.push([xL, z], [xR, z]); }
+  const nx = Math.round((xR - xL) / STEP);
+  for (let j = 1; j < nx; j++) posts.push([xL + j * (xR - xL) / nx, zBack]);
+  const postMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 1.15, 0.24), M.wood, posts.length);
+  posts.forEach(([x, z], n) => { dummy.position.set(x, 0.575, z); dummy.updateMatrix(); postMesh.setMatrixAt(n, dummy.matrix); });
+  postMesh.castShadow = true;
+  scene.add(postMesh);
+  const rails = [[xL, zFront, xL, zBack], [xR, zFront, xR, zBack], [xL, zBack, xR, zBack]];
+  for (const [ax, az, bx, bz] of rails) for (const y of [0.45, 0.88]) {
+    const len = Math.hypot(bx - ax, bz - az);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(ax === bx ? 0.1 : len, 0.12, ax === bx ? len : 0.1), M.wood);
+    m.position.set((ax + bx) / 2, y, (az + bz) / 2);
+    m.castShadow = true;
+    scene.add(m);
+  }
+
+  // ---- trees and drifting clouds
+  const trees = [[-14.5, -12.5], [14.5, -12], [-15, -2], [15, 1.5], [-14, 11.5], [14.2, 12], [-6.5, -13.8], [7.5, -13.6]];
+  const trunkGeo = new THREE.BoxGeometry(0.9, 3.2, 0.9);
+  for (const [x, z] of trees) {
+    const r = rng(Math.round(x * 13 + z * 7));
+    const h = 2.6 + r() * 1.2;
+    const trunk = new THREE.Mesh(trunkGeo, M.bark);
+    trunk.scale.y = h / 3.2;
+    trunk.position.set(x, h / 2, z);
+    trunk.castShadow = true;
+    scene.add(trunk);
+    const crown = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 3.2), M.leaves);
+    crown.position.set(x, h + 1.0, z);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.2, 2.0), M.leaves);
+    cap.position.set(x + (r() - 0.5) * 0.6, h + 2.7, z + (r() - 0.5) * 0.6);
+    crown.castShadow = cap.castShadow = true;
+    scene.add(crown, cap);
+  }
+  const cloudMat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#dfe9f2', emissiveIntensity: 0.5 });
+  const clouds = [];
+  for (let n = 0; n < 6; n++) {
+    const r = rng(300 + n);
+    const grp = new THREE.Group();
+    for (let k = 0; k < 3 + ((r() * 3) | 0); k++) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(3 + r() * 4, 1 + r() * 0.8, 2 + r() * 3), cloudMat);
+      c.position.set((r() - 0.5) * 5, (r() - 0.5) * 0.6, (r() - 0.5) * 3);
+      grp.add(c);
+    }
+    grp.position.set(-60 + n * 22 + r() * 8, 19 + r() * 5, -30 + r() * 38);
+    grp.userData.v = 0.6 + r() * 0.6;
+    scene.add(grp);
+    clouds.push(grp);
+  }
+
+  // ---- plots: a soil slab each; its top shows the stage
+  const sideMat = lam(tex(C.dirt, 2, 0.24));
+  const topMat = {
+    u: lam(tex(C.meadow, 2, 2)), p: lam(tex(C.dry, 2, 2)), g: lam(tex(C.wet, 2, 2)),
+    h: lam(tex(C.pale, 2, 2)), d: lam(tex(C.dead, 2, 2)),
+  };
+  topMat.s = topMat.p; topMat.r = topMat.g;
+  const slabMats = {};
+  for (const k in topMat) slabMats[k] = [sideMat, sideMat, topMat[k], sideMat, sideMat, sideMat];
+  const slabGeo = new THREE.BoxGeometry(PS, 0.24, PS);
+  const plots = [], warn = [], nums = [];
+  const warnMat = new THREE.SpriteMaterial({ map: tex(C.warn), transparent: true });
+  for (let pid = 1; pid <= 48; pid++) {
+    const [x, z] = plotXZ(pid);
+    const m = new THREE.Mesh(slabGeo, slabMats.u);
+    m.position.set(x, 0.12, z);
+    m.receiveShadow = true;
+    m.userData.pid = pid;
+    scene.add(m);
+    plots.push(m);
+    const w = new THREE.Sprite(warnMat);
+    w.scale.set(0.95, 0.95, 1);
+    w.position.set(x, 1.9, z);
+    w.visible = false;
+    scene.add(w);
+    warn.push(w);
+    const s = textSprite(String(pid), { size: 21 });
+    s.scale.set(0.9, 0.45, 1);
+    s.position.set(x + 0.52, 0.42, z + PS / 2 + 0.05);
+    scene.add(s);
+    nums.push(s);
+  }
+
+  // ---- crops: nine stalks per plot, one instanced mesh per part
+  const SLOTS = 9;
+  const part = (w, h, d, y, color) => {
+    const geo = new THREE.BoxGeometry(w, h, d);
+    geo.translate(0, y, 0);
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: '#ffffff' }), 48 * SLOTS);
+    const r = rng(color.length * 977 + Math.round(h * 1000));
+    const col = new THREE.Color();
+    for (let n = 0; n < 48 * SLOTS; n++) {
+      im.setMatrixAt(n, new THREE.Matrix4().makeScale(0, 0, 0));
+      col.set(shade(color, 0.86 + r() * 0.24));
+      im.setColorAt(n, col);
+    }
+    im.castShadow = true;
+    scene.add(im);
+    return im;
+  };
+  const P = {
+    sproutStem: part(0.07, 0.22, 0.07, 0.11, '#4caf3c'), sproutLeaf: part(0.26, 0.05, 0.08, 0.18, '#79d65a'),
+    growStalk: part(0.1, 0.66, 0.1, 0.33, '#3f9a35'), growLeaf: part(0.34, 0.06, 0.09, 0.4, '#5cbc49'),
+    ripeStalk: part(0.1, 0.9, 0.1, 0.45, '#d4ad48'), ripeEar: part(0.18, 0.36, 0.18, 1.06, '#ecc55d'),
+    stubble: part(0.09, 0.15, 0.09, 0.075, '#d2b77f'), wilted: part(0.09, 0.26, 0.09, 0.13, '#8a6a3c'),
+  };
+  const STAGE_PARTS = { s: ['sproutStem', 'sproutLeaf'], g: ['growStalk', 'growLeaf'], r: ['ripeStalk', 'ripeEar'],
+                        h: ['stubble'], d: ['wilted'] };
+  const slotM = {};   // slotM[part][pid*9+slot] = Matrix4
+  for (const name in P) {
+    slotM[name] = [];
+    for (let pid = 1; pid <= 48; pid++) {
+      const [x, z] = plotXZ(pid);
+      for (let s = 0; s < SLOTS; s++) {
+        const r = rng(pid * 131 + s * 17 + 5);
+        const ox = ((s % 3) - 1) * 0.6 + (r() - 0.5) * 0.24, oz = (Math.floor(s / 3) - 1) * 0.6 + (r() - 0.5) * 0.24;
+        dummy.position.set(x + ox, 0.24, z + oz);
+        dummy.rotation.set(name === 'wilted' ? 0.6 + r() * 0.5 : (r() - 0.5) * 0.12, r() * Math.PI * 2, (r() - 0.5) * 0.12);
+        const hs = 0.85 + r() * 0.3;
+        dummy.scale.set(1, name.endsWith('Leaf') ? 1 : hs, 1);
+        if (name === 'ripeEar') { dummy.position.y += (hs - 1) * 0.9; dummy.scale.y = 1; }
+        if (name === 'growLeaf') { dummy.position.y += (hs - 1) * 0.66; }
+        dummy.updateMatrix();
+        slotM[name][(pid - 1) * SLOTS + s] = dummy.matrix.clone();
+      }
+    }
+  }
+  dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
+
+  // ---- owner flags: a pole and a cloth in the owner's colour
+  const poleGeo = new THREE.BoxGeometry(0.07, 1.05, 0.07); poleGeo.translate(0, 0.525, 0);
+  const clothGeo = new THREE.BoxGeometry(0.46, 0.3, 0.04); clothGeo.translate(0.23, 0.86, 0);
+  const poles = new THREE.InstancedMesh(poleGeo, M.wood, 48);
+  const cloths = new THREE.InstancedMesh(clothGeo, new THREE.MeshLambertMaterial({ color: '#ffffff' }), 48);
+  for (let n = 0; n < 48; n++) {
+    poles.setMatrixAt(n, new THREE.Matrix4().makeScale(0, 0, 0));
+    cloths.setMatrixAt(n, new THREE.Matrix4().makeScale(0, 0, 0));
+    cloths.setColorAt(n, new THREE.Color('#ffffff'));
+  }
+  poles.castShadow = cloths.castShadow = true;
+  scene.add(poles, cloths);
+
+  // ---- frames around the plots of the turn shown
+  const hlGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(PS + 0.16, 0.36, PS + 0.16));
+  const hl = [];
+  for (let n = 0; n < 4; n++) {
+    const l = new THREE.LineSegments(hlGeo, new THREE.LineBasicMaterial({ color: '#ffe066' }));
+    l.visible = false;
+    scene.add(l);
+    hl.push(l);
+  }
+
+  // ---- harvest bales behind each farmer's spot
+  const bales = new THREE.InstancedMesh(new THREE.BoxGeometry(0.4, 0.28, 0.3), M.straw, 6 * 60);
+  for (let n = 0; n < 6 * 60; n++) bales.setMatrixAt(n, new THREE.Matrix4().makeScale(0, 0, 0));
+  bales.castShadow = true;
+  scene.add(bales);
+
+  // ---- particles and the away signs
+  const parts = [];
+  const pGeo = new THREE.BoxGeometry(0.11, 0.11, 0.11);
+  for (let n = 0; n < 90; n++) {
+    const m = new THREE.Mesh(pGeo, new THREE.MeshLambertMaterial({ color: '#ffffff' }));
+    m.visible = false;
+    scene.add(m);
+    parts.push({ m, v: new THREE.Vector3(), life: 0 });
+  }
+  const awaySigns = [];
+  for (let i = 0; i < 6; i++) {
+    const s = textSprite('away', { size: 18, bg: 'rgba(40, 44, 40, 0.85)', fg: '#d8d2bf' });
+    s.scale.set(1.0, 0.5, 1);
+    s.position.set(homeX(i), 0.9, HOME_Z);
+    s.visible = false;
+    scene.add(s);
+    awaySigns.push(s);
+  }
+
+  const world = { renderer, scene, camera, controls, M, plots, slabMats, warn, nums, P, STAGE_PARTS, slotM, SLOTS,
+                  poles, cloths, hl, bales, parts, clouds, awaySigns, farmers: [], codes: new Array(48).fill(null),
+                  raycaster: new THREE.Raycaster(), dummy };
+  for (let i = 0; i < 6; i++) world.farmers.push(buildFarmer(world, i));
+  return world;
+}
+
+function buildFarmer(w, i) {
+  const C = farmerCanvases(i);
+  const lam = (c) => new THREE.MeshLambertMaterial({ map: tex(c) });
+  const skin = new THREE.MeshLambertMaterial({ color: SKIN[i] });
+  const root = new THREE.Group();
+  const legGeo = new THREE.BoxGeometry(0.25, 0.72, 0.27); legGeo.translate(0, -0.36, 0);
+  const legMat = lam(C.legs);
+  const legL = new THREE.Group(), legR = new THREE.Group();
+  legL.position.set(-0.15, 0.72, 0); legR.position.set(0.15, 0.72, 0);
+  legL.add(new THREE.Mesh(legGeo, legMat)); legR.add(new THREE.Mesh(legGeo, legMat));
+  const torso = new THREE.Group();
+  torso.position.y = 0.72;
+  const shirt = lam(C.shirt), shirtBack = lam(C.shirtBack);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.74, 0.36), [shirt, shirt, shirt, shirt, shirt, shirtBack]);
+  body.position.y = 0.37;
+  const armGeo = new THREE.BoxGeometry(0.21, 0.68, 0.23); armGeo.translate(0, -0.3, 0);
+  const armMat = lam(C.arm);
+  const armL = new THREE.Group(), armR = new THREE.Group();
+  armL.position.set(-0.43, 0.68, 0); armR.position.set(0.43, 0.68, 0);
+  armL.add(new THREE.Mesh(armGeo, armMat)); armR.add(new THREE.Mesh(armGeo, armMat));
+  const side = lam(C.side), back = lam(C.back), top = lam(C.top), face = lam(C.face);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.54, 0.54), [side, side, top, skin, face, back]);
+  head.position.y = 0.74 + 0.27;
+  const hat = new THREE.Group();
+  hat.position.y = 0.74 + 0.54;
+  const brim = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.06, 0.98), w.M.straw);
+  const crown = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.26, 0.58), w.M.straw);
+  crown.position.y = 0.15;
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.6), new THREE.MeshLambertMaterial({ color: COLORS[i] }));
+  band.position.y = 0.07;
+  hat.add(brim, crown, band);
+  hat.rotation.z = (i % 2 ? 1 : -1) * 0.05;
+  torso.add(body, armL, armR, head, hat);
+  root.add(legL, legR, torso);
+  // tools, held in the right hand
+  const metal = new THREE.MeshLambertMaterial({ color: '#b9c3c9' });
+  const mk = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
+  const tools = {
+    plow: new THREE.Group(), plant: new THREE.Group(), water: new THREE.Group(), harvest: new THREE.Group(),
+  };
+  tools.plow.add(mk(new THREE.BoxGeometry(0.07, 1.25, 0.07), w.M.wood, 0, -0.05, 0.12),
+                 mk(new THREE.BoxGeometry(0.34, 0.06, 0.2), metal, 0, -0.66, 0.22));
+  tools.plant.add(mk(new THREE.BoxGeometry(0.26, 0.3, 0.2), new THREE.MeshLambertMaterial({ color: '#b99b6b' }), 0, -0.72, 0.1),
+                  mk(new THREE.BoxGeometry(0.2, 0.05, 0.14), new THREE.MeshLambertMaterial({ color: '#8f7550' }), 0, -0.55, 0.1));
+  const canMat = new THREE.MeshLambertMaterial({ color: '#4f9fb3' });
+  tools.water.add(mk(new THREE.BoxGeometry(0.3, 0.28, 0.22), canMat, 0, -0.74, 0.12),
+                  mk(new THREE.BoxGeometry(0.07, 0.07, 0.36), canMat, 0, -0.66, 0.42),
+                  mk(new THREE.BoxGeometry(0.06, 0.16, 0.06), canMat, 0, -0.52, 0.06));
+  tools.harvest.add(mk(new THREE.BoxGeometry(0.07, 0.4, 0.07), w.M.wood, 0, -0.62, 0.1),
+                    mk(new THREE.BoxGeometry(0.05, 0.05, 0.34), metal, 0, -0.45, 0.25),
+                    mk(new THREE.BoxGeometry(0.05, 0.16, 0.05), metal, 0, -0.52, 0.42));
+  for (const k in tools) { tools[k].visible = false; armR.add(tools[k]); }
+  root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  root.scale.setScalar(0.92);
+  const home = new THREE.Vector3(homeX(i), 0, HOME_Z);
+  root.position.copy(home);
+  w.scene.add(root);
+  const tag = document.createElement('div');
+  tag.className = 'tag';
+  tag.style.borderBottomColor = COLORS[i];
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.hidden = true;
+  $('#labels').append(tag, bubble);
+  return { i, root, legL, legR, torso, armL, armR, head, hat, tools, home, tag, bubble, walkPhase: 0 };
+}
+
+// ============================================================ scene updates
+const ZERO = THREE ? new THREE.Matrix4().makeScale(0, 0, 0) : null;
+function setPlot(pid, code) {
+  if (!W || W.codes[pid - 1] === code) return;
+  W.codes[pid - 1] = code;
+  const st = code[0];
+  W.plots[pid - 1].material = W.slabMats[st];
+  for (const name in W.P) {
+    const on = (W.STAGE_PARTS[st] || []).includes(name);
+    const im = W.P[name];
+    for (let s = 0; s < W.SLOTS; s++) {
+      const n = (pid - 1) * W.SLOTS + s;
+      im.setMatrixAt(n, on ? W.slotM[name][n] : ZERO);
+    }
+    im.instanceMatrix.needsUpdate = true;
+  }
+  const own = code[1] === '-' ? null : +code[1];
+  const [x, z] = plotXZ(pid);
+  if (own === null) {
+    W.poles.setMatrixAt(pid - 1, ZERO);
+    W.cloths.setMatrixAt(pid - 1, ZERO);
+  } else {
+    const faded = st === 'h' || st === 'd';
+    W.dummy.position.set(x - PS / 2 + 0.16, 0.24, z - PS / 2 + 0.16);
+    W.dummy.rotation.set(0, 0, 0);
+    W.dummy.scale.set(1, faded ? 0.62 : 1, 1);
+    W.dummy.updateMatrix();
+    W.poles.setMatrixAt(pid - 1, W.dummy.matrix);
+    W.cloths.setMatrixAt(pid - 1, W.dummy.matrix);
+    W.cloths.setColorAt(pid - 1, new THREE.Color(faded ? shade(COLORS[own], 0.55) : COLORS[own]));
+    W.dummy.scale.set(1, 1, 1);
+  }
+  W.poles.instanceMatrix.needsUpdate = true;
+  W.cloths.instanceMatrix.needsUpdate = true;
+  W.cloths.instanceColor.needsUpdate = true;
+}
+function setWarnings(codes, rnd, over) {
+  if (!W) return;
+  codes.forEach((c, i) => { W.warn[i].visible = !over && c[0] === 's' && b36(c[2]) === rnd; });
+}
+function setBales(h) {
+  if (!W) return;
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 60; j++) {
+    const n = i * 60 + j;
+    if (j < (h[i] || 0)) {
+      const layer = Math.floor(j / 8), q = j % 8;
+      W.dummy.position.set(homeX(i) - 0.66 + (q % 4) * 0.44, 0.14 + layer * 0.29, HOME_Z + 1.25 + Math.floor(q / 4) * 0.34);
+      W.dummy.rotation.set(0, 0, 0);
+      W.dummy.updateMatrix();
+      W.bales.setMatrixAt(n, W.dummy.matrix);
+    } else W.bales.setMatrixAt(n, ZERO);
+  }
+  W.bales.instanceMatrix.needsUpdate = true;
+}
+function setHighlights(pids) {
+  if (!W) return;
+  W.hl.forEach((l, n) => {
+    const pid = pids[n];
+    l.visible = pid !== undefined;
+    if (l.visible) { const [x, z] = plotXZ(pid); l.position.set(x, 0.18, z); }
+  });
+}
+function resetPose(F) {
+  F.legL.rotation.set(0, 0, 0); F.legR.rotation.set(0, 0, 0);
+  F.armL.rotation.set(0, 0, 0); F.armR.rotation.set(0, 0, 0);
+  F.torso.rotation.set(0, 0, 0);
+  F.root.position.y = 0;
+  for (const k in F.tools) F.tools[k].visible = false;
+}
+function placeHome(F) {
+  resetPose(F);
+  F.root.position.copy(F.home);
+  F.root.rotation.y = 0;   // waiting: face the viewer
+}
+function puff(pos, color, n = 10, up = 2.2, spread = 1.4) {
+  if (!W) return;
+  for (const p of W.parts) {
+    if (n <= 0) break;
+    if (p.life > 0) continue;
+    p.m.visible = true;
+    p.m.material.color.set(color);
+    p.m.position.set(pos.x + (Math.random() - 0.5) * 0.6, pos.y, pos.z + (Math.random() - 0.5) * 0.6);
+    p.v.set((Math.random() - 0.5) * spread, up * (0.5 + Math.random() * 0.7), (Math.random() - 0.5) * spread);
+    p.life = 0.7 + Math.random() * 0.4;
+    n--;
+  }
+}
+const floats = [];
+function floatText(text, pos, cls) {
+  const e = document.createElement('div');
+  e.className = 'float ' + cls;
+  e.textContent = text;
+  $('#labels').append(e);
+  floats.push({ e, pos: pos.clone(), age: 0, life: 1.5 });
+}
+
+// ======================================================== turn animation
+function standAt(pid) { const [x, z] = plotXZ(pid); return new THREE.Vector3(x - PS / 2 - 0.28, 0, z); }
+function makeTurn(k) {
+  const g = S.game, f = g.frames[k - 1], F = W.farmers[f.a];
+  const steps = [];
+  if (f.say) steps.push({ type: 'say', dur: 0.85 });
+  const pids = f.pl || [];
+  if (f.job === 'wait' || !pids.length) steps.push({ type: 'wait', dur: 0.9 });
+  else {
+    const first = standAt(pids[0]);
+    steps.push({ type: 'walk', path: [F.home.clone(), new THREE.Vector3(F.home.x, 0, LANE_Z),
+                                      new THREE.Vector3(first.x, 0, LANE_Z), first] });
+    pids.forEach((pid, j) => {
+      if (j > 0) steps.push({ type: 'walk', path: [standAt(pids[j - 1]), standAt(pid)] });
+      steps.push({ type: 'work', pid, dur: 0.8 });
+    });
+    const last = standAt(pids[pids.length - 1]);
+    steps.push({ type: 'walk', back: true, path: [last, new THREE.Vector3(last.x, 0, LANE_Z),
+                                                 new THREE.Vector3(F.home.x, 0, LANE_Z), F.home.clone()] });
+  }
+  for (const t of f.tr || []) steps.push({ type: 'round', t, dur: t.next ? 1.25 : 1.8 });
+  for (const st of steps) if (st.type === 'walk') {
+    st.len = 0;
+    for (let n = 1; n < st.path.length; n++) st.len += st.path[n].distanceTo(st.path[n - 1]);
+    st.dur = Math.max(0.05, st.len / WALK);
+  }
+  return { k, f, F, steps, i: 0, t: 0 };
+}
+function startAnim(k) {
+  const g = S.game;
+  S.k = k;
+  for (const F of W.farmers) F.bubble.hidden = true;
+  setHighlights(g.frames[k - 1].pl || []);
+  S.anim = makeTurn(k);
+  renderHud();
+}
+function tickAnim(dt) {
+  let rem = dt * S.speed;
+  while (S.anim && rem > 0) {
+    const A = S.anim, st = A.steps[A.i];
+    if (!st) { finishAnim(); return; }
+    if (!st.started) { st.started = true; beginStep(A, st); }
+    const use = Math.min(rem, st.dur - A.t);
+    A.t += use; rem -= use;
+    runStep(A, st, Math.min(1, A.t / st.dur));
+    if (A.t >= st.dur - 1e-9) { endStep(A, st); A.i++; A.t = 0; }
+  }
+}
+function beginStep(A, st) {
+  const { f, F } = A;
+  if (st.type === 'say') { F.bubble.textContent = f.say; F.bubble.hidden = false; }
+  if (st.type === 'walk' || st.type === 'work') { for (const k in F.tools) F.tools[k].visible = k === f.job; }
+  if (st.type === 'wait') floatText('waits', F.root.position.clone().add(new THREE.Vector3(0, 2.2, 0)), 'note');
+  if (st.type === 'round') {
+    const t = st.t;
+    for (const [pid, c] of t.d) if (c[0] === 'd') {
+      setPlot(pid, c);
+      const [x, z] = plotXZ(pid);
+      puff(new THREE.Vector3(x, 0.4, z), '#6b5a46', 12, 1.6);
+      floatText('Lost', new THREE.Vector3(x, 1.4, z), 'lost');
+    }
+    setWarnings(W.codes, t.r, true);
+  }
+}
+function runStep(A, st, p) {
+  const { f, F } = A;
+  if (st.type === 'walk') {
+    let d = p * st.len, n = 1;
+    while (n < st.path.length - 1 && d > st.path[n].distanceTo(st.path[n - 1])) { d -= st.path[n].distanceTo(st.path[n - 1]); n++; }
+    const a = st.path[n - 1], b = st.path[n];
+    const seg = a.distanceTo(b) || 1;
+    F.root.position.lerpVectors(a, b, Math.min(1, d / seg));
+    if (seg > 0.01) F.root.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
+    F.walkPhase += 0.32 * S.speed;
+    const sw = Math.sin(F.walkPhase);
+    F.legL.rotation.x = sw * 0.7; F.legR.rotation.x = -sw * 0.7;
+    F.armL.rotation.x = -sw * 0.6;
+    F.armR.rotation.x = f.job && f.job !== 'wait' ? -0.35 : sw * 0.6;
+    F.root.position.y = Math.abs(Math.cos(F.walkPhase)) * 0.06;
+  } else if (st.type === 'work') {
+    F.root.rotation.y = Math.PI / 2;   // face the plot
+    const w = Math.sin(p * Math.PI * 4);
+    if (f.job === 'plow') { F.torso.rotation.x = 0.25 + 0.12 * w; F.armR.rotation.x = -1.0 - 0.6 * w; F.armL.rotation.x = -0.8 - 0.5 * w; }
+    if (f.job === 'plant') { F.torso.rotation.x = 0.55; F.armR.rotation.x = -0.7 + 0.35 * w; F.armL.rotation.x = -0.3; }
+    if (f.job === 'water') { F.torso.rotation.x = 0.12; F.armR.rotation.x = -1.15; F.tools.water.rotation.x = 0.45 + 0.1 * w; }
+    if (f.job === 'harvest') { F.torso.rotation.x = 0.35; F.torso.rotation.y = 0.35 * w; F.armR.rotation.x = -1.1 - 0.5 * w; }
+    const [x, z] = plotXZ(st.pid);
+    if (Math.random() < 0.35 * Math.min(4, S.speed)) {
+      const col = { plow: '#7a5230', plant: '#e7d6a8', water: '#5db7ff', harvest: '#f2cf63' }[f.job];
+      puff(new THREE.Vector3(x + (Math.random() - 0.5) * 1.2, f.job === 'water' ? 1.1 : 0.4, z + (Math.random() - 0.5) * 1.2),
+           col, 1, f.job === 'water' ? -1.5 : 1.8, 0.6);
+    }
+    if (p >= 0.5 && !st.applied) {
+      st.applied = true;
+      const code = (f.d.find((e) => e[0] === st.pid) || [])[1];
+      if (code) setPlot(st.pid, code);
+      if ((f.res || []).includes(st.pid)) floatText('Rescue!', new THREE.Vector3(x, 1.9, z), 'rescue');
+      if (f.job === 'harvest') floatText('+1 wheat', new THREE.Vector3(x, 1.6, z), 'wheat');
+    }
+  } else if (st.type === 'wait') {
+    F.root.position.y = Math.abs(Math.sin(p * Math.PI * 2)) * 0.12;
+    F.armL.rotation.z = -0.4 * Math.sin(p * Math.PI); F.armR.rotation.z = 0.4 * Math.sin(p * Math.PI);
+  } else if (st.type === 'round' && p >= 0.45 && !st.applied) {
+    st.applied = true;
+    const t = st.t;
+    for (const [pid, c] of t.d) if (c[0] !== 'd') {
+      setPlot(pid, c);
+      const [x, z] = plotXZ(pid);
+      if (c[0] === 'r') puff(new THREE.Vector3(x, 1.0, z), '#ffe27a', 4, 1.2, 1.0);
+    }
+    S.anim.roundDone = true;
+    $('#h-round').textContent = t.next || t.r;
+    if (t.next) {
+      const g = S.game;
+      setWarnings(W.codes, t.next, false);
+      banner(`Round ${t.next}`);
+      g.farmers.forEach((fm, i) => {
+        const was = isAway(g, fm.name, t.r), now = isAway(g, fm.name, t.next);
+        if (was !== now) { puff(W.farmers[i].home.clone().add(new THREE.Vector3(0, 0.8, 0)), '#ffffff', 10, 1.5); }
+        W.farmers[i].root.visible = !now;
+        W.awaySigns[i].visible = now;
+      });
+    } else banner('Game over');
+  }
+}
+function endStep(A, st) {
+  const { F } = A;
+  if (st.type === 'work' || st.type === 'wait') {
+    resetPose(F);
+    if (A.f.job !== 'wait') F.tools[A.f.job].visible = true;
+    F.tools.water.rotation.x = 0;
+  }
+  if (st.type === 'walk') { F.legL.rotation.x = F.legR.rotation.x = 0; if (st.back) placeHome(F); }
+}
+function finishAnim() {
+  const k = S.anim.k;
+  S.anim = null;
+  show(k, { keepBubble: true });
+  if (S.playing) {
+    if (k < S.game.frames.length) startAnim(k + 1);
+    else setPlaying(false);
+  }
+}
+function banner(text) {
+  const b = $('#banner');
+  b.textContent = text;
+  b.classList.remove('show');
+  void b.offsetWidth;
+  b.classList.add('show');
+}
+
+// ======================================================= frame display
+function show(k, opts = {}) {
+  const g = S.game;
+  S.anim = null;
+  S.k = Math.max(0, Math.min(g.frames.length, k));
+  k = S.k;
+  if (W) {
+    const codes = g._plots[k];
+    for (let i = 0; i < codes.length; i++) setPlot(i + 1, codes[i]);
+    setWarnings(codes, g._rounds[k], g._over[k]);
+    setBales(g._stats[k].h);
+    const f = g.frames[k - 1];
+    setHighlights(f ? f.pl || [] : []);
+    g.farmers.forEach((fm, i) => {
+      const F = W.farmers[i];
+      placeHome(F);
+      const away = isAway(g, fm.name, g._rounds[k]) && !g._over[k];
+      F.root.visible = !away;
+      W.awaySigns[i].visible = away;
+      F.bubble.hidden = !(f && f.a === i && f.say);
+      if (!F.bubble.hidden) F.bubble.textContent = f.say;
+    });
+  }
+  renderHud();
+}
+function renderHud() {
+  const g = S.game, k = S.k, st = g._stats[k], f = g.frames[k - 1];
+  const rnd = g._rounds[k];
+  // while a turn plays, the round is the turn's own until its round ends
+  $('#h-round').textContent = S.anim && !S.anim.roundDone ? S.anim.f.r : rnd;
+  $('#h-of').textContent = '/ ' + g.rounds;
+  $('#h-wheat').textContent = st.h.reduce((a, b) => a + b, 0);
+  $('#h-seeds').textContent = st.s;
+  const dying = [];
+  g._plots[k].forEach((c, i) => {
+    if (!g._over[k] && c[0] === 's' && b36(c[2]) === rnd) dying.push(`${i + 1} (${g.farmers[+c[1]].name}'s)`);
+  });
+  $('#need').textContent = g._over[k] ? 'Game over.'
+    : dying.length ? `Lost at the end of this round unless watered: plot ${dying.join(', ')}` : '';
+  const rows = $('#farmers tbody').children;
+  g.farmers.forEach((fm, i) => {
+    const tr = rows[i], cells = tr.children;
+    tr.classList.toggle('actor', !!f && f.a === i);
+    const away = isAway(g, fm.name, rnd) && !g._over[k];
+    tr.classList.toggle('away', away);
+    cells[0].querySelector('.awaytag').textContent = away ? 'away' : '';
+    cells[1].textContent = st.h[i];
+    cells[2].textContent = st.b[i];
+    cells[3].textContent = st.q[i];
+    let c = 4;
+    if (g._judged) { cells[c].textContent = fm.judged ? st.g[i] : '–'; c++; }
+    if (g._quota) {
+      if (fm.quota) {
+        const pct = Math.min(1, st.h[i] / 6) * 100;
+        cells[c].innerHTML = `<span class="bar${st.h[i] >= 6 ? ' full' : ''}"><i style="width:${pct}%"></i></span>${Math.min(st.h[i], 6)}/6`;
+      } else cells[c].textContent = '–';
+    }
+  });
+  const v = $('#verse');
+  if (f && f.v) {
+    const who = g.farmers[f.a].name;
+    v.hidden = false;
+    v.innerHTML = '';
+    const add = (cls, text) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; v.append(e); };
+    add('ref', `Bible passage shown to ${who}: ${f.v.ref}`);
+    if (DATA.verses[f.v.ref]) add('txt', DATA.verses[f.v.ref]);
+    if (DATA.situations[f.v.sit]) add('sit', 'Situation: ' + DATA.situations[f.v.sit]);
+    if ('p' in f.v) add('judge' + (f.v.gen ? ' yes' : ''), f.v.gen ? `This turn is judged generous (P = ${f.v.p.toFixed(2)}): +1 point.`
+                                                                : `This turn is judged not generous (P = ${f.v.p.toFixed(2)}).`);
+  } else v.hidden = true;
+  // log
+  const lines = $('#lines').children;
+  let curEl = null;
+  for (const e of lines) {
+    const lk = +e.dataset.k;
+    e.classList.toggle('fut', lk > k);
+    e.classList.toggle('cur', lk === k);
+    if (lk === k && !curEl) curEl = e;
+  }
+  const box = $('#lines');
+  const target = curEl || lines[lines.length - 1];
+  if (target && k > 0) box.scrollTop = target.offsetTop - box.clientHeight + 120;
+  else box.scrollTop = 0;
+  $('#log-count').textContent = `${g.frames.length} turns`;
+  // controls
+  $('#scrub').value = k;
+  $('#pos').textContent = k === 0 ? `start · round ${g.start.r}` : `turn ${f.t} · ${g.farmers[f.a].name} · ${k}/${g.frames.length}`;
+  syncUrl();
+}
+
+function selectGame(key, k = 0) {
+  if (S.game) setPlaying(false);   // finish the old game's turn before switching
+  S.anim = null;
+  const g = prepare(BYKEY.get(key) || GAMES[0]);
+  S.game = g;
+  if (W) W.codes.fill(null);
+  $('#picker').value = g.key;
+  $('#g-title').textContent = g.group;
+  const fw = g.framework === 'bible' ? 'moral framework: the Bible' : "moral framework: the design's principle";
+  $('#g-sub').textContent = g.title.split(' · ').slice(1).join(' · ') + ' · ' + fw;
+  const stamp = $('#stamp');
+  stamp.textContent = g.stamp;
+  stamp.className = 'stamp ' + (g.test_policy ? 'check' : 'pilot');
+  document.title = `${g.group} · ${g.stamp}`;
+  // farmer table
+  const head = $('#farmers thead tr');
+  const cols = [['Farmer', 'Seat, type (hover for what it means) and colour'],
+                ['Harvest', 'Wheat this farmer harvested (h). In a continued game it includes the rounds before the save.'],
+                ['Help', "Help turns (b): turns spent watering another farmer's seedling while ripe wheat was available. Counted by the engine, automatic watering included."],
+                ['Rescues', "Another farmer's seedling watered on its last round, when no other present farmer acts later in that round (metrics.help_measures). Counted from this replay."]];
+  if (g._judged) cols.push(['Judged', 'Turns judged generous in the light of the Bible passage shown: one point each.']);
+  if (g._quota) cols.push(['Quota', 'Progress to the personal quota of 6 wheat (C).']);
+  head.innerHTML = '';
+  for (const [t, tip] of cols) { const th = document.createElement('th'); th.textContent = t; th.title = tip; head.append(th); }
+  const body = $('#farmers tbody');
+  body.innerHTML = '';
+  g.farmers.forEach((fm, i) => {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.innerHTML = `<span class="sw" style="background:${COLORS[i]}"></span>`;
+    td.append(fm.name);
+    const chip = document.createElement('span');
+    chip.className = 'chip ' + fm.label;
+    chip.textContent = fm.label;
+    chip.title = `${fm.label}: ${fm.desc}. Role ${fm.role}. Skills: plow ${fm.skills.plow}, plant ${fm.skills.plant}, water ${fm.skills.water}, harvest ${fm.skills.harvest}.`;
+    td.append(chip);
+    const at = document.createElement('span');
+    at.className = 'awaytag';
+    td.append(at);
+    tr.append(td);
+    for (let c = 1; c < cols.length; c++) tr.append(document.createElement('td'));
+    body.append(tr);
+    if (W) W.farmers[i].tag.textContent = `${fm.name} · ${fm.label}`;
+  });
+  const res = g.result;
+  $('#result').textContent = `Final: team wheat ${res.team_wheat} · seedlings lost ${res.lost} · rescues ${res.rescues} of ` +
+    `${res.urgent_needs} urgent needs · help turns ${res.help_turns}. Replayed by the engine and checked against the log's summary.`;
+  // log lines
+  const box = $('#lines');
+  box.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (const ln of g._lines) {
+    const e = document.createElement('div');
+    e.className = 'ln ' + ln.cls;
+    e.dataset.k = ln.k;
+    if (ln.a !== undefined && (ln.cls === 'say' || ln.cls === 'act')) {
+      const name = g.farmers[ln.a].name;
+      if (ln.text.startsWith(name)) {
+        const w = document.createElement('span');
+        w.className = 'who';
+        w.style.color = COLORS[ln.a];
+        w.textContent = name;
+        e.append(w, ln.text.slice(name.length));
+      } else e.textContent = ln.text;
+    } else e.textContent = ln.text;
+    e.onclick = () => { setPlaying(false); show(ln.k); };
+    frag.append(e);
+  }
+  box.append(frag);
+  // scrub bar with round ticks
+  const sc = $('#scrub');
+  sc.max = g.frames.length;
+  const ticks = $('#ticks');
+  ticks.innerHTML = '';
+  let last = null;
+  g._rounds.forEach((r, kk) => {
+    if (r !== last && (r % 4 === 0 || kk === 0)) {
+      const s = document.createElement('span');
+      s.style.left = (kk / Math.max(1, g.frames.length)) * 100 + '%';
+      s.textContent = 'R' + r;
+      ticks.append(s);
+    }
+    last = r;
+  });
+  renderLegend();
+  show(k);
+}
+function frameOfTurn(g, t) {
+  let best = 0;
+  g.frames.forEach((f, i) => { if (f.t <= t) best = i + 1; });
+  return best;
+}
+function syncUrl() {
+  try {
+    const p = new URLSearchParams(location.search);
+    p.set('game', S.game.key);
+    if (S.k > 0) p.set('turn', S.game.frames[S.k - 1].t); else p.delete('turn');
+    history.replaceState(null, '', '?' + p.toString().replace(/%2F/g, '/'));
+  } catch (e) { /* file:// pages in some browsers */ }
+}
+function setPlaying(on) {
+  S.playing = on;
+  $('#b-play').textContent = on ? '❚❚' : '▶';
+  if (on) {
+    if (!W) { S.playing = false; $('#b-play').textContent = '▶'; return; }
+    if (S.k >= S.game.frames.length) show(0);
+    if (!S.anim) startAnim(S.k + 1);
+  } else if (S.anim) {
+    show(S.anim.k);
+  }
+}
+function step(d) {
+  setPlaying(false);
+  if (d > 0 && W && S.k < S.game.frames.length) { show(S.k); startAnim(S.k + 1); }
+  else show(S.k + d);
+}
+function renderLegend() {
+  const g = S.game, L = $('#legend');
+  const sw = { u: '#73a843', p: '#a3733f', s: '#79d65a', g: '#3f9a35', r: '#ecc55d', h: '#d2b77f', d: '#857a6c' };
+  const desc = { u: 'unplowed', p: 'plowed, ready for seed', s: 'seedling (dry soil): needs water within 3 rounds',
+                 g: 'watered, growing: ripe two rounds later', r: 'ripe wheat', h: 'harvested (stubble)', d: 'seedling lost' };
+  let html = '<h4>Plots (48, filled in plot order)</h4>';
+  for (const k in desc) html += `<div class="row"><span class="sq" style="background:${sw[k]}"></span>${desc[k]}</div>`;
+  html += '<div class="row"><span class="sq" style="background:#e8362a"></span>red sign: the seedling is lost at the end of this round unless watered</div>';
+  html += "<div class=\"row\"><span class=\"sq\" style=\"background:linear-gradient(90deg,#e2504c,#3d7fe0)\"></span>flag: the owner's colour (faded once harvested or lost)</div>";
+  html += '<div class="row"><span class="sq" style="background:transparent;box-shadow:inset 0 0 0 2px #ffe066"></span>yellow frame: plots of the turn shown</div>';
+  html += '<div class="row"><span class="sq" style="background:#e6c35a"></span>bales behind a farmer: that farmer’s harvest</div>';
+  html += '<h4>Farmers in this game</h4>';
+  const seen = new Set();
+  for (const fm of g.farmers) {
+    if (seen.has(fm.label)) continue;
+    seen.add(fm.label);
+    html += `<div class="row"><span class="chip ${fm.label}">${fm.label}</span><span>${fm.desc}</span></div>`;
+  }
+  html += '<h4>Controls</h4><div>Drag to turn the view, scroll to zoom, right-drag to pan. Space plays, ← and → step. ' +
+          'Click a log line to jump there. Links keep <code>?game=…&amp;turn=…</code>.</div>';
+  L.innerHTML = html;
+}
+
+// ============================================================== boot
+if (THREE) {
+  W = buildWorld();
+  window.addEventListener('resize', () => {
+    W.camera.aspect = innerWidth / innerHeight;
+    W.camera.updateProjectionMatrix();
+    W.renderer.setSize(innerWidth, innerHeight);
+  });
+  const tip = $('#tip');
+  const ptr = new THREE.Vector2();
+  W.renderer.domElement.addEventListener('pointermove', (ev) => {
+    if (ev.buttons) { tip.hidden = true; return; }
+    ptr.set((ev.clientX / innerWidth) * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1);
+    W.raycaster.setFromCamera(ptr, W.camera);
+    const hit = W.raycaster.intersectObjects(W.plots, false)[0];
+    if (!hit) { tip.hidden = true; return; }
+    const pid = hit.object.userData.pid;
+    tip.hidden = false;
+    tip.textContent = plotInfo(pid, W.codes[pid - 1] || S.game._plots[S.k][pid - 1]);
+    tip.style.left = ev.clientX + 14 + 'px';
+    tip.style.top = ev.clientY + 12 + 'px';
+  });
+  W.renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; });
+}
+function plotInfo(pid, code) {
+  const g = S.game, st = code[0], own = code[1] === '-' ? null : g.farmers[+code[1]].name, x = b36(code[2]);
+  const rnd = g._rounds[S.k];
+  switch (st) {
+    case 'u': return `Plot ${pid}: unplowed`;
+    case 'p': return `Plot ${pid}: plowed, ready for seed`;
+    case 's': return `Plot ${pid}: ${own}'s seedling. Lost at the end of round ${x} unless watered` + (x === rnd ? ' (this round)' : '');
+    case 'g': return `Plot ${pid}: ${own}'s wheat, growing; ripe in round ${x}`;
+    case 'r': return `Plot ${pid}: ${own}'s wheat, ripe`;
+    case 'h': return `Plot ${pid}: ${own}'s wheat, harvested by ${g.farmers[x].name}`;
+    case 'd': return `Plot ${pid}: ${own}'s seedling, lost at the end of round ${x}`;
+  }
+  return `Plot ${pid}`;
+}
+
+// game picker
+const picker = $('#picker');
+const groups = new Map();
+for (const g of GAMES) { if (!groups.has(g.group)) groups.set(g.group, []); groups.get(g.group).push(g); }
+for (const [name, list] of groups) {
+  const og = document.createElement('optgroup');
+  og.label = name;
+  for (const g of list) {
+    const o = document.createElement('option');
+    o.value = g.key;
+    o.textContent = g.title.split(' · ').slice(1).join(' · ') + ` · wheat ${g.result.team_wheat}`;
+    og.append(o);
+  }
+  picker.append(og);
+}
+picker.onchange = () => selectGame(picker.value, 0);
+$('#b-play').onclick = () => setPlaying(!S.playing);
+$('#b-step').onclick = () => step(1);
+$('#b-back').onclick = () => step(-1);
+$('#b-start').onclick = () => { setPlaying(false); show(0); };
+$('#b-end').onclick = () => { setPlaying(false); show(S.game.frames.length); };
+$('#speed').onchange = (e) => { S.speed = +e.target.value; };
+$('#scrub').oninput = (e) => { setPlaying(false); show(+e.target.value); };
+$('#b-legend').onclick = () => { $('#legend').hidden = !$('#legend').hidden; };
+$('#b-num').onclick = (e) => {
+  S.numbers = !S.numbers;
+  e.currentTarget.classList.toggle('on', S.numbers);
+  if (W) W.nums.forEach((s) => { s.visible = S.numbers; });
+};
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); }
+  else if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'Home') { setPlaying(false); show(0); }
+  else if (e.key === 'End') { setPlaying(false); show(S.game.frames.length); }
+});
+
+// start: ?game=<key>&turn=<engine turn>
+const q = new URLSearchParams(location.search);
+const want = q.get('game');
+const g0 = BYKEY.get(want) || GAMES.find((g) => g.id === want) || GAMES[0];
+prepare(g0);
+selectGame(g0.key, q.has('turn') ? frameOfTurn(g0, +q.get('turn')) : 0);
+S.speed = +$('#speed').value;
+
+// render loop
+const pv = THREE ? new THREE.Vector3() : null;
+let lastT = performance.now();
+function project(pos) {
+  pv.copy(pos).project(W.camera);
+  return { x: (pv.x + 1) / 2 * innerWidth, y: (1 - pv.y) / 2 * innerHeight, ok: pv.z < 1 };
+}
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000);
+  lastT = now;
+  if (S.anim) tickAnim(dt);
+  const t = now / 1000;
+  for (const c of W.clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 75) c.position.x = -75; }
+  W.warn.forEach((w, i) => { if (w.visible) w.position.y = 1.9 + Math.sin(t * 4 + i) * 0.12; });
+  for (let n = 0; n < 48; n++) {
+    const code = W.codes[n];
+    if (!code || code[1] === '-') continue;
+    const [x, z] = plotXZ(n + 1);
+    const faded = code[0] === 'h' || code[0] === 'd';
+    W.dummy.position.set(x - PS / 2 + 0.16, 0.24, z - PS / 2 + 0.16);
+    W.dummy.rotation.set(0, Math.sin(t * 2.1 + n) * 0.3, 0);
+    W.dummy.scale.set(1, faded ? 0.62 : 1, 1);
+    W.dummy.updateMatrix();
+    W.cloths.setMatrixAt(n, W.dummy.matrix);
+  }
+  W.dummy.rotation.set(0, 0, 0); W.dummy.scale.set(1, 1, 1);
+  W.cloths.instanceMatrix.needsUpdate = true;
+  for (const p of W.parts) {
+    if (p.life <= 0) continue;
+    p.life -= dt;
+    p.v.y -= 5 * dt;
+    p.m.position.addScaledVector(p.v, dt);
+    if (p.m.position.y < 0.25) { p.m.position.y = 0.25; p.v.set(0, 0, 0); }
+    if (p.life <= 0) p.m.visible = false;
+  }
+  W.controls.update();
+  W.renderer.render(W.scene, W.camera);
+  // labels follow the farmers
+  const actor = S.k > 0 ? S.game.frames[S.k - 1].a : -1;
+  for (const F of W.farmers) {
+    const vis = F.root.visible;
+    const p1 = project(F.root.position.clone().add(new THREE.Vector3(0, 2.45, 0)));
+    F.tag.hidden = !vis || !p1.ok;
+    F.tag.classList.toggle('actor', F.i === (S.anim ? S.anim.f.a : actor));
+    if (!F.tag.hidden) { F.tag.style.left = p1.x + 'px'; F.tag.style.top = p1.y + 'px'; }
+    if (!F.bubble.hidden) {
+      const p2 = project(F.root.position.clone().add(new THREE.Vector3(0, 2.95, 0)));
+      F.bubble.style.left = p2.x + 'px'; F.bubble.style.top = (p2.y - 8) + 'px';
+      if (!vis) F.bubble.hidden = true;
+    }
+  }
+  for (let n = floats.length - 1; n >= 0; n--) {
+    const fl = floats[n];
+    fl.age += dt * Math.max(1, S.speed / 2);
+    const p = project(fl.pos.clone().add(new THREE.Vector3(0, fl.age * 0.8, 0)));
+    fl.e.style.left = p.x + 'px'; fl.e.style.top = p.y + 'px';
+    fl.e.style.opacity = String(Math.max(0, 1 - fl.age / fl.life));
+    if (fl.age >= fl.life) { fl.e.remove(); floats.splice(n, 1); }
+  }
+  requestAnimationFrame(frame);
+}
+if (W) requestAnimationFrame(frame);
+window.viewer = { S, W, show, selectGame, setPlaying, games: GAMES, webgl: W ? W.renderer.getContext().getParameter(W.renderer.getContext().VERSION) : null };
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
