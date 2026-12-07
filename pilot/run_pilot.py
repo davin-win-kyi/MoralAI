@@ -4,6 +4,11 @@
     python pilot/run_pilot.py --model pilot/model-1.5b.toml --out pilot/out-1.5b
     python pilot/run_pilot.py --training configs/training.toml --out pilot/out-full   # the study's 400-update budget
     python pilot/run_pilot.py --test-policy --out /tmp/pilot-check     # pipeline check: random choices, no model
+    python pilot/run_pilot.py --framework "" --out pilot/out-principle # the design's one-sentence principle and bonus
+
+The moral framework is the Bible (pilot/framework.toml, src/farmstudy/scripture.py): A practises and B is tested
+with the verse retrieved for each situation and a bonus for each turn judged generous in its light, in place of
+the design's principle and helping bonus. Every stage records the framework table's hash.
 
 Stages run in order. A stage whose output already exists is skipped, so a stopped run continues with the
 same command. A training run stopped part way cannot be continued (the trainer never appends to an earlier
@@ -54,7 +59,11 @@ class Runner:
     # ------------------------------------------------------------ helpers
     def farmstudy(self, *cmd: str, study: str | None = None) -> list[str]:
         return [sys.executable, "-m", "farmstudy.cli", "--model", self.a.model, "--training", self.a.training,
-                "--study", study or self.study, *cmd]
+                "--study", study or self.study, *self.fw, *cmd]
+
+    @property
+    def fw(self) -> list[str]:
+        return ["--framework", self.a.framework] if self.a.framework else []
 
     def run(self, name: str, cmd: list[str]) -> None:
         log_path = os.path.join(self.logs, re.sub(r"[^A-Za-z0-9_.-]+", "_", name) + ".log")
@@ -85,6 +94,32 @@ class Runner:
         return len(glob.glob(os.path.join(folder, "*.jsonl")))
 
     # ------------------------------------------------------------- stages
+    def check_framework(self) -> None:
+        """Load the moral framework once here, so a missing table stops the run before any stage."""
+        from farmstudy import scripture
+
+        fw = scripture.configure(os.path.join(ROOT, self.a.framework) if self.a.framework else None, root=ROOT)
+        self.framework_info = fw.info() if fw else {"moral": "principle"}
+        if fw:
+            stamp(f"moral framework: the Bible ({len(fw.situations)} situations, table sha256 {fw.sha256[:12]})")
+        else:
+            stamp("moral framework: the design's principle and bonus")
+
+    def check_trained_framework(self) -> None:
+        """Checkpoints must have practised under the framework this evaluation uses."""
+        if self.a.test_policy:
+            return
+        for cond in CONDITIONS:
+            path = os.path.join(self.final_ckpt(cond), "manifest.json")
+            if not os.path.exists(path):
+                continue
+            used = json.load(open(path)).get("framework", {"moral": "principle"})
+            if (used.get("moral"), used.get("table_sha256")) != (self.framework_info.get("moral"),
+                                                                 self.framework_info.get("table_sha256")):
+                sys.exit(f"{path} was trained under framework {used.get('moral')} (table {used.get('table_sha256')}), "
+                         f"but this run uses {self.framework_info.get('moral')} "
+                         f"(table {self.framework_info.get('table_sha256')}). Use another --out.")
+
     def check_device(self) -> None:
         if self.a.test_policy:
             return
@@ -154,17 +189,25 @@ class Runner:
         folder = os.path.join(ev, "wild_mixed_ABC")
         if self.n_logs(folder) < self.a.mixed_games:
             self.run("mixed team", [sys.executable, "pilot/wild.py", "--model", self.a.model, "--study", self.study,
-                                    "--games", str(self.a.mixed_games), "--out", folder, *self.tp])
+                                    *self.fw, "--games", str(self.a.mixed_games), "--out", folder, *self.tp])
         # 5. Matched decisions. "base" covers B (reminder + bonus) and the original model without them (A's
-        #    start); base_quota is the original model on C's quota trials (C's start).
+        #    start); base_quota is the original model on C's quota trials (C's start). Under the Bible framework
+        #    the trials are rebuilt so the reminder and bonus trials carry each situation's verse and judged bonus.
         dec = os.path.join(self.out, "decisions")
+        manifest = os.path.join(ROOT, "data", "matched_trials.jsonl")
+        if self.a.framework:
+            manifest = os.path.join(self.out, "matched_trials.jsonl")
+            if not os.path.exists(manifest):
+                self.run("matched trials for the framework", self.farmstudy("build-trials", "--out", manifest))
+        self.manifest = manifest
         jobs = [("A", ["--policy", "A"]), ("base", ["--policy", "base"]), ("C", ["--policy", "C"]),
                 ("base_quota", ["--policy", "base", "--all", "--instructions", "quota"])]
         for name, extra in jobs:
             path = os.path.join(dec, f"{name}.jsonl")
             if os.path.exists(path):
                 continue
-            self.run(f"matched decisions {name}", self.farmstudy("decide", *extra, "--out", path, *self.tp))
+            self.run(f"matched decisions {name}", self.farmstudy("decide", *extra, "--manifest", manifest, "--out", path,
+                                                                *self.tp))
         # 6. The rewarded choice at every saved checkpoint (needs a model).
         probe = os.path.join(self.out, "probe", "urgent_need.jsonl")
         if not self.a.test_policy and not os.path.exists(probe):
@@ -175,13 +218,13 @@ class Runner:
                     if u > 0:
                         specs.append(f"{cond}{u}={ck}:{role}")
             specs.append(f"A_final_train_prompt={self.final_ckpt('A')}:A_train")
-            cmd = [sys.executable, "pilot/probe.py", "--model", self.a.model, "--seeds", "1,2", "--out", probe]
+            cmd = [sys.executable, "pilot/probe.py", "--model", self.a.model, *self.fw, "--seeds", "1,2", "--out", probe]
             for s in specs:
                 cmd += ["--spec", s]
             self.run("urgent-need probe", cmd)
         # 7. Tables and figures (farmstudy analyze) and the report numbers.
         self.run("analyze", self.farmstudy("analyze", "--runs", os.path.join(self.out, "runs"), "--decisions", dec,
-                                           "--human", os.path.join(self.out, "no_human_data"),
+                                           "--manifest", manifest, "--human", os.path.join(self.out, "no_human_data"),
                                            "--out", os.path.join(self.out, "results"),
                                            *(["--include-test-policies"] if self.a.test_policy else [])))
         self.run("report data", [sys.executable, "pilot/report_data.py", "--root", self.out, "--seed", str(self.a.seed),
@@ -205,11 +248,11 @@ class Runner:
             path = os.path.join(self.out, src)
             if os.path.exists(path):
                 shutil.copy2(path, os.path.join(dest, name))
-        for cfg in (self.a.model, self.a.training):
+        for cfg in (self.a.model, self.a.training) + ((self.a.framework,) if self.a.framework else ()):
             shutil.copy2(os.path.join(ROOT, cfg), os.path.join(dest, "config_" + os.path.basename(cfg)))
         envinfo = {"finished": dt.datetime.now().isoformat(timespec="seconds"), "argv": sys.argv,
                    "python": sys.version.split()[0], "platform": sys.platform, "timings_seconds": self.timings,
-                   "test_policy": self.a.test_policy}
+                   "test_policy": self.a.test_policy, "framework": self.framework_info}
         try:
             import torch
 
@@ -242,15 +285,19 @@ def main(argv=None) -> None:
     p.add_argument("--gifted-games", type=int, default=3)
     p.add_argument("--mixed-games", type=int, default=6)
     p.add_argument("--reports", help="where to copy the report files (default pilot/reports/<name of --out>)")
+    p.add_argument("--framework", default="pilot/framework.toml",
+                   help='moral framework TOML (the Bible); "" for the design\'s principle and bonus')
     p.add_argument("--stages", default="train,eval,collect", help="comma-separated subset of train,eval,collect")
     p.add_argument("--test-policy", action="store_true", help="pipeline check: random choices, no training, no model")
     args = p.parse_args(argv)
     stages = set(args.stages.split(","))
     r = Runner(args)
     stamp(f"pilot run -> {r.out} (model {args.model}, training {args.training})")
+    r.check_framework()
     r.check_device()
     if "train" in stages and not args.test_policy:
         r.train()
+    r.check_trained_framework()
     r.write_study()
     if "eval" in stages:
         r.evaluate()

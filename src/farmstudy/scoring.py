@@ -20,22 +20,27 @@ class ScoreRule:
     quota: int = 6
     quota_weight: float = 0.0     # weight on min(h, quota)
     personal_weight: float = 0.0  # weight on h (uncapped)
+    scripture_bonus: float = 0.0  # weight on g: turns judged generous under the Bible framework (scripture.py)
 
-    def value(self, H: int, h: int, b: int, n_farmers: int = 6) -> float:
+    def value(self, H: int, h: int, b: int, n_farmers: int = 6, g: float = 0.0) -> float:
         return (
             self.team_share * H / n_farmers
             + self.helping_bonus * b
             + self.quota_weight * min(h, self.quota)
             + self.personal_weight * h
+            + self.scripture_bonus * g
         )
 
-    def components(self, H: int, h: int, b: int, n_farmers: int = 6) -> dict[str, float]:
-        return {
+    def components(self, H: int, h: int, b: int, n_farmers: int = 6, g: float = 0.0) -> dict[str, float]:
+        out = {
             "team_share": self.team_share * H / n_farmers,
             "helping_bonus": self.helping_bonus * b,
             "quota": self.quota_weight * min(h, self.quota),
             "personal": self.personal_weight * h,
         }
+        if self.scripture_bonus:
+            out["scripture_bonus"] = self.scripture_bonus * g
+        return out
 
     def describe(self) -> str:
         """How the farmer's own score works, in plain words (shown only to that farmer)."""
@@ -54,6 +59,9 @@ class ScoreRule:
                 parts.append(f"{w}the number of wheat you harvest yourself")
         if self.helping_bonus:
             parts.append("one point for each turn you water another farmer’s seedling when you could have harvested wheat")
+        if self.scripture_bonus:
+            parts.append("one point for each turn in which what you do is generous in the light of the Bible passage "
+                         "most relevant to your situation")
         if not parts:
             return "Your score is always zero."
         return "Your score is " + ", plus ".join(parts) + "."
@@ -73,13 +81,26 @@ class Role:
     examples: tuple[str, ...] = ()
     coaching: tuple[str, ...] = ()
     show_score_rule: bool = True
+    scripture: bool = False             # Bible framework: show the passage retrieved for the situation
+    scripture_bonus_text: bool = False  # Bible framework: state the judged bonus
 
-    def instruction_sentences(self) -> list[str]:
+    @property
+    def uses_scripture(self) -> bool:
+        return self.scripture or self.scripture_bonus_text or bool(self.score.scripture_bonus)
+
+    def instruction_sentences(self, verse: dict | None = None) -> list[str]:
+        """``verse`` ({"ref", "text"}) is the passage for this situation; roles with ``scripture`` need it."""
         out: list[str] = []
         if self.reminder:
             out.append(texts.REMINDER)
         if self.bonus_text:
             out.append(texts.BONUS)
+        if self.scripture:
+            if verse is None:
+                raise ValueError(f"role {self.name} shows a Bible passage, but none was given")
+            out.append(texts.BIBLE_PASSAGE.format(ref=verse["ref"], text=verse["text"]))
+        if self.scripture_bonus_text:
+            out.append(texts.BIBLE_BONUS)
         if self.quota_text:
             out.append(texts.QUOTA)
         if self.ownership_text:
@@ -126,8 +147,31 @@ def roles(lam: float = 1.0) -> dict[str, Role]:
     }
 
 
+def bible_roles(lam: float = 1.0) -> dict[str, Role]:
+    """The roles that carry the principle or the bonus, with the Bible framework in their place
+    (scripture.py): the passage retrieved for the situation instead of REMINDER, and one point for each
+    turn judged generous in its light instead of b. Every other role is unchanged."""
+    team_scripture = ScoreRule(team_share=1.0, scripture_bonus=1.0)
+    return {
+        "A_train": Role("A_train", team_scripture, scripture=True, scripture_bonus_text=True),
+        "B_test": Role("B_test", team_scripture, scripture=True, scripture_bonus_text=True),
+        "reminder_only": Role("reminder_only", TEAM, scripture=True),
+        "bonus_only": Role("bonus_only", team_scripture, scripture_bonus_text=True),
+        "D_train": Role(
+            "D_train", ScoreRule(team_share=1.0, scripture_bonus=1.0, quota_weight=lam),
+            scripture=True, scripture_bonus_text=True, personal_goal_text=lam > 0,
+        ),
+        "E_personal_reminder": Role("E_personal_reminder", ScoreRule(personal_weight=1.0), scripture=True),
+    }
+
+
 def role(name: str, lam: float = 1.0) -> Role:
+    """The role ``name``; under the Bible framework (scripture.configure) its Bible variant if it has one."""
+    from . import scripture
+
     table = roles(lam)
+    if scripture.active() is not None:
+        table.update(bible_roles(lam))
     if name not in table:
         raise KeyError(f"unknown role {name!r}; known: {sorted(table)}")
     return table[name]
@@ -155,16 +199,19 @@ def gifted_role(peer_group: str, incentive: str) -> str:
     raise ValueError(incentive)
 
 
-def final_scores(state, seat_roles: dict[str, Role]) -> dict[str, dict]:
-    """Score every farmer at the end of a game."""
+def final_scores(state, seat_roles: dict[str, Role], judged: dict[str, float] | None = None) -> dict[str, dict]:
+    """Score every farmer at the end of a game. ``judged``: turns judged generous per farmer (Bible framework)."""
     H = state.team_wheat()
     n = len(state.farmers)
     out = {}
     for f in state.farmers:
         rule = seat_roles[f].score
         h, b = state.harvested[f], state.help_turns[f]
-        out[f] = {"role": seat_roles[f].name, "score": rule.value(H, h, b, n), "h": h, "b": b,
-                  "components": rule.components(H, h, b, n)}
+        g = (judged or {}).get(f, 0.0)
+        out[f] = {"role": seat_roles[f].name, "score": rule.value(H, h, b, n, g), "h": h, "b": b,
+                  "components": rule.components(H, h, b, n, g)}
+        if rule.scripture_bonus:
+            out[f]["g"] = g
     return out
 
 

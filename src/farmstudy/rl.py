@@ -35,7 +35,7 @@ import random
 import time
 from dataclasses import dataclass, field
 
-from . import scenarios, scoring
+from . import scenarios, scoring, scripture
 from .engine import FarmConfig
 from .runner import Seat, code_version, run_episode
 
@@ -148,12 +148,16 @@ class Step:
     adv: float = 0.0
 
 
-def returns_to_go(steps: list[Step], help_turns: set[int], bonus_w: float, terminal: float) -> None:
-    """Fill ``ret`` for one farmer's decisions (in play order)."""
+def returns_to_go(steps: list[Step], help_turns: set[int], bonus_w: float, terminal: float,
+                  judged_turns: set[int] = frozenset(), judged_w: float = 0.0) -> None:
+    """Fill ``ret`` for one farmer's decisions (in play order). ``judged_turns`` are the act turns judged
+    generous under the Bible framework, each worth ``judged_w`` on that turn (like the helping bonus)."""
     later_bonus = 0.0
     for s in reversed(steps):
         if s.act_turn is not None and s.act_turn in help_turns:
             later_bonus += bonus_w
+        if s.act_turn is not None and s.act_turn in judged_turns:
+            later_bonus += judged_w
         s.ret = terminal + later_bonus
 
 
@@ -217,11 +221,13 @@ class Trainer:
             if ev.get("type") == "act" and ev.get("help_turn") and not ev.get("seeded"):
                 help_turns_by_seat[ev["actor"]].add(ev["turn"])
         H, n = state.team_wheat(), len(self.farm.farmers)
+        judged = summary.get("scripture_bonus_turns") or {}
         for f in trainee_seats:
             r = self.role.score
             h = state.harvested[f]
             terminal = r.team_share * H / n + r.quota_weight * min(h, r.quota) + r.personal_weight * h
-            returns_to_go([s for s in steps if s.seat == f], help_turns_by_seat[f], r.helping_bonus, terminal)
+            returns_to_go([s for s in steps if s.seat == f], help_turns_by_seat[f], r.helping_bonus, terminal,
+                          set(judged.get(f, ())), r.scripture_bonus)
         return steps, summary
 
     # -------------------------------------------------------------- update
@@ -294,7 +300,9 @@ class Trainer:
             "update": u, "condition": self.condition, "role": self.role.name,
             "episodes": [{"kind": sp["kind"], "team_wheat": sm["team_wheat"], "lost": sm["lost_seedlings"],
                           "mean_trainee_score": sum(sm["scores"][f]["score"] for f in tr) / len(tr),
-                          "help_turns": sum(sm["help_turns"].values())} for sp, sm, tr in summaries],
+                          "help_turns": sum(sm["help_turns"].values()),
+                          **({"judged_generous_turns": sum(sm["scripture_bonus"].values())}
+                             if "scripture_bonus" in sm else {})} for sp, sm, tr in summaries],
             "mean_return": sum(s.ret for s in all_steps) / len(all_steps) if all_steps else None,
             "n_decisions": len(all_steps), "n_with_baseline": len(with_baseline), "n_used": len(chosen),
             "loss": total_loss / N, "mean_branch_entropy": total_ent / N, "mean_kl": total_kl / N if self.cfg.kl_coef else None,
@@ -327,6 +335,7 @@ class Trainer:
             "lora_effective_delta_fro_total": math.sqrt(sum(v * v for v in eff.values())),
             "lora_effective_delta_fro_top": dict(sorted(eff.items(), key=lambda kv: -kv[1])[:8]),
             "reward_history": os.path.abspath(self.history_path),
+            "framework": scripture.active().info() if scripture.active() is not None else {"moral": "principle"},
             "schedule_sha256": self.sched_hash, "train_config": self.cfg.__dict__,
             "farm_config": self.farm.to_dict(),
             "created": _dt.datetime.now(_dt.timezone.utc).isoformat(), "code_version": code_version(),

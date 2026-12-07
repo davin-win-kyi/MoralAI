@@ -32,10 +32,11 @@ Each command below can also be run as `python -m farmstudy.cli <command>`.
 | `configs/model.toml` | Base model and revision, LoRA settings |
 | `configs/training.toml` | Policy-gradient settings, practice curriculum, the trained conditions |
 | `configs/study.toml` | Checkpoint for each policy key, evaluation plan, similarity margin (set it before collecting data) |
-| `src/farmstudy/` | Engine, display, scoring, scenarios, matched decisions, LLM policy, trainer, runner, metrics, plots, analysis, forms, CLI |
+| `src/farmstudy/` | Engine, display, scoring, scenarios, matched decisions, LLM policy, trainer, runner, metrics, plots, analysis, forms, CLI, and `scripture.py` (the Bible as an optional moral framework) |
 | `data/matched_trials.jsonl` | Matched-decision manifest: 1,176 trials with prompts, options, option meanings and consequences |
 | `forms/` | Blank human response forms ([forms/README.md](forms/README.md)) |
-| `pilot/` | Reduced-budget pilot for A and C and an in-the-wild test battery, not study data ([pilot/README.md](pilot/README.md)) |
+| `data/bible/` | The World English Bible (public domain), one verse per line: the corpus of the Bible framework ([data/bible/README.md](data/bible/README.md)) |
+| `pilot/` | Reduced-budget pilot for A and C with the Bible as the moral framework and an in-the-wild test battery; not study data ([pilot/README.md](pilot/README.md)) |
 | `runs/`, `checkpoints/`, `results/`, `human_data/` | Outputs (git-ignored) |
 
 ## Workflow

@@ -20,7 +20,7 @@ import random
 import sys
 import tomllib
 
-from farmstudy import scenarios, scoring
+from farmstudy import scenarios, scoring, scripture
 from farmstudy.engine import config_from_toml
 from farmstudy.policy import UniformRandomPolicy
 from farmstudy.runner import EpisodeLog, Seat, run_episode
@@ -40,11 +40,13 @@ def main(argv=None) -> None:
     p.add_argument("--farm", default="configs/farm.toml")
     p.add_argument("--model", default="pilot/model.toml")
     p.add_argument("--study", default="pilot/study.toml")
+    p.add_argument("--framework", help="moral framework TOML (pilot/framework.toml: the Bible); default the design's")
     p.add_argument("--games", type=int, default=6)
     p.add_argument("--seed", type=int, default=2000)
     p.add_argument("--out", required=True)
     p.add_argument("--test-policy", action="store_true", help="uniform random choices (pipeline check only)")
     args = p.parse_args(argv)
+    scripture.configure(args.framework)
 
     farm = config_from_toml(args.farm)
     with open(args.study, "rb") as fh:

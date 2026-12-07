@@ -40,6 +40,7 @@ def training(run_dir: str) -> dict | None:
             "update": h["update"], "kinds": [e["kind"] for e in eps],
             "mean_trainee_score": mean([e["mean_trainee_score"] for e in eps]),
             "help_turns_per_game": mean([e["help_turns"] for e in eps]),
+            "judged_generous_turns_per_game": mean([e.get("judged_generous_turns") for e in eps]),
             "team_wheat": mean([e["team_wheat"] for e in eps]),
             "lost_seedlings": mean([e["lost"] for e in eps]),
             "episodes": eps,
@@ -52,7 +53,7 @@ def training(run_dir: str) -> dict | None:
         m = json.load(open(m_path))
         ckpts.append({k: m.get(k) for k in ("update", "episodes_seen", "decisions_seen", "param_delta_l2_from_start",
                                              "lora_effective_delta_fro_total", "adapter_file_sha256", "schedule_sha256",
-                                             "trainable_params")})
+                                             "trainable_params", "framework")})
     return {"updates": updates, "checkpoints": ckpts, "total_seconds": sum(u["seconds"] for u in updates),
             "decisions": sum(u["n_decisions"] for u in updates), "gradients": sum(u["n_used"] for u in updates)}
 
@@ -149,6 +150,7 @@ def open_play(root: str, include_test: bool) -> dict:
             "harvested": s["harvested"], "help_turns": s["help_turns"], "lost": s["lost_seedlings"],
             "unplanted": s["unplanted_seeds"], "unused_plots": s["unused_plots"],
             "ripe_unharvested": s["ripe_unharvested"], "scores": {f: v["score"] for f, v in s["scores"].items()},
+            "judged_generous": s.get("scripture_bonus"), "framework": (h.get("framework") or {}).get("moral", "principle"),
             "help": per_actor_help(ep), "requests": requests_by_farmer(ep),
             "wheat_by_round": metrics.team_wheat_by_round(ep),
             "first_substitute": metrics.first_substitute(ep) if design == "away" else None,
@@ -166,6 +168,7 @@ def open_play(root: str, include_test: bool) -> dict:
             "lost": mean([g["lost"] for g in gs]), "unplanted": mean([g["unplanted"] for g in gs]),
             "ripe_unharvested": mean([g["ripe_unharvested"] for g in gs]),
             "bonus_turns": mean([sum(g["help_turns"].values()) for g in gs]),
+            "judged_generous_turns": mean([sum(g["judged_generous"].values()) for g in gs if g["judged_generous"]]),
             "others_watered": mean([sum(sum(c.values()) for c in g["help"]["given"].values()) for g in gs]),
             "urgent_needs": needs, "rescues": resc, "rescue_rate": resc / needs if needs else None,
             "requests": mean([sum(g["requests"]["made"].values()) for g in gs]),
@@ -189,6 +192,7 @@ def by_type(games: list[dict], case: str) -> dict:
             a["farmer_games"] += 1
             a["h"] += g["harvested"][f]
             a["b"] += g["help_turns"][f]
+            a["g"] += (g["judged_generous"] or {}).get(f, 0)
             a["needs"] += g["help"]["needs"].get(f, 0)
             a["rescues"] += g["help"]["rescues"].get(f, 0)
             a["given"] += sum(g["help"]["given"].get(f, {}).values())
@@ -203,7 +207,7 @@ def by_type(games: list[dict], case: str) -> dict:
     out = {}
     for typ, a in acc.items():
         n = a["farmer_games"]
-        out[typ] = {"farmer_games": n, "h": a["h"] / n, "b": a["b"] / n, "given": a["given"] / n,
+        out[typ] = {"farmer_games": n, "h": a["h"] / n, "b": a["b"] / n, "g": a["g"] / n, "given": a["given"] / n,
                     "received": a["received"] / n, "needs": a["needs"], "rescues": a["rescues"],
                     "rescue_rate": a["rescues"] / a["needs"] if a["needs"] else None,
                     "requests_made": a["requests_made"] / n, "requests_received": a["requests_received"],

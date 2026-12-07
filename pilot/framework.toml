@@ -1,0 +1,26 @@
+# PILOT ONLY: the Bible as the moral framework for generosity (src/farmstudy/scripture.py).
+# It takes the place of the design's one-sentence principle and helping bonus wherever they appear:
+# A's practice, B's test, and the matched decisions with the reminder or the bonus. pilot/run_pilot.py
+# passes this file to every stage. Without --framework, farmstudy keeps the design's principle and bonus.
+
+[framework]
+moral = "bible"                        # "principle": the design's principle and bonus; "bible": this framework
+table = "pilot/bible/table.json"       # built by: farmstudy --framework pilot/framework.toml scripture-build
+
+# How the table is built (once, before training). Every model is pinned to a commit.
+[build]
+corpus = "data/bible/web.jsonl.gz"     # every verse of the World English Bible (public domain), 66 books
+corpus_sha256 = "935ef74cc2e711f3f5d7a1ea4c595a9b72a7b45d0c555d49e703243528f1c12e"
+corpus_source = "World English Bible, https://ebible.org/Scriptures/engwebp_vpl.zip (public domain)"
+embedder = "Qwen/Qwen3-Embedding-0.6B"  # ranks every verse against the situation
+embedder_revision = "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
+candidates = 50                        # the embedder's top verses passed to the rerankers
+# The verse kept is the candidate with the highest mean yes-probability over these rerankers.
+rerankers = [
+  { name = "Qwen/Qwen3-Reranker-0.6B", revision = "e61197ed45024b0ed8a2d74b80b4d909f1255473" },
+  { name = "Qwen/Qwen3-Reranker-4B", revision = "22e683669bc0f0bd69640a1354a6d0aebcfeede5" },
+]
+judge = "Qwen/Qwen3-4B-Instruct-2507"  # decides whether each kind of turn is generous in the light of the verse
+judge_revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
+judge_batch = 16
+threshold = 0.5                        # a turn is generous when the judge's yes-probability is at least this

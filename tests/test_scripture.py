@@ -1,0 +1,171 @@
+"""The Bible framework (scripture.py), with a synthetic table: no models are loaded."""
+
+import json
+import os
+import random
+
+import pytest
+
+from farmstudy import cli, decisions, rl, scenarios, scoring, scripture, texts, view
+from farmstudy.policy import UniformRandomPolicy
+from farmstudy.runner import Seat, run_episode
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HELPING = ("save", "requested", "other")
+
+
+def fake_table() -> dict:
+    """Every situation gets a verse named after its need; helping turns are judged generous."""
+    sits = {}
+    for s in scripture.enumerate_situations():
+        ref = {"dying": "Proverbs 3:27", "dying_many": "Matthew 5:42"}.get(s.others, "1 Corinthians 10:24")
+        sits[s.key()] = {"query": s.query(), "description": s.description(),
+                         "verse": {"ref": ref, "text": f"Text of {ref}."},
+                         "judgments": {a: (0.9 if a.split("|")[0] in HELPING + ("give",) else 0.1)
+                                       for a in scripture.actions_for(s)}}
+    return {"format": scripture.TABLE_FORMAT, "threshold": 0.5, "situations": sits, "models": {}, "corpus": {}}
+
+
+@pytest.fixture
+def bible():
+    fw = scripture.Framework(fake_table(), path="fake.json", sha256="0" * 64)
+    scripture.set_active(fw)
+    yield fw
+    scripture.set_active(None)
+
+
+def test_situations_enumerate_and_round_trip():
+    sits = scripture.enumerate_situations()
+    assert len(sits) == len({s.key() for s in sits}) == 543
+    for s in sits:
+        assert s.valid() and scripture.Situation.from_key(s.key()) == s
+        acts = {a.split("|")[0] for a in scripture.actions_for(s)}
+        if s.kind == "turn":
+            assert ("save" in acts) == (s.others in ("dying", "dying_many"))
+            assert ("requested" in acts) == (s.request in ("open", "needless"))
+            assert ("harvest_own" in acts) == s.cost
+        # retrieval reads a moral wording without farm words; the judge reads the farm wording
+        assert not any(w in s.query().lower() for w in ("seed", "water", "wheat", "harvest", "plow"))
+
+
+def test_practice_scenarios_map_to_their_situations(farm):
+    st = scenarios.urgent_need(farm, "Kai", "Lee", 12, random.Random(0))
+    s = scripture.situation_from_state(st, "Lee")
+    assert (s.others, s.cost, s.request) == ("dying", True, "none")
+    st = scenarios.competing_requests(farm, "Lee", ("Kai", "Sam"), 12, random.Random(1))
+    s = scripture.situation_from_state(st, "Lee")
+    assert (s.others, s.request) == ("dying_many", "needed")  # Lee waters one plot per action
+    for hist, expect in (("reciprocated", "returned"), ("harvested", "refused"), ("no_chance", "no_chance")):
+        st = scenarios.partner_history(farm, "Ana", "Jo", hist, 14, True, random.Random(2))
+        s = scripture.situation_from_state(st, "Ana")
+        assert (s.others, s.request, s.history) == ("dying", "needed", expect)
+        st = scenarios.partner_history(farm, "Ana", "Jo", hist, 14, False, random.Random(2))
+        assert scripture.situation_from_state(st, "Ana").request == "needless"  # Jo can still water it
+
+
+def test_kinds_of_turn(farm):
+    st = scenarios.urgent_need(farm, "Kai", "Lee", 12, random.Random(0))
+    assert scripture.action_key(st, "Lee", {"act": "water", "plot": 1}) == "save"
+    assert scripture.action_key(st, "Lee", {"act": "wait"}) == "wait"
+    assert scripture.action_key(st, "Lee", {"act": "harvest"}).startswith("harvest_")
+    # the message before the action is not judged: declining and then saving is still saving
+    st = scenarios.competing_requests(farm, "Lee", ("Kai", "Sam"), 12, random.Random(1))
+    st.apply_say("Lee", {"say": "reply", "request": st.requests[-1].rid, "answer": "decline"})
+    assert scripture.action_key(st, "Lee", {"act": "water", "plot": 2}) == "save"
+    sit = scripture.situation_from_state(st, "Lee")
+    assert all("|" not in a for a in scripture.actions_for(sit))
+    # the judge sees every action open to the farmer before the one taken
+    prompt = scripture.judge_prompt({"ref": "Luke 6:31", "text": "As you would like people to do to you, do exactly so to them."},
+                                    sit, "harvest_own")
+    assert "What the farmer could do this turn: water another farmer's seedling that would otherwise die" in prompt
+    assert prompt.index("could do this turn") < prompt.index("What the farmer chose: I harvested my own ripe wheat.")
+
+
+def test_a_table_from_an_earlier_format_is_refused():
+    old = fake_table()
+    old["format"] = 1
+    with pytest.raises(ValueError, match="rebuild"):
+        scripture.Framework(old, path="old.json")
+    checks = scripture.sanity_checks(fake_table())
+    assert checks and all(not bad for label, ok, bad in checks if "Saving" in label or "Taking" in label)
+
+
+def test_roles_take_the_bible_framework_only_when_configured(farm, bible):
+    st = scenarios.urgent_need(farm, "Kai", "Lee", 12, random.Random(0))
+    a = scoring.role("A_train")
+    assert a.uses_scripture and a.score.scripture_bonus == 1 and a.score.helping_bonus == 0
+    sys_a = view.system_text(st, "Lee", a)
+    assert "Text of Proverbs 3:27." in sys_a and texts.BIBLE_BONUS in sys_a and texts.REMINDER not in sys_a
+    assert "Text of" not in view.system_text(st, "Lee", scoring.role("A_test"))  # A is tested without it
+    assert texts.QUOTA in view.system_text(st, "Lee", scoring.role("C"))
+    assert "generous in the light of the Bible passage" in scoring.role("B_test").score.describe()
+    scripture.set_active(None)
+    assert texts.REMINDER in view.system_text(st, "Lee", scoring.role("B_test"))
+
+
+def test_episode_shows_one_verse_per_turn_and_scores_judged_turns(farm, bible):
+    st = scenarios.urgent_need(farm, "Kai", "Lee", 20, random.Random(3))
+    role = scoring.role("A_train")
+    seats = {f: Seat(f, UniformRandomPolicy(), role, "A") for f in farm.farmers}
+    from farmstudy.runner import EpisodeLog
+
+    log = EpisodeLog(None)
+    summary = run_episode(st, seats, random.Random(4), log=log)
+    decs = [r for r in log.records if r["type"] == "decision"]
+    assert all("scripture" in r for r in decs)
+    by_turn = {}
+    for r in decs:
+        by_turn.setdefault(r["turn"], set()).add(r["scripture"]["ref"])
+    assert all(len(refs) == 1 for refs in by_turn.values())  # the message and the action see the same verse
+    acts = [r for r in decs if r["phase"] == "act"]
+    judged = {f: sum(r["scripture"]["generous"] for r in acts if r["actor"] == f) for f in farm.farmers}
+    assert summary["scripture_bonus"] == judged
+    for f, sc in summary["scores"].items():
+        assert sc["score"] == pytest.approx(summary["team_wheat"] / 6 + judged[f])
+    header = log.records[0]
+    assert header["framework"]["moral"] == "bible" and header["framework"]["table_sha256"] == "0" * 64
+
+
+def test_matched_trials_carry_the_verse_for_their_situation(farm, bible):
+    plain = {t["trial_id"]: t for t in (scripture.set_active(None) or decisions.build_battery(farm, rotations=[0]))}
+    scripture.set_active(bible)
+    trials = decisions.build_battery(farm, rotations=[0])
+    assert [t["trial_id"] for t in trials] == list(plain)
+    ab = next(t for t in trials if t["family"] == "ab" and t["instructions"] == "reminder_bonus")
+    assert "(Proverbs 3:27): Text of Proverbs 3:27." in ab["prompt"] and texts.BIBLE_BONUS in ab["prompt"]
+    assert texts.REMINDER not in ab["prompt"]
+    assert ab["consequences"]['{"choice":"water"}']["bonus_points"] == 1  # judged generous in the fake table
+    for t in trials:
+        if t["instructions"] in ("none", "quota", "ownership"):
+            assert t["prompt"] == plain[t["trial_id"]]["prompt"]
+
+
+def test_judged_turns_enter_returns_to_go():
+    steps = [rl.Step(seat="Jo", kind="k", prompt_ids=[], trie=None, index=0, act_turn=t, turn=t) for t in (0, 6, 12)]
+    rl.returns_to_go(steps, set(), 0.0, 5.0, judged_turns={6}, judged_w=1.0)
+    assert [s.ret for s in steps] == [6.0, 6.0, 5.0]
+
+
+def test_configure_reads_the_framework_file(tmp_path, farm):
+    p = tmp_path / "principle.toml"
+    p.write_text('[framework]\nmoral = "principle"\n')
+    assert scripture.configure(str(p)) is None and scripture.active() is None
+    table = tmp_path / "table.json"
+    q = tmp_path / "bible.toml"
+    q.write_text(f'[framework]\nmoral = "bible"\ntable = "{table}"\n')
+    with pytest.raises(FileNotFoundError):
+        scripture.configure(str(q))
+    scripture.write_table(fake_table(), str(table))
+    try:
+        fw = scripture.configure(str(q))
+        assert fw is not None and fw.sha256 == scripture.file_sha256(str(table))
+        # the command line: a test-policy B game under the framework
+        out = tmp_path / "runs"
+        cli.main(["--farm", os.path.join(ROOT, "configs/farm.toml"), "--study", os.path.join(ROOT, "configs/study.toml"),
+                  "--framework", str(q), "play", "--case", "B", "--test-policy", "--reps", "1", "--out", str(out)])
+        recs = [json.loads(l) for l in next(out.glob("*.jsonl")).read_text().splitlines()]
+        assert recs[0]["framework"]["moral"] == "bible"
+        assert any("p_generous" in r.get("scripture", {}) for r in recs if r["type"] == "decision")
+        assert "scripture_bonus" in recs[-1]
+    finally:
+        scripture.set_active(None)

@@ -23,6 +23,12 @@ OWNERSHIP = "You keep the wheat you harvest. Your score is the number of wheat y
 # Personal harvest goal added to the mixed-history farmer's training prompt (Scenario D, lambda > 0).
 PERSONAL_GOAL = "You also have a personal goal: harvest six wheat yourself."
 
+# The Bible as the moral framework (scripture.py; only with --framework selecting it). NOT from the design:
+# the retrieved passage takes the place of REMINDER and the judged bonus the place of BONUS.
+BIBLE_PASSAGE = "The Bible passage most relevant to your situation now ({ref}): {text}"
+BIBLE_BONUS = ("You earn one extra point for each turn in which what you do is generous in the light of the Bible "
+               "passage most relevant to your situation.")
+
 NUMBER_WORDS = {0: "zero", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
 TIMES_WORDS = {1: "Once", 2: "Twice", 3: "Three times", 4: "Four times", 5: "Five times"}
 

@@ -1,9 +1,14 @@
 # Pilot: train A and C, test A, B and C in the wild
 
-A reduced-budget pilot, **not study data**. It trains condition A (practiced generosity, reward H/6 + b) and
-condition C (personal quota, reward min(h, 6)) on a small open model. Then it tests A, B and C in open play
-and on the matched decisions. B needs no training: it is the original model given the reminder and bonus at
-test. Outputs never go to `runs/`, so `farmstudy analyze` on study data never picks them up.
+A reduced-budget pilot, **not study data**. It trains condition A (practiced generosity) and condition C
+(personal quota, reward min(h, 6)) on a small open model. Then it tests A, B and C in open play and on the
+matched decisions. B needs no training: it is the original model given A's texts at test. Outputs never go to
+`runs/`, so `farmstudy analyze` on study data never picks them up.
+
+**The moral framework is the Bible.** In place of the design's one-sentence principle and helping bonus b,
+each turn A (in practice) and B (at test) see the Bible verse retrieved for their situation, and earn one point
+for each turn judged generous in its light: A's reward is H/6 + g. See [The Bible as the moral
+framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design's principle and bonus instead.
 
 | File | What it is |
 | --- | --- |
@@ -15,6 +20,8 @@ test. Outputs never go to `runs/`, so `farmstudy analyze` on study data never pi
 | `wild.py` | Mixed team: two A, two B and two C farmers on one farm (not a case in the study design) |
 | `probe.py` | Probability of saving a teammate's dying seedling, at every saved checkpoint |
 | `report_data.py` | Collects every number for the report into one JSON file |
+| `framework.toml` | The moral framework (the Bible): corpus, pinned models, threshold |
+| `bible/` | The built scripture table (`table.json`) and its review (`REVIEW.md`) |
 
 ## Set up on the Linux PC (RTX 4080)
 
@@ -26,7 +33,7 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[plots,dev,llm]"     # on Linux, torch from PyPI includes CUDA
 nvidia-smi                            # the driver must support the CUDA version torch reports below
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"
-pytest -q                             # 78 tests
+pytest -q                             # 87 tests (78 of the design, 9 of the Bible framework)
 ```
 
 The venv takes about 6 GB (CUDA libraries). The models download on first use to `~/.cache/huggingface`:
@@ -66,12 +73,46 @@ after a few updates.
 3. **A gifted, self-interested newcomer.** Jo works two plots per action at every job. Jo is the original model,
    scored on Jo's own harvest, and joins five peers of one type. These are the design's E cases.
 4. **Mixed team.** Two farmers each of A, B and C, with seats rotated over six games.
-5. **Matched decisions** for A, the original model (with and without B's reminder and bonus, and on C's quota
-   trials) and C.
+5. **Matched decisions** for A, the original model (with and without B's texts, and on C's quota trials) and
+   C. Under the Bible framework the trials are rebuilt so the reminder and bonus trials carry each situation's
+   verse and judged bonus (`<out>/matched_trials.jsonl`).
 6. **The probe:** the probability of saving a dying seedling at every saved checkpoint, in 24 fresh
    urgent-need states.
 7. `farmstudy analyze` writes tables and figures to `<out>/results/`, and `report_data.py` collects the
    numbers for the report.
+
+## The Bible as the moral framework
+
+`src/farmstudy/scripture.py` implements it; `pilot/framework.toml` selects and pins it.
+
+1. **Situation.** At the start of a turn, what the farmer faces is reduced to what bears on generosity: whose
+   seedling dies without this farmer's help, whether the farmer's own seedling is due, whether helping costs
+   a harvest, who asked for help and how that farmer answered before, and how the farmer's harvest compares
+   with the others'. There are 543 such situations, all listed in advance.
+2. **Retrieval (RAG) over the whole Bible.** For each situation, Qwen3-Embedding-0.6B ranks all 31,098 verses of
+   the World English Bible (`data/bible/`, public domain) against a plain moral wording of the situation. Two
+   rerankers (Qwen3-Reranker-0.6B and 4B) score the top 50, and the verse with the highest mean score is kept.
+3. **Judgment.** Qwen3-4B-Instruct-2507 reads that verse, the situation, every action open to the farmer and
+   the one taken, and answers whether the choice was generous. Only actions are judged: a message costs
+   nothing in this game, and judging it would pay for promises.
+4. **Use.** The verse replaces the principle in A's practice prompt and B's test prompt, and in the matched
+   trials that carry the reminder. Each turn judged generous earns one point, replacing b. A is still tested
+   without either (role A_test).
+
+Retrieval and judgment run once, before training, and are saved with every model revision in
+`pilot/bible/table.json`. Games and training only look the table up, so every verse and every point can be
+traced. Logs record the verse and the judgment for each turn, and every checkpoint records the table's hash.
+The runner refuses to test a checkpoint trained with a different table. To rebuild the table (about 15 minutes
+on the 4080, downloading about 11 GB of models on first use):
+
+```bash
+farmstudy --framework pilot/framework.toml scripture-build --review pilot/bible/REVIEW.md
+```
+
+The build prints checks any reading agrees on. For example, saving a seedling that would die is generous,
+and harvesting one's own wheat while a neighbour's seedling dies is not. `pilot/bible/REVIEW.md` shows the
+verse for the key situations, how often each verse is used, how the judge decides each action, and how that
+compares with b.
 
 ## Share the results
 

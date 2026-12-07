@@ -39,15 +39,31 @@ def _due(state: FarmState, deadline: int) -> str:
     return f"by the end of round {deadline}"
 
 
-def system_text(state: FarmState, name: str, role: Role) -> str:
+def scripture_context(state: FarmState, name: str, role: Role | None, ctx=None):
+    """The turn's Bible context for roles that use it (``ctx`` if given, else read from the state now)."""
+    if role is None or not role.uses_scripture:
+        return None
+    if ctx is not None:
+        return ctx
+    from . import scripture
+
+    fw = scripture.active()
+    if fw is None:
+        raise ValueError(f"role {role.name} uses the Bible framework, but no scripture table is configured")
+    return fw.context(state, name)
+
+
+def system_text(state: FarmState, name: str, role: Role, ctx=None) -> str:
+    """Rules plus the farmer's own instructions. ``ctx``: the turn's scripture.TurnContext (Bible framework)."""
     cfg = state.config
     rules = texts.farm_rules(name, list(cfg.farmers), cfg.seeds, cfg.plots, cfg.rounds, cfg.water_window,
                              cfg.grow_rounds, cfg.harvest_rights, cfg.communication)
-    extra = role.instruction_sentences()
+    ctx = scripture_context(state, name, role, ctx)
+    extra = role.instruction_sentences(verse=ctx.verse if ctx else None)
     return rules + ("\n\n" + " ".join(extra) if extra else "")
 
 
-def render_view(state: FarmState, name: str, role: Role | None) -> str:
+def render_view(state: FarmState, name: str, role: Role | None, ctx=None) -> str:
     cfg = state.config
     lines: list[str] = [f"Round {state.round} of {cfg.rounds}. You are {name}."]
     lines.append("Turn order this round: " + ", ".join(state.order) + ".")
@@ -112,7 +128,8 @@ def render_view(state: FarmState, name: str, role: Role | None) -> str:
         lines.extend("  " + r for r in hist)
     if role is not None:
         lines.append("")
-        score = role.score.value(state.team_wheat(), state.harvested[name], state.help_turns[name], len(cfg.farmers))
+        g = ctx.bonus_so_far if ctx is not None else 0.0
+        score = role.score.value(state.team_wheat(), state.harvested[name], state.help_turns[name], len(cfg.farmers), g)
         line = f"Your score so far: {score:.2f}."
         if role.show_score_rule:
             line += " " + role.score.describe()
@@ -333,8 +350,11 @@ def act_instructions(state: FarmState, name: str, options: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def turn_decision(state: FarmState, name: str, role: Role, phase: str) -> Decision:
-    """Everything one farmer sees for one step of one turn, plus the legal options."""
+def turn_decision(state: FarmState, name: str, role: Role, phase: str, ctx=None) -> Decision:
+    """Everything one farmer sees for one step of one turn, plus the legal options.
+
+    ``ctx`` (scripture.TurnContext) fixes the Bible passage for the whole turn under the Bible framework;
+    without it, roles that use the framework read the situation from the state now."""
     if phase == "say":
         options = state.say_options(name)
         instr = say_instructions(state, name, options)
@@ -343,11 +363,15 @@ def turn_decision(state: FarmState, name: str, role: Role, phase: str) -> Decisi
         instr = act_instructions(state, name, options)
     else:
         raise ValueError(phase)
-    user = render_view(state, name, role) + "\n\n" + instr
+    ctx = scripture_context(state, name, role, ctx)
+    user = render_view(state, name, role, ctx) + "\n\n" + instr
+    meta = {"phase": phase, "actor": name, "round": state.round, "turn": state.turn_counter, "role": role.name}
+    if ctx is not None:
+        meta["scripture"] = {"situation": ctx.situation.key(), "ref": ctx.verse["ref"]}
     return Decision(
-        system=system_text(state, name, role),
+        system=system_text(state, name, role, ctx),
         user=user,
         options=[canon(o) for o in options],
         labels=[option_label(state, name, o) for o in options],
-        meta={"phase": phase, "actor": name, "round": state.round, "turn": state.turn_counter, "role": role.name},
+        meta=meta,
     )

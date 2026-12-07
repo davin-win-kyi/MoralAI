@@ -11,3 +11,6 @@ human_data/
 
 # Pilot outputs (checkpoints, games, results) stay out of git.
 pilot/out/
+
+# Pipeline checks (random choices, not data) copy their report files here by default.
+pilot/reports/pilot-check*/
