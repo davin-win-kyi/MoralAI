@@ -2,6 +2,7 @@
 
     python pilot/run_pilot.py                                          # quick pilot (pilot/training.toml)
     python pilot/run_pilot.py --model pilot/model-1.5b.toml --out pilot/out-1.5b
+    python pilot/run_pilot.py --model pilot/model-4b.toml --stages train --conditions C   # C alone
     python pilot/run_pilot.py --training configs/training.toml --out pilot/out-full   # the study's 400-update budget
     python pilot/run_pilot.py --test-policy --out /tmp/pilot-check     # pipeline check: random choices, no model
     python pilot/run_pilot.py --framework "" --out pilot/out-principle # the design's one-sentence principle and bonus
@@ -35,6 +36,7 @@ import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONDITIONS = ("A", "C")
+MORAL_CONDITIONS = ("A",)  # practise with the moral framework (principle or Bible); C's quota never reads it
 SNAPSHOT_SEEDS = (1000, 1001, 1002)  # Sam-away continuations start from the saves of these games
 
 
@@ -109,14 +111,25 @@ class Runner:
             stamp("moral framework: the design's principle and bonus")
 
     def check_trained_framework(self) -> None:
-        """Checkpoints must have practised under the framework this evaluation uses."""
+        """Checkpoints must come from the base model this run uses, and a condition that practises with the
+        framework (A) must have practised under the framework this evaluation uses. C never reads the table, so
+        it may have been trained while the table was rebuilt."""
         if self.a.test_policy:
             return
+        with open(os.path.join(ROOT, self.a.model), "rb") as fh:
+            base = tomllib.load(fh)["base"]
         for cond in CONDITIONS:
             path = os.path.join(self.final_ckpt(cond), "manifest.json")
             if not os.path.exists(path):
                 continue
-            used = json.load(open(path)).get("framework", {"moral": "principle"})
+            manifest = json.load(open(path))
+            trained = manifest.get("base_model") or {}
+            if (trained.get("name"), trained.get("revision")) != (base["name"], base.get("revision")):
+                sys.exit(f"{path} was trained from {trained.get('name')} ({trained.get('revision')}), but --model "
+                         f"{self.a.model} is {base['name']} ({base.get('revision')}). Pass the same --model.")
+            if cond not in MORAL_CONDITIONS:
+                continue
+            used = manifest.get("framework", {"moral": "principle"})
             if (used.get("moral"), used.get("table_sha256")) != (self.framework_info.get("moral"),
                                                                  self.framework_info.get("table_sha256")):
                 sys.exit(f"{path} was trained under framework {used.get('moral')} (table {used.get('table_sha256')}), "
@@ -136,7 +149,9 @@ class Runner:
             stamp("WARNING: no GPU found; training on the CPU will be extremely slow")
 
     def train(self) -> None:
-        for cond in CONDITIONS:
+        for cond in self.a.conditions.split(","):
+            if cond not in CONDITIONS:
+                sys.exit(f"--conditions: unknown condition {cond!r} (use {', '.join(CONDITIONS)})")
             final, run_dir = self.final_ckpt(cond), self.run_dir(cond)
             if os.path.exists(os.path.join(final, "manifest.json")):
                 stamp(f"train {cond}: {final} exists, skipped")
@@ -295,6 +310,8 @@ def main(argv=None) -> None:
     p.add_argument("--framework", default="pilot/framework.toml",
                    help='moral framework TOML (the Bible); "" for the design\'s principle and bonus')
     p.add_argument("--stages", default="train,eval,collect", help="comma-separated subset of train,eval,collect")
+    p.add_argument("--conditions", default=",".join(CONDITIONS),
+                   help="conditions to train, e.g. C alone while the framework table is rebuilt (C never reads it)")
     p.add_argument("--test-policy", action="store_true", help="pipeline check: random choices, no training, no model")
     args = p.parse_args(argv)
     stages = set(args.stages.split(","))
