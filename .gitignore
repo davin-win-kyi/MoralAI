@@ -21,3 +21,7 @@ data/bible/index/
 # Secrets (W&B key) and W&B's local run files.
 .env
 wandb/
+
+# Report files too large for git: the final LoRA adapters (47 MB each) and the replay videos.
+pilot/reports/*/checkpoints/*/adapter_model.safetensors
+pilot/reports/*/media/*.webm

@@ -9,8 +9,8 @@ report_data.json, results/, viewer.html, reports/<name>/figures), so it cannot s
 it beside the pilot, in another tmux window. It uses no GPU.
 
 Runs, in the W&B project (WANDB_PROJECT, default generousai-pilot), grouped by the output folder:
-  train-A-seed1   the farmer trained with the moral framework (the Bible): its reward includes the judged bonus
-  train-C-seed1   the farmer trained with the quota: six wheat of its own, then team wheat
+  train-A-seed1   the farmer trained with the moral framework (the Bible): team wheat / 6 + turns judged generous
+  train-C-seed1   the farmer trained with the quota: its score is min(own wheat, 6)
   eval            the test battery: team wheat by case, help by farmer type in the mixed team, matched-decision
                   help rates, the judge's view; with the report's figures, the replay viewer and any tour videos
 The training runs log the same keys (train/mean_return, train/team_wheat, train/help_turns_per_game, ...), so

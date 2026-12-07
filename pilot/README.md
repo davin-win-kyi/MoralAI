@@ -23,8 +23,9 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `report_data.py` | Collects every number for the report into one JSON file |
 | `framework.toml` | The moral framework (the Bible): corpus, pinned models, threshold |
 | `bible/` | The built scripture table (`table.json`) and its review (`REVIEW.md`) |
-| `viewer/` | 3D replay viewer: `replay.py` turns game logs into one page, `show.py` opens it on the farmers' collaboration, `test_replay.py` checks the replays |
+| `viewer/` | 3D replay viewer: `replay.py` turns game logs into one page, `show.py` opens it on the farmers' collaboration, `record.py` films it for the report, `test_replay.py` checks the replays |
 | `wandb_log.py` | Sends the training curves and the results to Weights & Biases; only reads the pilot's files |
+| `report_figures.py`, `build_report.py` | The report's figures, and its page with videos and the A-moral and C-quota checkpoint folders |
 
 ## Set up on the Linux PC (RTX 4080)
 
@@ -228,6 +229,26 @@ the project `generousai-pilot`, grouped by the output folder:
 
 `--adapters` also uploads each final LoRA adapter as a model artifact. Without a login the runs are written
 offline under `<out>/wandb`; upload them later with `wandb sync <out>/wandb/offline-run-*`.
+
+## The report
+
+After the pilot, three commands turn its output into a report page, `pilot/reports/out/index.html`:
+
+```bash
+python pilot/viewer/record.py --root pilot/out      # videos and screenshots of the tour (needs Playwright)
+python pilot/build_report.py --root pilot/out       # figures, checkpoint folders and the page
+```
+
+- `figures/`: training curves, team wheat in every case, the mixed team by farmer type, matched-decision
+  rescue rates and the probe (`report_figures.py`).
+- `media/`: a tour video and a frame for each kind of moment, a mixed-team game at 8x, the farm at the end of
+  each self-play type, and a GIF (`viewer/record.py`, in headless Chromium on the CPU).
+- `checkpoints/A-moral/` and `checkpoints/C-quota/`: the final LoRA adapter of the farmer trained with the
+  Bible framework and of the farmer trained with the quota, with manifest, reward history and a README on
+  loading it.
+- `FINDINGS.md`, if present, gives the page its title and findings.
+
+The adapters (47 MB each) and the videos stay out of git; the rest of the folder is small.
 
 ## Share the results
 

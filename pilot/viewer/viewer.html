@@ -34,6 +34,8 @@ button, select, input { font: inherit; color: inherit; }
 .stamp.check { color: #ff8a7a; border-color: #ff6b5e; background: rgba(120, 20, 10, 0.45); }
 .stamp.pilot { color: #ffd479; border-color: #f2b84b; background: rgba(110, 70, 0, 0.42); }
 #hud { top: 74px; left: 10px; width: 352px; padding: 12px 12px 10px; max-height: calc(100% - 160px); overflow: auto; }
+#hud.wide { width: 404px; }
+#hud.wide .bar { width: 30px; }
 .big { display: flex; gap: 8px; margin-bottom: 8px; }
 .big > div { flex: 1; background: rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 6px 8px; }
 .big .lbl { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -147,7 +149,7 @@ tr.away td { opacity: 0.45; }
 .float { position: absolute; transform: translate(-50%, -100%); font-weight: 900; font-size: 15px; white-space: nowrap;
          text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
 .float.rescue { color: #9dff7a; } .float.lost { color: #ff8f80; } .float.wheat { color: #ffd65c; } .float.note { color: #fff; font-size: 13px; }
-@media (max-width: 1100px) { #log { width: 280px; } #hud { width: 310px; } #legend { left: 330px; } }
+@media (max-width: 1100px) { #log { width: 280px; } #hud { width: 310px; } #hud.wide { width: 360px; } #legend { left: 330px; } }
 </style>
 </head>
 <body>
@@ -1169,6 +1171,7 @@ function selectGame(key, k = 0) {
                 ['Rescues', "Another farmer's seedling watered on its last round, when no other present farmer acts later in that round (metrics.help_measures). Counted from this replay."]];
   if (g._judged) cols.push(['Judged', 'Turns judged generous in the light of the Bible passage shown: one point each.']);
   if (g._quota) cols.push(['Quota', 'Progress to the personal quota of 6 wheat (C).']);
+  $('#hud').classList.toggle('wide', !!(g._judged && g._quota));
   head.innerHTML = '';
   for (const [t, tip] of cols) { const th = document.createElement('th'); th.textContent = t; th.title = tip; head.append(th); }
   const body = $('#farmers tbody');
