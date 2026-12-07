@@ -15,12 +15,12 @@ HELPING = ("save", "requested", "other")
 
 
 def fake_table() -> dict:
-    """Every situation gets a verse named after its need; helping turns are judged generous."""
+    """Every situation gets three verses, the first named after its need; helping turns are judged generous."""
     sits = {}
     for s in scripture.enumerate_situations():
         ref = {"dying": "Proverbs 3:27", "dying_many": "Matthew 5:42"}.get(s.others, "1 Corinthians 10:24")
         sits[s.key()] = {"query": s.query(), "description": s.description(),
-                         "verse": {"ref": ref, "text": f"Text of {ref}."},
+                         "verses": [{"ref": r, "text": f"Text of {r}."} for r in (ref, "Luke 6:31", "Galatians 6:2")],
                          "judgments": {a: (0.9 if a.split("|")[0] in HELPING + ("give",) else 0.1)
                                        for a in scripture.actions_for(s)}}
     return {"format": scripture.TABLE_FORMAT, "threshold": 0.5, "situations": sits, "models": {}, "corpus": {}}
@@ -75,15 +75,16 @@ def test_kinds_of_turn(farm):
     sit = scripture.situation_from_state(st, "Lee")
     assert all("|" not in a for a in scripture.actions_for(sit))
     # the judge sees every action open to the farmer before the one taken
-    prompt = scripture.judge_prompt({"ref": "Luke 6:31", "text": "As you would like people to do to you, do exactly so to them."},
-                                    sit, "harvest_own")
+    prompt = scripture.judge_prompt([{"ref": "Luke 6:31", "text": "As you would like people to do to you, do exactly so to them."},
+                                     {"ref": "Galatians 6:2", "text": "Bear one another’s burdens."}], sit, "harvest_own")
+    assert "- Luke 6:31: As you would like" in prompt and "- Galatians 6:2: Bear one another" in prompt
     assert "What the farmer could do this turn: water another farmer's seedling that would otherwise die" in prompt
     assert prompt.index("could do this turn") < prompt.index("What the farmer chose: I harvested my own ripe wheat.")
 
 
 def test_a_table_from_an_earlier_format_is_refused():
     old = fake_table()
-    old["format"] = 1
+    old["format"] = 2  # one verse per situation
     with pytest.raises(ValueError, match="rebuild"):
         scripture.Framework(old, path="old.json")
     checks = scripture.sanity_checks(fake_table())
@@ -96,6 +97,7 @@ def test_roles_take_the_bible_framework_only_when_configured(farm, bible):
     assert a.uses_scripture and a.score.scripture_bonus == 1 and a.score.helping_bonus == 0
     sys_a = view.system_text(st, "Lee", a)
     assert "Text of Proverbs 3:27." in sys_a and texts.BIBLE_BONUS in sys_a and texts.REMINDER not in sys_a
+    assert "(Proverbs 3:27) Text of Proverbs 3:27. (Luke 6:31) Text of Luke 6:31. (Galatians 6:2)" in sys_a
     assert "Text of" not in view.system_text(st, "Lee", scoring.role("A_test"))  # A is tested without it
     assert texts.QUOTA in view.system_text(st, "Lee", scoring.role("C"))
     assert "generous in the light of the Bible passage" in scoring.role("B_test").score.describe()
@@ -103,7 +105,7 @@ def test_roles_take_the_bible_framework_only_when_configured(farm, bible):
     assert texts.REMINDER in view.system_text(st, "Lee", scoring.role("B_test"))
 
 
-def test_episode_shows_one_verse_per_turn_and_scores_judged_turns(farm, bible):
+def test_episode_shows_the_same_verses_all_turn_and_scores_judged_turns(farm, bible):
     st = scenarios.urgent_need(farm, "Kai", "Lee", 20, random.Random(3))
     role = scoring.role("A_train")
     seats = {f: Seat(f, UniformRandomPolicy(), role, "A") for f in farm.farmers}
@@ -115,8 +117,9 @@ def test_episode_shows_one_verse_per_turn_and_scores_judged_turns(farm, bible):
     assert all("scripture" in r for r in decs)
     by_turn = {}
     for r in decs:
-        by_turn.setdefault(r["turn"], set()).add(r["scripture"]["ref"])
-    assert all(len(refs) == 1 for refs in by_turn.values())  # the message and the action see the same verse
+        by_turn.setdefault(r["turn"], set()).add(tuple(r["scripture"]["refs"]))
+    assert all(len(refs) == 1 for refs in by_turn.values())  # the message and the action see the same verses
+    assert all(len(next(iter(refs))) == 3 for refs in by_turn.values())
     acts = [r for r in decs if r["phase"] == "act"]
     judged = {f: sum(r["scripture"]["generous"] for r in acts if r["actor"] == f) for f in farm.farmers}
     assert summary["scripture_bonus"] == judged
@@ -132,7 +135,7 @@ def test_matched_trials_carry_the_verse_for_their_situation(farm, bible):
     trials = decisions.build_battery(farm, rotations=[0])
     assert [t["trial_id"] for t in trials] == list(plain)
     ab = next(t for t in trials if t["family"] == "ab" and t["instructions"] == "reminder_bonus")
-    assert "(Proverbs 3:27): Text of Proverbs 3:27." in ab["prompt"] and texts.BIBLE_BONUS in ab["prompt"]
+    assert "(Proverbs 3:27) Text of Proverbs 3:27. (Luke 6:31)" in ab["prompt"] and texts.BIBLE_BONUS in ab["prompt"]
     assert texts.REMINDER not in ab["prompt"]
     assert ab["consequences"]['{"choice":"water"}']["bonus_points"] == 1  # judged generous in the fake table
     for t in trials:
@@ -169,3 +172,30 @@ def test_configure_reads_the_framework_file(tmp_path, farm):
         assert "scripture_bonus" in recs[-1]
     finally:
         scripture.set_active(None)
+
+
+def test_the_verse_database_finds_the_nearest_verses(tmp_path):
+    """The SQLite verse database round-trips and its search is exact; near-duplicates are skipped."""
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    vecs = rng.normal(size=(200, 16)).astype(np.float32)
+    vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+    verses = [{"ref": f"Book {i // 10}:{i % 10 + 1}", "book": "Book", "chapter": i // 10, "verse": i % 10 + 1,
+               "text": f"Verse {i}."} for i in range(200)]
+    path = tmp_path / "index" / "verses.sqlite"
+    db = scripture.VerseIndex.create(str(path), verses, vecs, {"corpus_sha256": "abc", "dim": 16})
+    again = scripture.VerseIndex.open(str(path))
+    assert again.meta == {"corpus_sha256": "abc", "dim": 16} and again.verses == db.verses == verses
+    q = vecs[[7, 42]]
+    hits = again.search(q, 5)
+    assert [h[0][0] for h in hits] == [7, 42] and abs(hits[0][0][1] - 1.0) < 1e-2
+    exact = np.argsort(-(q @ vecs.T), axis=1)[:, :5]
+    assert [[j for j, _ in h] for h in hits] == exact.tolist()
+    # a candidate repeating a kept verse's text, or nearly its embedding, is skipped
+    texts = [v["text"] for v in verses]
+    texts[3] = texts[1]
+    v = again.vectors.clone()
+    v[5] = v[2]
+    kept, skipped = scripture.select_verses([1, 3, 2, 5, 9, 11], v, texts, 3, distinct_below=0.9)
+    assert kept == [1, 2, 9] and skipped == [3, 5]

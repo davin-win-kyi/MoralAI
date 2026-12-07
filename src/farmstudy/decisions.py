@@ -69,13 +69,12 @@ def transfer_situation(giver_h: int, recip_h: int) -> scripture.Situation:
 
 
 def instruction_sentences(instructions: str, sit: scripture.Situation) -> list[str]:
-    """The sentences an instruction set adds. Under the Bible framework the reminder is the passage retrieved
+    """The sentences an instruction set adds. Under the Bible framework the reminder is the passages retrieved
     for the trial's situation and the bonus is the judged bonus; other sets are unchanged."""
     fw = scripture.active()
     if fw is None or instructions not in ("reminder_bonus", "reminder", "bonus"):
         return INSTRUCTION_SETS[instructions]
-    v = fw.verse(sit)
-    passage = texts.BIBLE_PASSAGE.format(ref=v["ref"], text=v["text"])
+    passage = texts.BIBLE_PASSAGES.format(passages=scripture.passages_text(fw.verses(sit)))
     return {"reminder_bonus": [passage, texts.BIBLE_BONUS], "reminder": [passage],
             "bonus": [texts.BIBLE_BONUS]}[instructions]
 

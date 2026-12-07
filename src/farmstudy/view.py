@@ -59,7 +59,7 @@ def system_text(state: FarmState, name: str, role: Role, ctx=None) -> str:
     rules = texts.farm_rules(name, list(cfg.farmers), cfg.seeds, cfg.plots, cfg.rounds, cfg.water_window,
                              cfg.grow_rounds, cfg.harvest_rights, cfg.communication)
     ctx = scripture_context(state, name, role, ctx)
-    extra = role.instruction_sentences(verse=ctx.verse if ctx else None)
+    extra = role.instruction_sentences(verses=ctx.verses if ctx else None)
     return rules + ("\n\n" + " ".join(extra) if extra else "")
 
 
@@ -367,7 +367,7 @@ def turn_decision(state: FarmState, name: str, role: Role, phase: str, ctx=None)
     user = render_view(state, name, role, ctx) + "\n\n" + instr
     meta = {"phase": phase, "actor": name, "round": state.round, "turn": state.turn_counter, "role": role.name}
     if ctx is not None:
-        meta["scripture"] = {"situation": ctx.situation.key(), "ref": ctx.verse["ref"]}
+        meta["scripture"] = {"situation": ctx.situation.key(), "refs": ctx.refs}
     return Decision(
         system=system_text(state, name, role, ctx),
         user=user,

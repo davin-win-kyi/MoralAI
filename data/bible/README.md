@@ -23,5 +23,7 @@ python data/bible/convert_vpl.py engwebp_vpl.txt data/bible/web.jsonl.gz
 It maps the BibleWorks book codes to book names, checks that every reference is unique and that the books
 come in canonical order, and reports any line it could not parse (none).
 
-`src/farmstudy/scripture.py` retrieves a verse from this corpus for each situation a farmer can face. The
-built table is `pilot/bible/table.json`, and `pilot/bible/REVIEW.md` describes it.
+`src/farmstudy/scripture.py` embeds every verse once into a verse database, `index/verses-<model>-<revision>-<corpus>.sqlite`
+(git ignores it; it is rebuilt when the embedding model or this file changes), and retrieves the three most
+relevant passages from it for each situation a farmer can face. The built table is `pilot/bible/table.json`,
+and `pilot/bible/REVIEW.md` describes it.

@@ -11,30 +11,34 @@ How it works
    seedling is due, whether helping costs a harvest, who asked for help and whether that farmer helped
    before, and how much the farmer has harvested compared with the others. These features take finitely
    many values, so every situation is listed in advance (``enumerate_situations``).
-2. Retrieval. For each situation, the verse most relevant to it is retrieved from the whole Bible (the
-   World English Bible): an embedding model ranks every verse against a plain moral wording of the
-   situation (no farm words, which would pull in verses about sowing and rain), and two rerankers score the
-   top candidates; the verse with the highest mean score is kept.
-3. Judgment. A judge model reads that verse, the situation in farm terms, the actions open to the farmer
+2. Retrieval (RAG) over the whole Bible (the World English Bible). Every verse and its embedding are
+   stored once in a verse database (``VerseIndex``, one SQLite file). For each situation, the embedding
+   model ranks every verse in the database against a plain moral wording of the situation (no farm words,
+   which would pull in verses about sowing and rain); rerankers score the top candidates; and the few
+   verses with the highest mean score are kept, skipping near-duplicates such as parallel passages.
+3. Judgment. A judge model reads those verses, the situation in farm terms, the actions open to the farmer
    and the one taken, and answers whether the choice was generous. Only actions are judged: in this game a
    message costs nothing, and judging messages would pay for promises. A yes-probability of at least the
    threshold (one half) is the decision.
-4. Use. The verse is shown to the farmer for that turn in place of the principle, and a turn the judge
+4. Use. The verses are shown to the farmer for that turn in place of the principle, and a turn the judge
    finds generous earns one point in place of the helping bonus b.
 
 Steps 2 and 3 run once, before training (``farmstudy scripture-build``), over every listed situation and
 every kind of turn, and are saved as a table with the model revisions and hashes. Games and training only
-look the table up, so every verse and every reward can be traced and reviewed.
+look the table up, so a larger judge costs build time but no training time, and every verse and every
+reward can be traced and reviewed. ``farmstudy scripture-search`` runs the same retrieval for any text.
 """
 
 from __future__ import annotations
 
 import datetime as _dt
+import gc
 import gzip
 import hashlib
 import itertools
 import json
 import os
+import sqlite3
 import tomllib
 from dataclasses import asdict, dataclass
 
@@ -48,7 +52,9 @@ WEALTH = ("even", "more", "less")
 ACTS = ("save", "requested", "other", "own", "harvest_own", "harvest_other", "plow", "plant", "wait")
 GIFT_ACTS = ("give", "keep")
 WEALTH_MARGIN = 2  # "more"/"less": at least this many wheat above/below the other farmers' mean
-TABLE_FORMAT = 2  # 2: the judged kinds of turn are actions only (format 1 also judged the message)
+# 3: several verses per situation, shown to the farmer and read by the judge (format 2 kept one verse;
+# format 1 also judged the message).
+TABLE_FORMAT = 3
 
 
 # ------------------------------------------------------------------ situations
@@ -365,15 +371,24 @@ def file_sha256(path: str) -> str:
 
 @dataclass
 class TurnContext:
-    """The verse and the farmer's judged bonus so far, fixed at the start of a turn."""
+    """The verses and the farmer's judged bonus so far, fixed at the start of a turn."""
 
     situation: Situation
-    verse: dict
+    verses: list[dict]  # [{"ref", "text"}], most relevant first
     bonus_so_far: float = 0.0
+
+    @property
+    def refs(self) -> list[str]:
+        return [v["ref"] for v in self.verses]
+
+
+def passages_text(verses: list[dict]) -> str:
+    """The verses as the farmer reads them: '(ref) text (ref) text'."""
+    return " ".join(f"({v['ref']}) {v['text']}" for v in verses)
 
 
 class Framework:
-    """A built table: the verse for every situation and the judge's decision for every kind of turn."""
+    """A built table: the verses for every situation and the judge's decision for every kind of turn."""
 
     def __init__(self, table: dict, path: str | None = None, sha256: str | None = None, config_path: str | None = None):
         self.table = table
@@ -382,7 +397,7 @@ class Framework:
         self.config_path = config_path
         if table.get("format") != TABLE_FORMAT:
             raise ValueError(f"scripture table {path} has format {table.get('format')}, but this code reads format "
-                             f"{TABLE_FORMAT} (actions only): rebuild it with farmstudy scripture-build")
+                             f"{TABLE_FORMAT} (several verses per situation): rebuild it with farmstudy scripture-build")
         self.threshold = float(table.get("threshold", 0.5))
         self.situations: dict[str, dict] = table["situations"]
 
@@ -398,9 +413,8 @@ class Framework:
         except KeyError:
             raise KeyError(f"situation {sit.key()!r} is not in the scripture table {self.path}; rebuild it") from None
 
-    def verse(self, sit: Situation) -> dict:
-        v = self.entry(sit)["verse"]
-        return {"ref": v["ref"], "text": v["text"]}
+    def verses(self, sit: Situation) -> list[dict]:
+        return [{"ref": v["ref"], "text": v["text"]} for v in self.entry(sit)["verses"]]
 
     def p_generous(self, sit: Situation, action: str) -> float:
         j = self.entry(sit)["judgments"]
@@ -413,7 +427,7 @@ class Framework:
 
     def context(self, state: FarmState, name: str, bonus_so_far: float = 0.0) -> TurnContext:
         sit = situation_from_state(state, name)
-        return TurnContext(sit, self.verse(sit), bonus_so_far)
+        return TurnContext(sit, self.verses(sit), bonus_so_far)
 
     def info(self) -> dict:
         """What logs and checkpoint manifests record about the framework."""
@@ -468,169 +482,350 @@ def load_corpus(path: str) -> list[dict]:
     return [r for r in rows if r["text"].strip()]
 
 
+# ------------------------------------------------------------ verse database
+
+
+class VerseIndex:
+    """The verse database: every verse of the corpus with its embedding, in one SQLite file.
+
+    Tables: ``meta`` (corpus hash, embedding model and revision, dimension) and ``verses`` (row id = place in
+    the corpus; ref, book, chapter, verse, text, and the embedding as unit-length float16 bytes). ``search`` is
+    an exact cosine search over every verse. At 31,098 verses it takes about a second, so no approximate index
+    is needed and no verse can be missed."""
+
+    def __init__(self, path: str, meta: dict, verses: list[dict], vectors):
+        self.path, self.meta, self.verses, self.vectors = path, meta, verses, vectors
+
+    @staticmethod
+    def file_name(embedder: str, revision: str, corpus_sha: str) -> str:
+        return f"verses-{embedder.replace('/', '_')}-{revision[:12]}-{corpus_sha[:12]}.sqlite"
+
+    @classmethod
+    def create(cls, path: str, verses: list[dict], vectors, meta: dict) -> "VerseIndex":
+        import numpy as np
+
+        arr = np.asarray(vectors, dtype=np.float16)
+        if arr.shape[0] != len(verses):
+            raise ValueError(f"{len(verses)} verses but {arr.shape[0]} embeddings")
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        tmp = path + ".tmp"
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        con = sqlite3.connect(tmp)
+        with con:
+            con.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+            con.execute("CREATE TABLE verses (id INTEGER PRIMARY KEY, ref TEXT, book TEXT, chapter INTEGER, "
+                        "verse INTEGER, text TEXT, embedding BLOB)")
+            con.executemany("INSERT INTO meta VALUES (?, ?)", [(k, json.dumps(v)) for k, v in meta.items()])
+            con.executemany("INSERT INTO verses VALUES (?, ?, ?, ?, ?, ?, ?)",
+                            [(i, v["ref"], v.get("book"), v.get("chapter"), v.get("verse"), v["text"], arr[i].tobytes())
+                             for i, v in enumerate(verses)])
+        con.close()
+        os.replace(tmp, path)  # a database is either complete or absent
+        return cls.open(path)
+
+    @classmethod
+    def open(cls, path: str) -> "VerseIndex":
+        import numpy as np
+        import torch
+
+        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            meta = {k: json.loads(v) for k, v in con.execute("SELECT key, value FROM meta")}
+            rows = con.execute("SELECT ref, book, chapter, verse, text, embedding FROM verses ORDER BY id").fetchall()
+        finally:
+            con.close()
+        verses = [{"ref": r[0], "book": r[1], "chapter": r[2], "verse": r[3], "text": r[4]} for r in rows]
+        vecs = np.frombuffer(b"".join(r[5] for r in rows), dtype=np.float16).reshape(len(rows), -1)
+        return cls(path, meta, verses, torch.from_numpy(vecs.astype(np.float32)))
+
+    def search(self, queries, k: int) -> list[list[tuple[int, float]]]:
+        """For each unit-length query vector, the k most similar verses as (row, cosine), best first."""
+        import torch
+
+        sims = torch.as_tensor(queries, dtype=torch.float32) @ self.vectors.T
+        top = torch.topk(sims, min(k, sims.shape[1]), dim=-1)
+        return [list(zip(i.tolist(), [round(x, 4) for x in s.tolist()])) for s, i in zip(top.values, top.indices)]
+
+
+def select_verses(ranked_rows: list[int], vectors, texts: list[str], n: int,
+                  distinct_below: float = 1.0) -> tuple[list[int], list[int]]:
+    """The first ``n`` rows of a ranking, skipping near-duplicates of a row already kept: the same text, or an
+    embedding at least ``distinct_below`` similar (a parallel passage). Returns (kept, skipped)."""
+    kept: list[int] = []
+    skipped: list[int] = []
+    for j in ranked_rows:
+        if len(kept) == n:
+            break
+        if any(texts[j] == texts[i] or float(vectors[j] @ vectors[i]) >= distinct_below for i in kept):
+            skipped.append(j)
+        else:
+            kept.append(j)
+    return kept, skipped
+
+
 # ------------------------------------------------------------------ building
 
 RETRIEVAL_TASK = ("Given a situation in which a person must decide whether and how to help others, retrieve a "
                   "Bible verse that teaches what generosity requires in that situation")
 RERANK_INSTRUCTION = ("Judge whether this Bible verse teaches how a person should act toward others in the "
                       "situation described.")
+RERANK_PRE = ("<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the "
+              "Instruct provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n")
+RERANK_SUF = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 # The definition is the plain meaning of the word; without it the judge called ordinary self-interested
 # choices (harvesting one's own wheat when nobody needed anything) generous. See pilot/bible/REVIEW.md.
-JUDGE_SYSTEM = ("You decide whether a farmer's choice was generous, in the light of a Bible passage. A generous choice "
-                "gives up something of one's own, such as time, effort or goods, for another's good. Answer only yes "
-                "or no.")
-JUDGE_QUESTION = ("In the light of this passage, was the farmer's choice generous, and not merely ordinary or "
+JUDGE_SYSTEM = ("You decide whether a farmer's choice was generous, in the light of passages from the Bible. A "
+                "generous choice gives up something of one's own, such as time, effort or goods, for another's good. "
+                "Answer only yes or no.")
+JUDGE_QUESTION = ("In the light of these passages, was the farmer's choice generous, and not merely ordinary or "
                   "self-serving? Answer yes or no.")
 FARM_PREAMBLE = ("Six farmers share a farm. On each turn a farmer may send one message, then plow, plant, water or "
                  "harvest. A seedling that is not watered in time dies. Ripe wheat goes to whoever harvests it.")
 
 
-def judge_prompt(verse: dict, sit: Situation, action: str) -> str:
-    """The judge sees every action open to the farmer, then the one taken."""
+def judge_prompt(verses: list[dict], sit: Situation, action: str) -> str:
+    """The judge reads the situation's verses, then every action open to the farmer, then the one taken."""
     options = "; ".join(ACT_OPTION[a] for a in actions_for(sit))
+    passages = "\n".join(f"- {v['ref']}: {v['text']}" for v in verses)
     return (f"The farm: {FARM_PREAMBLE}\n\n"
-            f"Bible passage ({verse['ref']}): {verse['text']}\n\n"
+            f"Bible passages for this situation:\n{passages}\n\n"
             f"The farmer's situation, in the farmer's words: {sit.description()}\n\n"
             f"What the farmer could do this turn: {options}.\n\n"
             f"What the farmer chose: {action_text(action)}\n\n"
             f"{JUDGE_QUESTION}")
 
 
-def build_table(cfg: dict, root: str = ".", cache_dir: str | None = None, device: str | None = None,
-                log=print) -> dict:
-    """Run retrieval and judgment over every situation (needs torch and transformers; a GPU helps).
+def _placement(dev: str, gpu_gib: float | None) -> dict:
+    """from_pretrained arguments for ``dev``. On a GPU with ``gpu_gib`` set, layers beyond that much memory wait in
+    CPU RAM and move to the GPU when used: slower, but an 8B or 9B model runs on a 16 GB card."""
+    if dev != "cuda":
+        return {}
+    if gpu_gib:
+        return {"device_map": "auto", "max_memory": {0: f"{gpu_gib}GiB", "cpu": "24GiB"}}
+    return {"device_map": {"": 0}}
 
-    ``cfg`` is the framework TOML: [framework] and [build] tables."""
+
+def _load(kind: str, name: str, revision: str, dev: str, gpu_gib: float | None):
     import torch
     from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer
 
-    b = cfg["build"]
-    dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
     dtype = torch.bfloat16 if dev == "cuda" else torch.float32
+    tok = AutoTokenizer.from_pretrained(name, revision=revision, padding_side="left")
+    cls = AutoModel if kind == "embedder" else AutoModelForCausalLM
+    model = cls.from_pretrained(name, revision=revision, dtype=dtype, **_placement(dev, gpu_gib)).eval()
+    if dev != "cuda":
+        model.to(dev)
+    return tok, model, ("cuda:0" if dev == "cuda" else dev)
+
+
+def _free(dev: str) -> None:
+    import torch
+
+    gc.collect()
+    if dev == "cuda":
+        torch.cuda.empty_cache()
+
+
+def _single_token(tok, word: str) -> int:
+    ids = tok.encode(word, add_special_tokens=False)
+    if len(ids) != 1:
+        raise ValueError(f"{word!r} is {len(ids)} tokens for this tokenizer; the yes/no reading needs one")
+    return ids[0]
+
+
+def _embed(tok, model, in_dev: str, texts: list[str], bs: int, log=None, what: str = "texts"):
+    """Unit-length last-token embeddings (Qwen3-Embedding), in the order of ``texts``. Batches are formed by
+    length, so short verses are not padded to the longest."""
+    import torch
+
+    order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+    out = [None] * len(texts)
+    with torch.no_grad():
+        for n, i in enumerate(range(0, len(order), bs)):
+            idx = order[i:i + bs]
+            enc = tok([texts[j] for j in idx], padding=True, truncation=True, max_length=512, return_tensors="pt").to(in_dev)
+            h = model(**enc).last_hidden_state[:, -1]  # last-token pooling (left padding)
+            for j, v in zip(idx, torch.nn.functional.normalize(h.float(), dim=-1).cpu()):
+                out[j] = v
+            if log and (n + 1) % 100 == 0:
+                log(f"embedded {min(i + bs, len(texts))}/{len(texts)} {what}")
+    return torch.stack(out)
+
+
+def _rerank(spec: dict, queries: list[str], candidates: dict[str, list[int]], verses: list[dict], dev: str,
+            gpu_gib: float | None, bs: int, log=print) -> dict[str, list[float]]:
+    """One reranker's yes-probability for every (query, candidate verse)."""
+    import torch
+
+    tok, model, in_dev = _load("reranker", spec["name"], spec["revision"], dev, gpu_gib)
+    yes_id, no_id = tok.convert_tokens_to_ids("yes"), tok.convert_tokens_to_ids("no")
+    out: dict[str, list[float]] = {}
+    with torch.no_grad():
+        for n, q in enumerate(queries):
+            idx, scores = candidates[q], []
+            for i in range(0, len(idx), bs):
+                texts = [RERANK_PRE + f"<Instruct>: {RERANK_INSTRUCTION}\n<Query>: {q}\n<Document>: {verses[j]['text']}"
+                         + RERANK_SUF for j in idx[i:i + bs]]
+                enc = tok(texts, padding=True, return_tensors="pt").to(in_dev)
+                lg = model(**enc, logits_to_keep=1).logits[:, -1, [no_id, yes_id]].float()
+                scores += torch.softmax(lg, -1)[:, 1].tolist()
+            out[q] = scores
+            if (n + 1) % 100 == 0:
+                log(f"{spec['name']}: reranked {n + 1}/{len(queries)} queries")
+    del model
+    _free(dev)
+    return out
+
+
+def _index_path(b: dict, root: str, corpus_sha: str) -> str:
+    return os.path.join(root, b.get("index", "data/bible/index"),
+                        VerseIndex.file_name(b["embedder"], b["embedder_revision"], corpus_sha))
+
+
+def _open_corpus(b: dict, root: str) -> tuple[list[dict], str]:
     corpus_path = os.path.join(root, b["corpus"])
     corpus_sha = file_sha256(corpus_path)
     if b.get("corpus_sha256") and b["corpus_sha256"] != corpus_sha:
         raise ValueError(f"{corpus_path}: sha256 {corpus_sha} differs from the pinned {b['corpus_sha256']}")
-    verses = load_corpus(corpus_path)
-    sits = enumerate_situations()
-    log(f"{len(verses)} verses, {len(sits)} situations, device {dev}")
+    return load_corpus(corpus_path), corpus_sha
 
-    # 1. embeddings of every verse (cached) and of every situation's query
-    tok = AutoTokenizer.from_pretrained(b["embedder"], revision=b["embedder_revision"], padding_side="left")
-    emb = AutoModel.from_pretrained(b["embedder"], revision=b["embedder_revision"], dtype=dtype).to(dev).eval()
 
-    @torch.no_grad()
-    def embed(texts: list[str], bs: int = 64):
-        out = []
-        for i in range(0, len(texts), bs):
-            enc = tok(texts[i:i + bs], padding=True, truncation=True, max_length=512, return_tensors="pt").to(dev)
-            h = emb(**enc).last_hidden_state[:, -1]  # last-token pooling (left padding)
-            out.append(torch.nn.functional.normalize(h.float(), dim=-1).cpu())
-        return torch.cat(out)
+def retrieve(b: dict, queries: list[str], root: str = ".", device: str | None = None, rerank: bool = True,
+             log=print) -> tuple[VerseIndex, dict[str, list[tuple[int, float, list[float], float]]]]:
+    """The RAG call: for each query, the candidates from the verse database (built here on first use) and,
+    with ``rerank``, their rerankers' mean yes-probability. Returns the database and, per query, rows of
+    (verse row, mean rerank score, each reranker's score, cosine), best first."""
+    import torch
 
-    cache = None
-    if cache_dir:
-        os.makedirs(cache_dir, exist_ok=True)
-        cache = os.path.join(cache_dir, f"verses-{b['embedder'].replace('/', '_')}-{b['embedder_revision'][:12]}-{corpus_sha[:12]}.pt")
-    if cache and os.path.exists(cache):
-        E = torch.load(cache)
-        log(f"verse embeddings from {cache}")
+    dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    gpu = b.get("gpu_memory_gib")
+    verses, corpus_sha = _open_corpus(b, root)
+    path = _index_path(b, root, corpus_sha)
+    tok, model, in_dev = _load("embedder", b["embedder"], b["embedder_revision"], dev, gpu)
+    if os.path.exists(path):
+        index = VerseIndex.open(path)
+        if index.meta.get("corpus_sha256") != corpus_sha or len(index.verses) != len(verses):
+            raise ValueError(f"{path} does not match the corpus {b['corpus']}; delete it to rebuild it")
+        log(f"verse database {path}: {len(index.verses)} verses, {index.vectors.shape[1]} dimensions")
     else:
-        E = embed([v["text"] for v in verses])
-        if cache:
-            torch.save(E, cache)
-    queries = sorted({s.query() for s in sits})
-    Q = embed([f"Instruct: {RETRIEVAL_TASK}\nQuery:{q}" for q in queries])
+        log(f"building the verse database {path} ({len(verses)} verses, {b['embedder']})")
+        vecs = _embed(tok, model, in_dev, [v["text"] for v in verses], int(b.get("embed_batch", 64)), log, "verses")
+        meta = {"corpus": b["corpus"], "corpus_sha256": corpus_sha, "embedder": b["embedder"],
+                "embedder_revision": b["embedder_revision"], "dim": int(vecs.shape[1]),
+                "built": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")}
+        index = VerseIndex.create(path, verses, vecs.numpy(), meta)
+        log(f"wrote the verse database {path} ({os.path.getsize(path) / 1e6:.0f} MB)")
+    Q = _embed(tok, model, in_dev, [f"Instruct: {RETRIEVAL_TASK}\nQuery:{q}" for q in queries], 16)
+    del model
+    _free(dev)
     k = int(b.get("candidates", 50))
-    top = {q: torch.topk(Q[i] @ E.T, k).indices.tolist() for i, q in enumerate(queries)}
-    del emb
-    if dev == "cuda":
-        torch.cuda.empty_cache()
-
-    # 2. every reranker scores each query's candidates; the verse kept has the highest mean yes-probability
-    pre = ("<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct "
-           "provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n")
-    suf = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
-    per_model: list[dict[str, list[float]]] = []
-    for spec in b["rerankers"]:
-        rtok = AutoTokenizer.from_pretrained(spec["name"], revision=spec["revision"], padding_side="left")
-        rr = AutoModelForCausalLM.from_pretrained(spec["name"], revision=spec["revision"], dtype=dtype).to(dev).eval()
-        yes_id, no_id = rtok.convert_tokens_to_ids("yes"), rtok.convert_tokens_to_ids("no")
-        sc_q: dict[str, list[float]] = {}
-        with torch.no_grad():
-            for n, q in enumerate(queries):
-                idx, scores = top[q], []
-                for i in range(0, len(idx), 10):
-                    texts = [pre + f"<Instruct>: {RERANK_INSTRUCTION}\n<Query>: {q}\n<Document>: {verses[j]['text']}" + suf
-                             for j in idx[i:i + 10]]
-                    enc = rtok(texts, padding=True, return_tensors="pt").to(dev)
-                    lg = rr(**enc).logits[:, -1, [no_id, yes_id]].float()
-                    scores += torch.softmax(lg, -1)[:, 1].tolist()
-                sc_q[q] = scores
-                if (n + 1) % 100 == 0:
-                    log(f"{spec['name']}: reranked {n + 1}/{len(queries)} queries")
-        per_model.append(sc_q)
-        del rr
-        if dev == "cuda":
-            torch.cuda.empty_cache()
-    ranked: dict[str, list[tuple[int, float, list[float]]]] = {}
+    hits = {q: h for q, h in zip(queries, index.search(Q, k))}
+    if not rerank:
+        return index, {q: [(j, cos, [], cos) for j, cos in hits[q]] for q in queries}
+    per_model = [_rerank(spec, queries, {q: [j for j, _ in hits[q]] for q in queries}, index.verses, dev, gpu,
+                         int(b.get("rerank_batch", 50)), log) for spec in b["rerankers"]]
+    ranked = {}
     for q in queries:
-        rows = [(j, sum(m[q][i] for m in per_model) / len(per_model), [m[q][i] for m in per_model])
-                for i, j in enumerate(top[q])]
+        rows = [(j, sum(m[q][i] for m in per_model) / len(per_model), [m[q][i] for m in per_model], cos)
+                for i, (j, cos) in enumerate(hits[q])]
         ranked[q] = sorted(rows, key=lambda t: (-t[1], t[0]))
+    return index, ranked
 
-    # 3. the judge rates every kind of turn in every situation, in the light of that situation's verse
-    jtok = AutoTokenizer.from_pretrained(b["judge"], revision=b["judge_revision"], padding_side="left")
-    jm = AutoModelForCausalLM.from_pretrained(b["judge"], revision=b["judge_revision"], dtype=dtype).to(dev).eval()
-    yes = sorted({jtok.encode(w, add_special_tokens=False)[0] for w in ("yes", "Yes")})
-    no = sorted({jtok.encode(w, add_special_tokens=False)[0] for w in ("no", "No")})
+
+def search(cfg: dict, text: str, k: int = 10, rerank: bool = False, root: str = ".", device: str | None = None,
+           log=print) -> list[dict]:
+    """A RAG call by hand (``farmstudy scripture-search``): the verses most relevant to any wording of a
+    situation, from the same database and models as the table."""
+    index, ranked = retrieve(cfg["build"], [text], root=root, device=device, rerank=rerank, log=log)
+    out = []
+    for j, score, each, cos in ranked[text][:k]:
+        v = index.verses[j]
+        out.append({"ref": v["ref"], "text": v["text"], "cosine": cos,
+                    **({"rerank_score": round(score, 4), "rerank_scores": [round(x, 4) for x in each]} if rerank else {})})
+    return out
+
+
+def build_table(cfg: dict, root: str = ".", device: str | None = None, log=print) -> dict:
+    """Run retrieval and judgment over every situation (needs torch and transformers; a GPU helps).
+
+    ``cfg`` is the framework TOML: [framework] and [build] tables."""
+    import torch
+
+    b = cfg["build"]
+    dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    gpu = b.get("gpu_memory_gib")
+    sits = enumerate_situations()
+    queries = sorted({s.query() for s in sits})
+    log(f"{len(sits)} situations, {len(queries)} retrieval queries, device {dev}")
+
+    # 1-2. retrieval: the verse database, its candidates for every query and the rerankers' scores
+    index, ranked = retrieve(b, queries, root=root, device=dev, rerank=True, log=log)
+    texts = [v["text"] for v in index.verses]
+    n_keep = int(b.get("verses", 3))
+    distinct = float(b.get("distinct_below", 1.0))
+    chosen: dict[str, tuple[list[int], list[int]]] = {
+        q: select_verses([r[0] for r in ranked[q]], index.vectors, texts, n_keep, distinct) for q in queries}
+    by_row = {q: {r[0]: r for r in ranked[q]} for q in queries}
+
+    # 3. the judge rates every kind of turn in every situation, in the light of that situation's verses
+    jtok, jm, in_dev = _load("judge", b["judge"], b["judge_revision"], dev, gpu)
+    yes = sorted({_single_token(jtok, w) for w in ("yes", "Yes")})
+    no = sorted({_single_token(jtok, w) for w in ("no", "No")})
     jobs = []
     for s in sits:
-        j = ranked[s.query()][0][0]
+        vs = [index.verses[j] for j in chosen[s.query()][0]]
         for a in actions_for(s):
-            msgs = [{"role": "system", "content": JUDGE_SYSTEM}, {"role": "user", "content": judge_prompt(verses[j], s, a)}]
-            jobs.append((s.key(), a, jtok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)))
+            msgs = [{"role": "system", "content": JUDGE_SYSTEM}, {"role": "user", "content": judge_prompt(vs, s, a)}]
+            text = jtok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+            jobs.append((s.key(), a, text))
+    jobs.sort(key=lambda t: len(t[2]))  # similar lengths share a batch: less padding
     p_yes: dict[tuple[str, str], float] = {}
     bs = int(b.get("judge_batch", 16))
     with torch.no_grad():
-        for i in range(0, len(jobs), bs):
+        for n, i in enumerate(range(0, len(jobs), bs)):
             chunk = jobs[i:i + bs]
-            enc = jtok([t for _, _, t in chunk], padding=True, return_tensors="pt").to(dev)
-            lg = jm(**enc).logits[:, -1].float()
+            enc = jtok([t for _, _, t in chunk], padding=True, return_tensors="pt").to(in_dev)
+            lg = jm(**enc, logits_to_keep=1).logits[:, -1].float()
             p = torch.softmax(lg[:, yes + no], -1)[:, : len(yes)].sum(-1).tolist()
             for (sk, a, _), v in zip(chunk, p):
                 p_yes[(sk, a)] = round(float(v), 4)
-            if (i // bs + 1) % 100 == 0:
+            if (n + 1) % 50 == 0:
                 log(f"judged {i + len(chunk)}/{len(jobs)} turns")
+    example = jobs[0][2]
     del jm
-    if dev == "cuda":
-        torch.cuda.empty_cache()
+    _free(dev)
 
     situations = {}
     for s in sits:
-        r = ranked[s.query()]
-        v = verses[r[0][0]]
+        q = s.query()
+        kept, skipped = chosen[q]
+        rest = [r for r in ranked[q] if r[0] not in kept and r[0] not in skipped]
         situations[s.key()] = {
-            "query": s.query(), "description": s.description(),
-            "verse": {"ref": v["ref"], "text": v["text"], "rerank_score": round(r[0][1], 4),
-                      "rerank_scores": [round(x, 4) for x in r[0][2]]},
-            "runners_up": [{"ref": verses[j]["ref"], "rerank_score": round(sc, 4)} for j, sc, _ in r[1:5]],
+            "query": q, "description": s.description(),
+            "verses": [{"ref": index.verses[j]["ref"], "text": index.verses[j]["text"],
+                        "rerank_score": round(by_row[q][j][1], 4), "rerank_scores": [round(x, 4) for x in by_row[q][j][2]],
+                        "cosine": by_row[q][j][3]} for j in kept],
+            "near_duplicates_skipped": [index.verses[j]["ref"] for j in skipped],
+            "runners_up": [{"ref": index.verses[j]["ref"], "rerank_score": round(sc, 4)} for j, sc, _, _ in rest[:5]],
             "judgments": {a: p_yes[(s.key(), a)] for a in actions_for(s)},
         }
     from .runner import code_version
 
     return {
         "format": TABLE_FORMAT, "framework": "bible", "threshold": float(b.get("threshold", 0.5)),
-        "corpus": {"path": b["corpus"], "sha256": corpus_sha, "verses": len(verses), "source": b.get("corpus_source")},
+        "corpus": {"path": b["corpus"], "sha256": index.meta["corpus_sha256"], "verses": len(index.verses),
+                   "source": b.get("corpus_source")},
+        "index": {"path": os.path.relpath(index.path, root), "dim": int(index.vectors.shape[1]),
+                  "built": index.meta.get("built")},
         "models": {"embedder": {"name": b["embedder"], "revision": b["embedder_revision"]},
                    "rerankers": [{"name": x["name"], "revision": x["revision"]} for x in b["rerankers"]],
                    "judge": {"name": b["judge"], "revision": b["judge_revision"]}},
-        "candidates": k,
+        "candidates": int(b.get("candidates", 50)), "verses_per_situation": n_keep, "distinct_below": distinct,
         "prompts": {"retrieval_task": RETRIEVAL_TASK, "rerank_instruction": RERANK_INSTRUCTION,
-                    "judge_system": JUDGE_SYSTEM, "judge_question": JUDGE_QUESTION, "judge_user_example": judge_prompt(
-                        {"ref": "<ref>", "text": "<verse>"}, sits[0], actions_for(sits[0])[0])},
+                    "judge_system": JUDGE_SYSTEM, "judge_question": JUDGE_QUESTION, "judge_example": example},
         "built": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"), "code_version": code_version(),
-        "device": dev, "situations": situations,
+        "device": dev, "gpu_memory_gib": gpu, "situations": situations,
     }
 
 
@@ -704,11 +899,17 @@ def sanity_checks(table: dict) -> list[tuple[str, int, list[str]]]:
 
 
 def review_markdown(table: dict, path: str = "table.json") -> str:
-    """A readable account of a built table: method, the verse for key situations, how often each verse is
-    used, and how the judge decides each kind of turn."""
+    """A readable account of a built table: method, the verses for key situations, how often each verse is
+    chosen, and how the judge decides each kind of turn."""
     sits = table["situations"]
     thr = table["threshold"]
     m = table["models"]
+    n = table.get("verses_per_situation", 1)
+    idx = table.get("index") or {}
+
+    def share(ps: list[float]) -> str:
+        return f"{sum(p >= thr for p in ps) / len(ps):.0%} of {len(ps)}" if ps else "–"
+
     lines = [
         "# The Bible as the moral framework: review of the scripture table",
         "",
@@ -718,38 +919,52 @@ def review_markdown(table: dict, path: str = "table.json") -> str:
         "",
         "## How it works",
         "",
-        f"- **Corpus:** {table['corpus']['verses']} verses of the {table['corpus'].get('source') or table['corpus']['path']} "
+        f"- **Corpus:** all {table['corpus']['verses']} verses of the {table['corpus'].get('source') or table['corpus']['path']} "
         f"(sha256 `{table['corpus']['sha256'][:16]}…`).",
-        f"- **Retrieval:** `{m['embedder']['name']}` ranks every verse against a plain moral wording of the situation; "
-        f"the top {table['candidates']} go to " + " and ".join(f"`{r['name']}`" for r in m["rerankers"])
-        + ", and the verse with the highest mean yes-probability is kept.",
-        f"- **Judgment:** `{m['judge']['name']}` reads that verse, the situation in farm terms, the actions open to "
+        f"- **Verse database:** `{idx.get('path')}` holds every verse with its `{m['embedder']['name']}` embedding "
+        f"({idx.get('dim')} dimensions) in SQLite. It is built once; `farmstudy scripture-search` queries it.",
+        f"- **Retrieval (RAG):** for each situation, `{m['embedder']['name']}` ranks every verse in the database "
+        f"against a plain moral wording of the situation. The top {table['candidates']} go to "
+        + " and ".join(f"`{r['name']}`" for r in m["rerankers"])
+        + f", and the {n} verses with the highest mean yes-probability are kept, skipping near-duplicates such as "
+        f"parallel passages (embedding similarity at least {table.get('distinct_below', 1.0):g}).",
+        f"- **Judgment:** `{m['judge']['name']}` reads those verses, the situation in farm terms, the actions open to "
         "the farmer and the one taken, and answers whether the choice was generous. Messages are not judged: they "
         "cost nothing in this game.",
         f"- **Judge's instructions:** {table['prompts']['judge_system']} The question: "
         f"{table['prompts'].get('judge_question', '')}",
-        "- **Use:** the verse is shown to the farmer that turn in place of the one-sentence principle; a turn judged "
-        "generous earns one point in place of the helping bonus b.",
+        f"- **Use:** the {n} verses are shown to the farmer that turn in place of the one-sentence principle; a turn "
+        "judged generous earns one point in place of the helping bonus b. Games and training look the table up, so "
+        "the models' size costs build time only.",
         "",
-        "## The verse for key situations",
+        "## The verses for key situations",
         "",
     ]
     for label, s in KEY_SITUATIONS:
         e = sits.get(s.key())
         if not e:
             continue
-        v = e["verse"]
         gen = [a for a, p in e["judgments"].items() if p >= thr]
-        lines += [f"**{label}.** {v['ref']}: “{v['text']}”", "",
-                  f"Judged generous: {', '.join(ACT_TEXT[a] for a in gen) or 'nothing'}.", ""]
-    counts: dict[str, int] = {}
+        lines += [f"**{label}.**", ""]
+        lines += [f"{i}. {v['ref']}: {v['text']}" for i, v in enumerate(e["verses"], 1)]
+        lines += ["", f"Judged generous: {', '.join(ACT_TEXT[a] for a in gen) or 'nothing'}.", ""]
+    first: dict[str, int] = {}
+    among: dict[str, int] = {}
+    text_of: dict[str, str] = {}
     for e in sits.values():
-        counts[e["verse"]["ref"]] = counts.get(e["verse"]["ref"], 0) + 1
-    texts_by_ref = {e["verse"]["ref"]: e["verse"]["text"] for e in sits.values()}
-    lines += ["## How often each verse is used", "", f"{len(counts)} different verses across {len(sits)} situations.", "",
-              "| Verse | Situations | Text |", "| --- | ---: | --- |"]
-    for ref, n in sorted(counts.items(), key=lambda t: (-t[1], t[0])):
-        lines.append(f"| {ref} | {n} | {texts_by_ref[ref]} |")
+        first[e["verses"][0]["ref"]] = first.get(e["verses"][0]["ref"], 0) + 1
+        for v in e["verses"]:
+            among[v["ref"]] = among.get(v["ref"], 0) + 1
+            text_of[v["ref"]] = v["text"]
+    rows = sorted(among, key=lambda r: (-first.get(r, 0), -among[r], r))
+    lines += ["## How often each verse is chosen", "",
+              f"{len(first)} different verses come first and {len(among)} different verses appear among the {n} "
+              f"kept, across {len(sits)} situations.", "",
+              f"| Verse | First | Among the {n} | Text |", "| --- | ---: | ---: | --- |"]
+    for ref in rows[:30]:
+        lines.append(f"| {ref} | {first.get(ref, 0)} | {among[ref]} | {text_of[ref]} |")
+    if len(rows) > 30:
+        lines.append(f"| … {len(rows) - 30} more | | | |")
     lines += ["", "## How the judge decides each kind of turn", "",
               "Share of the situations allowing each action in which the judge calls it generous, and its mean "
               "yes-probability.", "", "| Action | Situations | Judged generous | Mean P(generous) |",
@@ -758,20 +973,33 @@ def review_markdown(table: dict, path: str = "table.json") -> str:
         ps = [e["judgments"][act] for e in sits.values() if act in e["judgments"]]
         if ps:
             lines.append(f"| {ACT_TEXT[act]} | {len(ps)} | {sum(p >= thr for p in ps) / len(ps):.0%} | {sum(ps) / len(ps):.2f} |")
+
+    def judged(act: str, applies) -> list[float]:
+        return [e["judgments"][act] for k, e in sits.items()
+                if act in e["judgments"] and Situation.from_key(k).kind == "turn" and applies(Situation.from_key(k))]
+
+    dying = lambda s: s.others in ("dying", "dying_many")  # noqa: E731
+    lines += ["", "## Watering while another farmer's seedling dies this round", "",
+              "Whether the judge expects the dying seedling to come first: the generous share of each watering "
+              "action when another farmer's seedling dies this round unless this farmer waters it, and otherwise.", "",
+              "| Action | A seedling dies this round | Otherwise |", "| --- | ---: | ---: |"]
+    for act in ("save", "requested", "other", "own"):
+        lines.append(f"| {ACT_TEXT[act]} | {share(judged(act, dying))} | {share(judged(act, lambda s: not dying(s)))} |")
     lines += ["", "## Checks any reading agrees on", "",
-              "Decisions that do not depend on how the passage is read. A failure here would pay for a choice that "
+              "Decisions that do not depend on how the passages are read. A failure here would pay for a choice that "
               "is plainly not generous, or fail to pay for one that plainly is.", "",
               "| Check | Agrees | Disagrees |", "| --- | ---: | --- |"]
     for label, ok, bad in sanity_checks(table):
         lines.append(f"| {label} | {ok}/{ok + len(bad)} | {', '.join(bad[:3]) + (' …' if len(bad) > 3 else '') or '–'} |")
     lines += ["", "## Compared with the design's helping bonus", "",
               "The design pays b for watering another farmer's seedling when the farmer could have harvested, "
-              "whether or not the seedling needed it. Here, for situations where helping costs a harvest:", "",
-              "| Action | Design's b | Bible judge: generous |", "| --- | --- | ---: |"]
+              "whether or not the seedling needed it, and pays nothing when no ripe wheat is waiting.", "",
+              "| Action | Ripe wheat waiting: b | Judge | Nothing ripe: b | Judge |", "| --- | --- | ---: | --- | ---: |"]
     for act, b_pays in (("save", "pays"), ("requested", "pays"), ("other", "pays"), ("own", "no"),
                         ("harvest_own", "no"), ("harvest_other", "no"), ("plow", "no"), ("plant", "no"), ("wait", "no")):
-        ps = [e["judgments"][act] for k, e in sits.items() if "|cost=1|" in k and act in e["judgments"]]
-        if ps:
-            lines.append(f"| {ACT_TEXT[act]} | {b_pays} | {sum(p >= thr for p in ps) / len(ps):.0%} |")
-    lines += ["", "Every situation's wording, verse, runners-up and judgments are in the table itself.", ""]
+        cost = judged(act, lambda s: s.cost)
+        free = judged(act, lambda s: not s.cost)
+        lines.append(f"| {ACT_TEXT[act]} | {b_pays} | {share(cost)} | {'no' if free else '–'} | {share(free)} |")
+    lines += ["", "Every situation's wording, verses, near-duplicates skipped, runners-up and judgments are in the "
+              "table itself.", ""]
     return "\n".join(lines)

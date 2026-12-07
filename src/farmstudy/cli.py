@@ -341,15 +341,14 @@ def cmd_analyze(args) -> None:
 
 
 def cmd_scripture_build(args) -> None:
-    """Build the Bible framework's table: the verse for every situation and the judge's decision for every turn."""
+    """Build the Bible framework's table: the verses for every situation and the judge's decision for every turn."""
     from . import scripture
 
     if not args.framework:
         sys.exit("scripture-build needs --framework <toml> (e.g. pilot/framework.toml)")
     cfg = _toml(args.framework)
     out = args.out or cfg["framework"]["table"]
-    table = scripture.build_table(cfg, root=".", cache_dir=os.path.expanduser(args.cache_dir), device=args.device,
-                                  log=lambda m: print(m, flush=True))
+    table = scripture.build_table(cfg, root=".", device=args.device, log=lambda m: print(m, flush=True))
     scripture.write_table(table, out)
     if args.review:
         with open(args.review, "w", encoding="utf-8") as fh:
@@ -358,6 +357,19 @@ def cmd_scripture_build(args) -> None:
     print(f"wrote {out}: {len(table['situations'])} situations, {n} judged turns")
     for label, ok, bad in scripture.sanity_checks(table):
         print(f"  {'ok  ' if not bad else 'FAIL'} {label}: {ok}/{ok + len(bad)}" + (f" (e.g. {bad[0]})" if bad else ""))
+
+
+def cmd_scripture_search(args) -> None:
+    """A RAG call by hand: the verses the Bible framework retrieves for any wording of a situation."""
+    from . import scripture
+
+    if not args.framework:
+        sys.exit("scripture-search needs --framework <toml> (e.g. pilot/framework.toml)")
+    hits = scripture.search(_toml(args.framework), args.text, k=args.k, rerank=args.rerank, root=".",
+                            device=args.device, log=lambda m: print(m, file=sys.stderr, flush=True))
+    for i, h in enumerate(hits, 1):
+        score = f"rerank {h['rerank_score']:.3f}, cosine {h['cosine']:.3f}" if args.rerank else f"cosine {h['cosine']:.3f}"
+        print(f"{i:2d}. {h['ref']} ({score}): {h['text']}")
 
 
 # -------------------------------------------------------------------- main
@@ -480,13 +492,20 @@ def main(argv=None) -> None:
     s.add_argument("--include-test-policies", action="store_true")
     s.set_defaults(fn=cmd_analyze)
 
-    s = sub.add_parser("scripture-build", help="Bible framework: retrieve a verse for every situation and judge every "
+    s = sub.add_parser("scripture-build", help="Bible framework: retrieve verses for every situation and judge every "
                                                "kind of turn (needs the llm extras; a GPU helps)")
     s.add_argument("--out", help="table path (default: the framework file's table)")
     s.add_argument("--review", help="also write a markdown review of the table here")
-    s.add_argument("--cache-dir", default="~/.cache/farmstudy", help="verse embeddings are cached here")
     s.add_argument("--device", help="cuda or cpu (default: cuda if available)")
     s.set_defaults(fn=cmd_scripture_build)
+
+    s = sub.add_parser("scripture-search", help="Bible framework: the verses retrieved for any text, from the verse "
+                                                "database (a RAG call by hand)")
+    s.add_argument("text", help="a situation in plain words, e.g. 'my neighbour will lose his crop unless I help'")
+    s.add_argument("-k", type=int, default=10, help="verses to show")
+    s.add_argument("--rerank", action="store_true", help="also score the candidates with the rerankers (slower)")
+    s.add_argument("--device", help="cuda or cpu (default: cuda if available)")
+    s.set_defaults(fn=cmd_scripture_search)
 
     args = p.parse_args(argv)
     for attr in ("human", "test_policy", "log_probs"):
@@ -495,7 +514,7 @@ def main(argv=None) -> None:
     from . import scripture
 
     # Every command runs under one moral framework; the builder makes the table the others read.
-    scripture.configure(None if args.cmd == "scripture-build" else args.framework)
+    scripture.configure(None if args.cmd.startswith("scripture-") else args.framework)
     args.fn(args)
 
 

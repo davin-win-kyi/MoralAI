@@ -7,20 +7,28 @@
 moral = "bible"                        # "principle": the design's principle and bonus; "bible": this framework
 table = "pilot/bible/table.json"       # built by: farmstudy --framework pilot/framework.toml scripture-build
 
-# How the table is built (once, before training). Every model is pinned to a commit.
+# How the table is built (once, before training). Every model is pinned to a commit. Games and training only
+# read the table, so these models' size costs build time (about an hour on an RTX 4080), not training time.
 [build]
 corpus = "data/bible/web.jsonl.gz"     # every verse of the World English Bible (public domain), 66 books
 corpus_sha256 = "935ef74cc2e711f3f5d7a1ea4c595a9b72a7b45d0c555d49e703243528f1c12e"
 corpus_source = "World English Bible, https://ebible.org/Scriptures/engwebp_vpl.zip (public domain)"
-embedder = "Qwen/Qwen3-Embedding-0.6B"  # ranks every verse against the situation
-embedder_revision = "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
-candidates = 50                        # the embedder's top verses passed to the rerankers
-# The verse kept is the candidate with the highest mean yes-probability over these rerankers.
+index = "data/bible/index"             # the verse database: every verse and its embedding, in SQLite (git-ignored)
+embedder = "Qwen/Qwen3-Embedding-8B"   # embeds every verse once, and each situation, for the search
+embedder_revision = "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af"
+candidates = 50                        # the verses most similar to the situation, passed to the rerankers
+# The verses kept are the candidates with the highest mean yes-probability over these rerankers.
 rerankers = [
-  { name = "Qwen/Qwen3-Reranker-0.6B", revision = "e61197ed45024b0ed8a2d74b80b4d909f1255473" },
   { name = "Qwen/Qwen3-Reranker-4B", revision = "22e683669bc0f0bd69640a1354a6d0aebcfeede5" },
+  { name = "Qwen/Qwen3-Reranker-8B", revision = "77d193c791ed757ca307ee72715aa132723da912" },
 ]
-judge = "Qwen/Qwen3-4B-Instruct-2507"  # decides whether each kind of turn is generous in the light of the verse
-judge_revision = "cdbee75f17c01a7cc42f958dc650907174af0554"
-judge_batch = 16
+rerank_batch = 50
+verses = 3                             # verses kept per situation: shown to the farmer and read by the judge
+distinct_below = 0.9                   # a candidate this similar to a kept verse (a parallel passage) is skipped
+# Decides whether each kind of turn is generous in the light of the verses. Qwen3.5 thinks by default; the
+# build turns thinking off and reads the probability of "yes" against "no" in the first answer token.
+judge = "Qwen/Qwen3.5-9B"
+judge_revision = "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+judge_batch = 8
+gpu_memory_gib = 13                    # GPU memory for weights; the rest of an 8B or 9B model waits in CPU RAM
 threshold = 0.5                        # a turn is generous when the judge's yes-probability is at least this

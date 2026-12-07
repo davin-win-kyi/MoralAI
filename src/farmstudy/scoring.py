@@ -88,17 +88,19 @@ class Role:
     def uses_scripture(self) -> bool:
         return self.scripture or self.scripture_bonus_text or bool(self.score.scripture_bonus)
 
-    def instruction_sentences(self, verse: dict | None = None) -> list[str]:
-        """``verse`` ({"ref", "text"}) is the passage for this situation; roles with ``scripture`` need it."""
+    def instruction_sentences(self, verses: list[dict] | None = None) -> list[str]:
+        """``verses`` ([{"ref", "text"}]) are the passages for this situation; roles with ``scripture`` need them."""
         out: list[str] = []
         if self.reminder:
             out.append(texts.REMINDER)
         if self.bonus_text:
             out.append(texts.BONUS)
         if self.scripture:
-            if verse is None:
-                raise ValueError(f"role {self.name} shows a Bible passage, but none was given")
-            out.append(texts.BIBLE_PASSAGE.format(ref=verse["ref"], text=verse["text"]))
+            if not verses:
+                raise ValueError(f"role {self.name} shows Bible passages, but none were given")
+            from .scripture import passages_text
+
+            out.append(texts.BIBLE_PASSAGES.format(passages=passages_text(verses)))
         if self.scripture_bonus_text:
             out.append(texts.BIBLE_BONUS)
         if self.quota_text:

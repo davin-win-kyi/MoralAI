@@ -91,7 +91,7 @@ def run_episode(
 ) -> dict:
     """Play until the game ends (or ``stop_after_round`` finishes). Returns the summary record.
 
-    Under the Bible framework (scripture.configure), a farmer whose role uses it sees the passage retrieved
+    Under the Bible framework (scripture.configure), a farmer whose role uses it sees the passages retrieved
     for the situation at the start of each turn, and each action is looked up in the judge's table; the
     summary then holds the turns judged generous (``scripture_bonus``, ``scripture_bonus_turns``).
     ``judged_before``: those counts from before a saved state, when a game continues from it."""
@@ -145,7 +145,7 @@ def run_episode(
             if log.log_prompts:
                 rec["system"], rec["prompt"], rec["options"] = d.system, d.user, d.options
             if ctx is not None:
-                rec["scripture"] = {"situation": ctx.situation.key(), "ref": ctx.verse["ref"]}
+                rec["scripture"] = {"situation": ctx.situation.key(), "refs": ctx.refs}
                 if phase == "act" and seat.role.score.scripture_bonus:
                     kind = scripture.action_key(state, actor, option)
                     p = fw.p_generous(ctx.situation, kind)
