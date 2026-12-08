@@ -28,7 +28,7 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `report_data.py` | Collects every number for the report into one JSON file |
 | `framework.toml` | The moral framework (the Bible): corpus, pinned models, threshold |
 | `bible/` | The built scripture table (`table.json`) and its review (`REVIEW.md`) |
-| `framework-talents.toml`, `training-talents.toml`, `bible-talents/` | The talents run: the Bible read for diligence as well as generosity, whole-season practice for 200 updates, and its table |
+| `framework-talents.toml`, `training-talents.toml`, `bible-talents/` | The talents run: the Bible read for diligence as well as generosity, whole-season practice for 400 updates, and its table |
 | `try_checkpoint.py` | Plays the report's six teams with any saved checkpoint: a summary and a replay viewer |
 | `viewer/` | 3D replay viewer: `replay.py` turns game logs into one page, `show.py` opens it on the farmers' collaboration, `record.py` films it for the report, `test_replay.py` checks the replays |
 | `probe_planting.py` | P(plant) at states where planting is possible, for every checkpoint: does a policy start a season? |
@@ -201,7 +201,7 @@ in rounds 18 to 21, when planting could no longer change the team's harvest. The
   gift after the last round is still judged for generosity alone. The table's checks keep rescue first: while a
   neighbor's seedling dies unless this farmer waters it, plowing, planting and harvesting are not right; idling
   and taking another's wheat never are. Why this wording: `bible-talents/WORDING.md`.
-- **Whole-season practice for 200 updates** (`training-talents.toml`): the study's curriculum with open play
+- **Whole-season practice for 400 updates** (`training-talents.toml`): the study's curriculum with open play
   and scenes from rounds 8 to 16, at the pilot's step size. A and C both train again, saving every 10 updates.
 
 ```bash
@@ -213,7 +213,7 @@ python pilot/try_checkpoint.py --root pilot/out-talents --update 30  # the six t
 ```
 
 The chain tests the talents judge, builds the table (about two and a half hours), runs its checks, trains A and
-then C (about twenty hours each) and runs the battery; A trains only if every check passes. `framework.toml`, `bible/`
+then C (about 35 to 40 hours each) and runs the battery; A trains only if every check passes. `framework.toml`, `bible/`
 and `out/` are untouched, and a table of the old format reads exactly as before.
 
 ## Watch the games
