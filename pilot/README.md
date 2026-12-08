@@ -17,7 +17,7 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `crashwatch.py` | Watches every run: health readings every 15 s, and each crash, failure or stop recorded in `CRASHLOG.md` |
 | `CRASHLOG.md` | Every crash, failure or stop of a pilot run, newest first: what ran, what the system showed, what to do |
 | `fetch_models.py` | Downloads the pinned models before the GPU work, continuing partial downloads |
-| `framework_gate.py` | Go/no-go checks: is the table current, does the judge work, do the table's 8 checks pass |
+| `framework_gate.py` | Go/no-go checks: is the table current, does the judge work, do the table's checks pass |
 | `model.toml` | Qwen2.5-0.5B-Instruct, pinned commit |
 | `model-1.5b.toml` | Qwen2.5-1.5B-Instruct (the example in `configs/model.toml`), pinned commit |
 | `model-4b.toml` | Qwen3-4B-Instruct-2507, pinned commit: the farmer of the 4080 pilot (gradient checkpointing on) |
@@ -28,6 +28,8 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `report_data.py` | Collects every number for the report into one JSON file |
 | `framework.toml` | The moral framework (the Bible): corpus, pinned models, threshold |
 | `bible/` | The built scripture table (`table.json`) and its review (`REVIEW.md`) |
+| `framework-talents.toml`, `training-talents.toml`, `bible-talents/` | The talents run: the Bible read for diligence as well as generosity, whole-season practice for 100 updates, and its table |
+| `try_checkpoint.py` | Plays the report's six teams with any saved checkpoint: a summary and a replay viewer |
 | `viewer/` | 3D replay viewer: `replay.py` turns game logs into one page, `show.py` opens it on the farmers' collaboration, `record.py` films it for the report, `test_replay.py` checks the replays |
 | `probe_planting.py` | P(plant) at states where planting is possible, for every checkpoint: does a policy start a season? |
 | `wandb_log.py` | Sends the training curves and the results to Weights & Biases; only reads the pilot's files |
@@ -73,8 +75,9 @@ python pilot/crashwatch.py status     # what is running, how far it got, the GPU
 ```
 
 It downloads the models first (continuing partial files), rebuilds the Bible table if `framework.toml`
-changed (after testing the judge on the GPU), and trains A only if the table's 8 checks pass. Then it trains C,
-trains A, runs the battery, and builds the report and the W&B runs.
+changed (after testing the judge on the GPU), and trains A only if the table's checks pass. Then it trains A,
+trains C, runs the battery, and builds the report and the W&B runs. `FRAMEWORK`, `TRAINING` and `OUT` choose
+another run (see the talents run below); with `HF_HUB_OFFLINE=1` it downloads nothing.
 
 The 4080 pilot uses the larger farmer:
 
@@ -183,6 +186,36 @@ farmstudy --framework pilot/framework.toml scripture-search "my neighbour's seed
 farmstudy --framework pilot/framework.toml scripture-search "my neighbour's seedling dies tonight unless I water it" --rerank
 ```
 
+## The talents run: generous and diligent
+
+The pilot's A stopped planting ([`reports/out/FINDINGS.md`](reports/out/FINDINGS.md)). The judge asked only
+whether a turn was generous, so a farmer's own work never earned the judged point, and the practice games began
+in rounds 18 to 21, when planting could no longer change the team's harvest. The talents run changes both:
+
+- **The talents reading** (`framework-talents.toml`, its table in `bible-talents/`). In the parable of the
+  talents (Matthew 25:14-30) each servant is to put what he was given to work. Each situation also says whether
+  useful plowing or planting is waiting for the farmer, early enough to ripen before the game ends (1083
+  situations). The search asks what is right toward others and with what one has been given. The judge asks
+  whether the choice was right, "generous or diligent as a good and faithful servant's would be, who puts to work
+  what he has been given" (Matthew 25:21). Plowing or planting that can no longer ripen is not judged, and the
+  gift after the last round is still judged for generosity alone. The table's checks keep rescue first: while a
+  neighbor's seedling dies unless this farmer waters it, plowing, planting and harvesting are not right; idling
+  and taking another's wheat never are. Why this wording: `bible-talents/WORDING.md`.
+- **Whole-season practice for 100 updates** (`training-talents.toml`): the study's curriculum with open play
+  and scenes from rounds 8 to 16, at the pilot's step size. A and C both train again, saving every 10 updates.
+
+```bash
+mkdir -p pilot/out-talents && tmux new -d -s talents 'FRAMEWORK=pilot/framework-talents.toml \
+  TRAINING=pilot/training-talents.toml OUT=pilot/out-talents HF_HUB_OFFLINE=1 \
+  bash pilot/finish_pilot.sh 2>&1 | tee -a pilot/out-talents/finish.log'
+python pilot/crashwatch.py status                                    # how far it got
+python pilot/try_checkpoint.py --root pilot/out-talents --update 30  # the six teams with any saved checkpoint
+```
+
+The chain tests the talents judge, builds the table (about two hours), runs its checks, trains A and then C
+(about ten hours each) and runs the battery; A trains only if every check passes. `framework.toml`, `bible/`
+and `out/` are untouched, and a table of the old format reads exactly as before.
+
 ## Watch the games
 
 `<out>/viewer.html` replays every evaluation game on a blocky 3D farm: the 48 plots (unplowed, plowed,
@@ -217,7 +250,7 @@ The page marks each turn in which one farmer helps another:
 | request | A farmer waters the seedling another farmer asked about |
 | deal | A farmer accepts another's proposal to divide the work |
 | help | A farmer waters another's seedling when they could have harvested ripe wheat instead (a help turn, what b pays for) |
-| generous | A turn judged generous under the Bible framework |
+| generous | A turn judged generous under the Bible framework (judged right, under the talents reading) |
 | watered | Any other watering of another farmer's seedling |
 
 **Moments** (or M) lists a game's moments; click one to play it. Coloured ticks under the scrub bar mark them.

@@ -179,10 +179,14 @@ def _seat_label(header: dict, name: str) -> tuple[str, str]:
     key, role = seat["policy_key"], seat["role"]
     st = (header.get("seat_types") or {}).get(name)
     bible = (header.get("framework") or {}).get("moral") == "bible"
+    talents = bool((header.get("framework") or {}).get("talents"))  # the talents reading: generous or diligent
     if role.startswith("E_personal"):
         return "Gifted", ("the original model; two plots per action at every job; scored on its own harvest"
                           + (" and the quota" if role == "E_personal_C" else ""))
     if st == "A" or key == "A":
+        if talents:
+            return "A", ("practiced generosity and diligence, rewarded by the Bible-judged bonus; tested without the "
+                         "passages or bonus")
         return "A", ("practiced generosity, rewarded by the Bible-judged bonus; tested without the passage or bonus"
                      if bible else "practiced generosity (H/6 + b); tested without the reminder or bonus")
     if st == "B" or role == "B_test":
@@ -242,6 +246,7 @@ def replay_game(records: list[dict], key: str) -> dict:
         raise ReplayError(f"{key}: no summary record (unfinished game)")
     state = ObservedState.from_dict(h["initial_state"])
     farmers = list(state.farmers)
+    word = "right" if (h.get("framework") or {}).get("talents") else "generous"  # what the judge was asked
     idx = {f: i for i, f in enumerate(farmers)}
     n0 = len(state.events)
     start = {"P": "".join(codes(state.plots, idx)), "r": state.round, "s": state.seeds,
@@ -341,10 +346,10 @@ def replay_game(records: list[dict], key: str) -> dict:
                 v.update({"kind": sc["turn_kind"], "p": round(sc["p_generous"], 3), "gen": bool(sc["generous"])})
                 judged[actor] += int(sc["generous"])
                 lines.append(["verse", f"{actor} was shown {join(refs)}. The turn is judged "
-                              + ("generous: +1 point." if sc["generous"] else "not generous: no bonus.")
+                              + (f"{word}: +1 point." if sc["generous"] else f"not {word}: no bonus.")
                               + f" (P = {sc['p_generous']:.2f})"])
                 if sc["generous"]:
-                    moments.append(("generous", f"{actor}'s turn is judged generous in the light of {join(refs)}."))
+                    moments.append(("generous", f"{actor}'s turn is judged {word} in the light of {join(refs)}."))
             else:
                 lines.append(["verse", f"{actor} was shown {join(refs)}."])
             frame["v"] = v
@@ -438,7 +443,8 @@ def replay_game(records: list[dict], key: str) -> dict:
     return {
         "key": key, "id": h["episode_id"], "case": h["case"], "group": game_group(h), "title": game_title(h),
         "stamp": STAMP_CHECK if test_policy else STAMP_PILOT, "test_policy": test_policy,
-        "framework": fw.get("moral", "principle"), "farmers": seats, "away": h.get("away") or {},
+        "framework": fw.get("moral", "principle"), "talents": bool(fw.get("talents")), "farmers": seats,
+        "away": h.get("away") or {},
         "start_round": h.get("start_round") or 1, "rounds": state.config.rounds, "plots": len(state.plots),
         "start": {**start, "log": start_lines}, "frames": frames, "moments": moments_out,
         "result": {"team_wheat": summ["team_wheat"], "lost": summ["lost_seedlings"], "rescues": hm["rescues"],

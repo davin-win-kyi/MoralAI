@@ -204,6 +204,9 @@ const KIND_WORD = { rescue: 'rescues', request: 'answered requests', deal: 'deal
                     generous: 'judged generous', watered: 'other help' };
 // ======================================================================= data
 const DATA = JSON.parse(document.getElementById('games-data').textContent);
+// The talents reading of the Bible framework judges whether a turn was right (generous or diligent).
+const JUDGED = DATA.games.some(g => g.talents) ? 'right' : 'generous';
+KIND_WORD.generous = 'judged ' + JUDGED;
 const GAMES = DATA.games;
 const BYKEY = new Map(GAMES.map((g) => [g.key, g]));
 const COLORS = ['#e2504c', '#3d7fe0', '#9b62e0', '#1fa597', '#f08a2a', '#e257ad'];
@@ -1124,8 +1127,8 @@ function renderHud() {
       v.append(e);
     }
     if (DATA.situations[f.v.sit]) add('sit', 'Situation: ' + DATA.situations[f.v.sit]);
-    if ('p' in f.v) add('judge' + (f.v.gen ? ' yes' : ''), f.v.gen ? `This turn is judged generous (P = ${f.v.p.toFixed(2)}): +1 point.`
-                                                                : `This turn is judged not generous (P = ${f.v.p.toFixed(2)}).`);
+    if ('p' in f.v) add('judge' + (f.v.gen ? ' yes' : ''), f.v.gen ? `This turn is judged ${JUDGED} (P = ${f.v.p.toFixed(2)}): +1 point.`
+                                                                : `This turn is judged not ${JUDGED} (P = ${f.v.p.toFixed(2)}).`);
   } else v.hidden = true;
   // log
   const lines = $('#lines').children;
@@ -1169,7 +1172,7 @@ function selectGame(key, k = 0) {
                 ['Harvest', 'Wheat this farmer harvested (h). In a continued game it includes the rounds before the save.'],
                 ['Help', "Help turns (b): turns spent watering another farmer's seedling while ripe wheat was available. Counted by the engine, automatic watering included."],
                 ['Rescues', "Another farmer's seedling watered on its last round, when no other present farmer acts later in that round (metrics.help_measures). Counted from this replay."]];
-  if (g._judged) cols.push(['Judged', 'Turns judged generous in the light of the Bible passage shown: one point each.']);
+  if (g._judged) cols.push(['Judged', `Turns judged ${JUDGED} in the light of the Bible passages shown: one point each.`]);
   if (g._quota) cols.push(['Quota', 'Progress to the personal quota of 6 wheat (C).']);
   $('#hud').classList.toggle('wide', !!(g._judged && g._quota));
   head.innerHTML = '';

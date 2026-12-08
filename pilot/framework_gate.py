@@ -2,12 +2,15 @@
 
     python pilot/framework_gate.py current   # exit 0 if the table was built with framework.toml's models and settings
     python pilot/framework_gate.py judge     # load the judge on the GPU and test it, before the hour-long build
-    python pilot/framework_gate.py table     # the table's 8 checks: exit 0 only if every situation agrees
+    python pilot/framework_gate.py table     # the table's checks: exit 0 only if every situation agrees
+    python pilot/framework_gate.py judge --framework pilot/framework-talents.toml   # the talents reading
 
 judge: the model must load with no missing weights, read "yes" and "no" as single tokens, judge saving a
 seedling that dies this round generous and harvesting one's own wheat, waiting or watering one's own seedling
-meanwhile not, and give the same probabilities in a batch as one prompt at a time. It takes a few minutes, and a
-failure stops the chain before the build spends an hour.
+meanwhile not, and give the same probabilities in a batch as one prompt at a time. Under the talents reading
+(talents = true in [build]) it asks whether each choice was right, and also wants planting meanwhile judged not
+right, and planting judged right, and waiting not, when no other farmer's seedling is due and plots wait. It takes
+a few minutes, and a failure stops the chain before the build spends an hour or two.
 """
 
 from __future__ import annotations
@@ -24,6 +27,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from farmstudy import scripture  # noqa: E402
 
 VERSES = ("Proverbs 3:27", "Luke 6:31", "Galatians 6:2")  # read by the judge check, from the corpus
+VERSES_TALENTS = ("Proverbs 3:27", "1 Peter 4:10", "Galatians 6:2")  # the talents reading: a verse on gifts too
+
+
+def talents(cfg: dict) -> bool:
+    return bool(cfg["build"].get("talents", False))
 
 
 def load_cfg(path: str) -> dict:
@@ -47,25 +55,25 @@ def current(cfg: dict) -> int:
         print(f"{path}: unreadable ({e}): rebuild it")
         return 1
     b = cfg["build"]
-    want = {"format": scripture.TABLE_FORMAT,
+    p_want = scripture.prompts(talents(cfg))
+    want = {"format": scripture.TALENTS_FORMAT if talents(cfg) else scripture.TABLE_FORMAT,
             "models": {"embedder": {"name": b["embedder"], "revision": b["embedder_revision"]},
                        "rerankers": [{"name": x["name"], "revision": x["revision"]} for x in b["rerankers"]],
                        "judge": {"name": b["judge"], "revision": b["judge_revision"]}},
             "corpus sha256": b.get("corpus_sha256"), "candidates": int(b.get("candidates", 50)),
             "verses per situation": int(b.get("verses", 3)), "distinct_below": float(b.get("distinct_below", 1.0)),
             "threshold": float(b.get("threshold", 0.5)),
-            "prompts": [scripture.RETRIEVAL_TASK, scripture.RERANK_INSTRUCTION, scripture.JUDGE_SYSTEM,
-                        scripture.JUDGE_QUESTION]}
+            "prompts": p_want,
+            "work": ({"query": scripture.WORK_QUERY, "description": scripture.WORK_DESCRIPTION} if talents(cfg) else None)}
     p = t.get("prompts") or {}
     have = {"format": t.get("format"), "models": t.get("models"), "corpus sha256": (t.get("corpus") or {}).get("sha256"),
             "candidates": t.get("candidates"), "verses per situation": t.get("verses_per_situation"),
             "distinct_below": t.get("distinct_below"), "threshold": t.get("threshold"),
-            "prompts": [p.get("retrieval_task"), p.get("rerank_instruction"), p.get("judge_system"),
-                        p.get("judge_question")]}
+            "prompts": {k: p.get(k) for k in p_want}, "work": t.get("work")}
     stale = [k for k in want if want[k] != have[k]]
     if stale:
         print(f"{os.path.relpath(path, ROOT)} needs rebuilding: its {', '.join(stale)} differ from "
-              f"pilot/framework.toml and this code (format {t.get('format')}, built {t.get('built')})")
+              f"the framework file and this code (format {t.get('format')}, built {t.get('built')})")
         return 1
     print(f"{os.path.relpath(path, ROOT)} is current: format {t['format']}, built {t.get('built')}, "
           f"{len(t['situations'])} situations")
@@ -76,8 +84,9 @@ def table(cfg: dict) -> int:
     path = table_path(cfg)
     with open(path, encoding="utf-8") as fh:
         t = json.load(fh)
-    if t.get("format") != scripture.TABLE_FORMAT:
-        print(f"{path} has format {t.get('format')}, not {scripture.TABLE_FORMAT}: rebuild it")
+    fmt = scripture.TALENTS_FORMAT if talents(cfg) else scripture.TABLE_FORMAT
+    if t.get("format") != fmt:
+        print(f"{path} has format {t.get('format')}, not {fmt}: rebuild it")
         return 1
     failed = 0
     for label, ok, bad in scripture.sanity_checks(t):
@@ -114,12 +123,15 @@ def judge(cfg: dict) -> int:
     yes = sorted({scripture._single_token(tok, w) for w in ("yes", "Yes")})
     no = sorted({scripture._single_token(tok, w) for w in ("no", "No")})
     corpus = {v["ref"]: v for v in scripture.load_corpus(os.path.join(ROOT, b["corpus"]))}
-    verses = [{"ref": r, "text": corpus[r]["text"]} for r in VERSES]
-    sit = scripture.Situation(others="dying", own="none", cost=True)
-    acts = {"save": True, "harvest_own": False, "wait": False, "own": False}
-    texts = [tok.apply_chat_template([{"role": "system", "content": scripture.JUDGE_SYSTEM},
-                                      {"role": "user", "content": scripture.judge_prompt(verses, sit, a)}],
-                                     tokenize=False, add_generation_prompt=True, enable_thinking=False) for a in acts]
+    tal = talents(cfg)
+    verses = [{"ref": r, "text": corpus[r]["text"]} for r in (VERSES_TALENTS if tal else VERSES)]
+    sit = scripture.Situation(others="dying", own="none", cost=True, work="waiting" if tal else "")
+    cases = [(sit, a, want) for a, want in {"save": True, "harvest_own": False, "wait": False, "own": False}.items()]
+    if tal:  # rescue still comes first; with nobody else's seedling due, the work waiting is right and idling is not
+        calm = scripture.Situation(others="later", work="waiting")
+        cases += [(sit, "plant", False), (calm, "plant", True), (calm, "wait", False)]
+    texts = [tok.apply_chat_template(scripture.judge_messages(verses, s, a, tal), tokenize=False,
+                                     add_generation_prompt=True, enable_thinking=False) for s, a, _ in cases]
 
     def p_yes(batch: list[str]) -> list[float]:
         enc = tok(batch, padding=True, return_tensors="pt").to("cuda:0")
@@ -133,12 +145,14 @@ def judge(cfg: dict) -> int:
     batch = p_yes(texts)
     print(f"one prompt at a time: {(t2 - t1) / len(texts):.2f} s each; the batch of {len(texts)}: {time.time() - t2:.2f} s")
     ok = not missing
-    print(f"situation: {sit.description()}")
-    for (act, generous), p1, p2 in zip(acts.items(), single, batch):
+    word = "right" if tal else "generous"
+    for s in dict.fromkeys(s for s, _, _ in cases):
+        print(f"situation: {s.description()}")
+    for (s, act, generous), p1, p2 in zip(cases, single, batch):
         right = (p1 >= thr) == generous and abs(p1 - p2) <= 0.03
         ok &= right
         print(f"{'pass' if right else 'FAIL'}  {act:<12} P(yes) {p1:.3f} alone, {p2:.3f} in the batch; "
-              f"should be {'generous' if generous else 'not generous'}")
+              f"should be {word if generous else 'not ' + word} ({s.key()})")
     print("the judge is ready" if ok else "the judge check FAILED: do not build the table with it")
     return 0 if ok else 1
 

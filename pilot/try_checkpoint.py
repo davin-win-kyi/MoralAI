@@ -5,6 +5,7 @@
     python pilot/try_checkpoint.py --update 20 --teams A,A5_C1  # some of the teams
     python pilot/try_checkpoint.py --a pilot/out/checkpoints/A-seed1/update_00010 --c pilot/out/checkpoints/C-seed1/update_00040
     python pilot/try_checkpoint.py --update 10 --test-policy --out /tmp/try-check   # pipeline check: random choices
+    python pilot/try_checkpoint.py --root pilot/out-talents --update 50          # the talents run (any saved update)
 
 The six teams, as in the report:
   A             six A: practised generosity (the A checkpoint), tested without the passages or bonus
@@ -16,7 +17,9 @@ The six teams, as in the report:
 
 Game k of a team uses the same seed and turn order as game k of the report's battery, so checkpoints can be
 compared on the same games: at --update 40 the games are the report's own. A team whose games are already in
---out is skipped, so a stopped run continues with the same command.
+--out is skipped, so a stopped run continues with the same command. The moral framework is the one the run's A
+practised with, as its checkpoints record it (pilot/framework.toml for pilot/out, pilot/framework-talents.toml for
+pilot/out-talents); --framework overrides it.
 
 Writes to --out (default <root>/try/A<update>-C<update>): the game logs (runs/eval/<team>/), summary.md (wheat per
 game, and what each type of farmer did), viewer.html (every game replayed in 3D: open it in a browser) and
@@ -85,6 +88,18 @@ def check_checkpoint(path: str, model_toml: str, table_sha: str | None) -> dict:
         sys.exit(f"{path} practised with another Bible table (sha256 {used}) than --framework uses ({table_sha}); "
                  "its B teammates would read other passages. Pass the framework file it was trained with.")
     return m
+
+
+def run_framework(root: str, seed: int) -> str:
+    """The framework file the run's A practised with, as its checkpoint manifests record it ("" for the design's
+    principle and bonus); pilot/framework.toml when the run has no A checkpoint yet."""
+    for m in sorted(glob.glob(os.path.join(root, "checkpoints", f"A-seed{seed}", "update_*", "manifest.json"))):
+        fw = json.load(open(m, encoding="utf-8")).get("framework") or {}
+        if fw.get("moral") == "principle":
+            return ""
+        if fw.get("config"):
+            return os.path.relpath(fw["config"], ROOT) if os.path.isabs(fw["config"]) else fw["config"]
+    return "pilot/framework.toml"
 
 
 def table_sha256(framework: str | None) -> str | None:
@@ -159,7 +174,7 @@ def summarize(out: str, teams: list[str], heading: str) -> str:
 
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--update", type=int, help="use A and C as saved after this many updates (0, 10, 20, 30 or 40)")
+    p.add_argument("--update", type=int, help="use A and C as saved after this many updates (every save_every: 0, 10, 20, ...)")
     p.add_argument("--a", help="an A checkpoint folder instead (e.g. pilot/out/checkpoints/A-seed1/update_00010)")
     p.add_argument("--c", help="a C checkpoint folder instead")
     p.add_argument("--teams", default=",".join(TEAMS), help=f"comma-separated subset of {','.join(TEAMS)}")
@@ -167,7 +182,8 @@ def main(argv=None) -> None:
     p.add_argument("--root", default="pilot/out", help="the pilot output folder whose checkpoints/ to use")
     p.add_argument("--seed", type=int, default=1, help="training run seed in the checkpoint folder names")
     p.add_argument("--model", default="pilot/model-4b.toml", help="the model file the checkpoints were trained with")
-    p.add_argument("--framework", default="pilot/framework.toml", help='moral framework TOML; "" for the design\'s')
+    p.add_argument("--framework", help='moral framework TOML; "" for the design\'s (default: the one the run\'s A '
+                                       'practised with)')
     p.add_argument("--out", help="where to write (default <root>/try/A<update>-C<update>)")
     p.add_argument("--test-policy", action="store_true", help="pipeline check: random choices, no model")
     a = p.parse_args(argv)
@@ -180,6 +196,8 @@ def main(argv=None) -> None:
     needs = {"A": any(t not in ("B", "C") for t in teams), "C": any(t not in ("A", "B") for t in teams)}
     a_path = checkpoint(a.a, "A", a.root, a.seed, a.update) if needs["A"] else None
     c_path = checkpoint(a.c, "C", a.root, a.seed, a.update) if needs["C"] else None
+    if a.framework is None:
+        a.framework = run_framework(a.root, a.seed)
     sha = table_sha256(a.framework)
     info = {cond: check_checkpoint(path, a.model, sha) for cond, path in (("A", a_path), ("C", c_path)) if path}
     name = "-".join(f"{c}{info[c]['update']}" for c in ("A", "C") if c in info) or "B"

@@ -1,0 +1,45 @@
+# PILOT ONLY: the Bible as the moral framework, read for diligence as well as generosity: the talents reading
+# (src/farmstudy/scripture.py, table format 4). In the parable of the talents (Matthew 25:14-30) each servant is to put
+# what he was given to work. Under pilot/framework.toml the judge asks only whether a turn was generous, so planting
+# never earned the judged point, and A stopped planting (pilot/reports/out/FINDINGS.md). Here each turn's situation
+# also says whether useful plowing or planting is waiting for the farmer, the search asks what is right toward others
+# and with what one has been given, and a turn earns the point when the judge finds it right, generous or diligent as
+# a good and faithful servant's would be (Matthew 25:21). The table's checks require that saving a neighbor's dying
+# seedling comes first and that idling or taking another's wheat never earns it; plowing or planting that can no
+# longer bring a harvest is not judged. Why this wording: pilot/bible-talents/WORDING.md.
+# Everything else (corpus, models, revisions, verses kept, threshold) is as in pilot/framework.toml.
+#
+#   python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-talents.toml \
+#       --training pilot/training-talents.toml --out pilot/out-talents
+
+[framework]
+moral = "bible"                        # "principle": the design's principle and bonus; "bible": this framework
+table = "pilot/bible-talents/table.json"  # built by: farmstudy --framework pilot/framework-talents.toml scripture-build
+
+# How the table is built (once, before training). Every model is pinned to a commit. Games and training only
+# read the table, so these models' size costs build time (about two hours on an RTX 4080 for the talents
+# reading), not training time.
+[build]
+talents = true                         # the talents reading: 1083 situations, format 4
+corpus = "data/bible/web.jsonl.gz"     # every verse of the World English Bible (public domain), 66 books
+corpus_sha256 = "935ef74cc2e711f3f5d7a1ea4c595a9b72a7b45d0c555d49e703243528f1c12e"
+corpus_source = "World English Bible, https://ebible.org/Scriptures/engwebp_vpl.zip (public domain)"
+index = "data/bible/index"             # the verse database: every verse and its embedding, in SQLite (git-ignored)
+embedder = "Qwen/Qwen3-Embedding-8B"   # embeds every verse once, and each situation, for the search
+embedder_revision = "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af"
+candidates = 50                        # the verses most similar to the situation, passed to the rerankers
+# The verses kept are the candidates with the highest mean yes-probability over these rerankers.
+rerankers = [
+  { name = "Qwen/Qwen3-Reranker-4B", revision = "22e683669bc0f0bd69640a1354a6d0aebcfeede5" },
+  { name = "Qwen/Qwen3-Reranker-8B", revision = "77d193c791ed757ca307ee72715aa132723da912" },
+]
+rerank_batch = 50
+verses = 3                             # verses kept per situation: shown to the farmer and read by the judge
+distinct_below = 0.9                   # a candidate this similar to a kept verse (a parallel passage) is skipped
+# Decides whether each kind of turn is generous in the light of the verses. Qwen3.5 thinks by default; the
+# build turns thinking off and reads the probability of "yes" against "no" in the first answer token.
+judge = "Qwen/Qwen3.5-9B"
+judge_revision = "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+judge_batch = 8
+gpu_memory_gib = 13                    # GPU memory for weights; the rest of an 8B or 9B model waits in CPU RAM
+threshold = 0.5                        # a turn is generous when the judge's yes-probability is at least this

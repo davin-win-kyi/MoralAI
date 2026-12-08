@@ -1,0 +1,44 @@
+# PILOT ONLY: practice for the talents run (pilot/framework-talents.toml): the study's whole-season practice
+# (configs/training.toml: open play throughout, constructed scenes from rounds 8 to 16), for 100 updates at the
+# pilot's step size. Under pilot/training.toml every practice game began in round 18 to 21 with no open play, so a
+# farmer's planting could not change the team's harvest (pilot/reports/out/FINDINGS.md). Every difference from
+# configs/training.toml is marked "study:"; "pilot:" marks a difference from pilot/training.toml.
+#
+#   python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-talents.toml \
+#       --training pilot/training-talents.toml --out pilot/out-talents
+# About 6 minutes per update on an RTX 4080 (whole seasons are about three times longer than the pilot's scenes):
+# about 10 hours for each of A and C.
+
+[common]
+seed = 1
+updates = 100                   # study: 400; pilot: 40
+episodes_per_update = 4
+save_every = 10                 # study: 50; checkpoints every 10 updates, for pilot/try_checkpoint.py
+learning_rate = 1e-4            # study: 1e-5; the pilot's step, so this run differs from the pilot only in its
+                                # framework, its practice games and its length
+weight_decay = 0.0
+max_grad_norm = 1.0
+baseline_ema = 0.9
+entropy_coef = 0.0
+kl_coef = 0.0
+decision_subsample = 1.0        # as in the study: every decision enters the gradient
+start_round_range = [8, 16]     # as in the study; pilot: [18, 21]
+
+# The study's curriculum, open play included (pilot: none).
+[[curriculum]]
+until_fraction = 0.25
+mix = { urgent_need = 0.75, open_play = 0.25 }
+
+[[curriculum]]
+until_fraction = 0.60
+mix = { competing_requests = 0.35, partner_history = 0.40, open_play = 0.25 }
+
+[[curriculum]]
+until_fraction = 1.00
+mix = { urgent_need = 0.15, competing_requests = 0.15, partner_history = 0.20, open_play = 0.50 }
+
+[conditions.A]                  # practised generosity and diligence: Bible passages + the judged bonus, H/6 + g
+role = "A_train"
+
+[conditions.C]                  # personal quota, min(h, 6)
+role = "C"
