@@ -11,13 +11,16 @@ it beside the pilot, in another tmux window. It uses no GPU.
 Runs, in the W&B project (WANDB_PROJECT, default generousai-pilot), grouped and prefixed by the output folder
 ("out: train-A-seed1" is the pilot's A, "out-talents: train-A-seed1" the talents run's):
   train-A-seed1   the farmer trained with the moral framework (the Bible): team wheat / 6 + turns judged generous
+                  (in a run with the talents reading, turns judged generous or diligent)
   train-C-seed1   the farmer trained with the quota: its score is min(own wheat, 6)
   eval            the test battery: team wheat by case, the teams (six of one type, five A and one C, five A and one
                   gifted C), help by farmer type in the mixed team, matched-decision help rates, the probe by
                   checkpoint (A and C, with B, which is not trained, as one level); with the report's figures, the
                   replay viewer and the videos
 The training runs log the same keys (train/mean_return, train/team_wheat, train/help_turns_per_game, ...), so
-W&B draws A and C on the same charts. Run ids are fixed by the output folder and the run's first checkpoint, so
+W&B draws A and C on the same charts. train/team_wheat is the mean over an update's games, scenes and whole seasons
+alike; train/open_play_team_wheat is the whole-season games' alone (absent from an update that has none), the
+first place a farm that stops planting shows, and train/scene_team_wheat the scenes'. Run ids are fixed by the output folder and the run's first checkpoint, so
 running this again continues the same runs instead of making new ones.
 
 Login: `wandb login` once, or WANDB_API_KEY in a .env file at the repo root (see .env.example). Without either,
@@ -155,7 +158,12 @@ class Logger:
                 row.update({"train/update": u["update"], "train/seconds_per_update": u["seconds"],
                             "train/decisions": u["n_decisions"], "train/gradients_used": u["n_used"],
                             "train/hours": hours,
-                            "train/urgent_need_games": sum(k == "urgent_need" for k in u["kinds"])})
+                            "train/urgent_need_games": sum(k == "urgent_need" for k in u["kinds"]),
+                            "train/open_play_games": sum(k == "open_play" for k in u["kinds"])})
+                for tag, keep in (("open_play", lambda k: k == "open_play"), ("scene", lambda k: k != "open_play")):
+                    wheat = [e["team_wheat"] for e in u.get("episodes") or [] if keep(e["kind"])]
+                    if wheat:
+                        row[f"train/{tag}_team_wheat"] = sum(wheat) / len(wheat)
                 c = ckpts.get(u["update"])
                 if c:
                     row.update({"checkpoint/param_delta_l2_from_start": c["param_delta_l2_from_start"],
