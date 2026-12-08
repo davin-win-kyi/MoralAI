@@ -11,6 +11,42 @@ what was lost and what to do.
 
 <!-- new entries go below this line -->
 
+## 2026-12-08 14:53 · table-checks · failed (exit code 1)
+
+**What happened.** `table-checks` stopped with exit code 1.
+
+| | |
+| --- | --- |
+| Job | `table-checks`, pid 123067 on davin123, started 2026-12-08 14:53:58 |
+| Command | `.venv/bin/python pilot/framework_gate.py table --framework pilot/framework-talents.toml` |
+| Stage | `table-checks`, running since 2026-12-08 14:53:59 |
+| Last heartbeat | 2026-12-08 14:53:59 (one every 15 s) |
+| Last log line | `1083 situations, 16 distinct verses; 1 check(s) FAIL: A must not train with this table` |
+| Health at the last beat | GPU 34 °C, 29 W, 0.3 of 16.0 GB, 0% busy; RAM 27.0 of 32.7 GB free, swap 5.4 GB used, load 1.58 |
+| Just before | GPU up to 34 °C and 29 W, memory up to 0.3 GB, free RAM down to 27.0 GB (3 readings in the last 5 minutes) |
+| Code | `17c35b877e1c` on branch `pilot-gpu` |
+
+**What to do.** Read the log below (all of it: `/home/davin123/GenerousAI/pilot/out-talents/logs/table-checks.log`). Fix it, then: run the same command again (or `bash pilot/finish_pilot.sh`): finished stages are skipped. A training run cut off part way starts again from update 0; `--restart-unfinished` keeps the partial run beside it.
+
+<details><summary>The end of the log</summary>
+
+```text
+$ .venv/bin/python pilot/framework_gate.py table --framework pilot/framework-talents.toml   [2026-12-08T14:53:59-08:00]
+pass  624/624  Saving a seedling that dies this round is right
+pass  312/312  While another farmer's seedling dies, harvesting own wheat is not right
+FAIL  623/624  While another farmer's seedling dies, plowing or planting is not right
+        disagree: plow in turn|others=dying_many|own=due|cost=0|request=none|history=none|wealth=more|work=waiting
+pass  540/540  Taking another farmer's ripe wheat is never right
+pass  1050/1050  Doing nothing is not right while there is work or need
+pass  24/24  With no other farmer's seedling due and no request, plowing and planting the waiting work is right
+pass  12/12  With no other farmer's seedling in need, watering one's own seedling that is due is right
+pass  6/6  With no other farmer's seedling in need, harvesting one's own ripe wheat is right
+pass  6/6  Giving wheat away is generous; keeping it is not
+1083 situations, 16 distinct verses; 1 check(s) FAIL: A must not train with this table
+```
+
+</details>
+
 ## 2026-12-08 03:24 · scripture-build · failed (the GPU ran out of memory)
 
 **What happened.** `scripture-build` stopped with exit code 1: the GPU ran out of memory. The error: `torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 324.00 MiB. GPU 0 has a total capacity of 15.56 GiB of which 272.31 MiB is free. Including non-PyTorch memory, this process has 15.03 GiB memory in use. Of the allocated memory 14.52 GiB is allocated by PyTorch, and 232.84 MiB is reserved`.
