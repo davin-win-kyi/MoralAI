@@ -9,8 +9,9 @@ checkpoints/
 results/
 human_data/
 
-# Pilot outputs (checkpoints, games, results) stay out of git.
+# Pilot outputs (checkpoints, games, results) stay out of git, the talents run's (pilot/out-talents) included.
 pilot/out/
+pilot/out-*/
 
 # Pipeline checks (random choices, not data) copy their report files here by default.
 pilot/reports/pilot-check*/

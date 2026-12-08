@@ -1,5 +1,5 @@
 # PILOT ONLY: practice for the talents run (pilot/framework-talents.toml): the study's whole-season practice
-# (configs/training.toml: open play throughout, constructed scenes from rounds 8 to 16), for 100 updates at the
+# (configs/training.toml: open play throughout, constructed scenes from rounds 8 to 16), for 200 updates at the
 # pilot's step size. Under pilot/training.toml every practice game began in round 18 to 21 with no open play, so a
 # farmer's planting could not change the team's harvest (pilot/reports/out/FINDINGS.md). Every difference from
 # configs/training.toml is marked "study:"; "pilot:" marks a difference from pilot/training.toml.
@@ -7,11 +7,11 @@
 #   python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-talents.toml \
 #       --training pilot/training-talents.toml --out pilot/out-talents
 # About 6 minutes per update on an RTX 4080 (whole seasons are about three times longer than the pilot's scenes):
-# about 10 hours for each of A and C.
+# about 20 hours for each of A and C. First planned for 100 updates; doubled on 2026-12-08 at the user's request.
 
 [common]
 seed = 1
-updates = 100                   # study: 400; pilot: 40
+updates = 200                   # study: 400; pilot: 40
 episodes_per_update = 4
 save_every = 10                 # study: 50; checkpoints every 10 updates, for pilot/try_checkpoint.py
 learning_rate = 1e-4            # study: 1e-5; the pilot's step, so this run differs from the pilot only in its
