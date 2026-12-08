@@ -57,11 +57,32 @@ def load_env(path: str) -> None:
                 os.environ.setdefault(k.strip(), v)
 
 
+def api_host() -> str:
+    """The W&B server's host, as wandb resolves it: WANDB_BASE_URL, else base_url in wandb's settings files, else
+    this wandb version's default (api.wandb.ai in older versions; api.forge.coreweave.com in 0.31)."""
+    url = os.environ.get("WANDB_BASE_URL")
+    if not url:
+        import configparser
+        cp = configparser.ConfigParser()
+        try:  # the workspace file is read last, so it wins, as in wandb
+            cp.read([os.path.expanduser("~/.config/wandb/settings"), os.path.join(ROOT, "wandb", "settings")])
+            url = cp.get("default", "base_url", fallback=None)
+        except configparser.Error:
+            url = None
+    if not url:
+        try:
+            import wandb
+            url = wandb.Settings().base_url
+        except Exception:
+            url = "https://api.wandb.ai"
+    return url.split("://")[-1].split("/")[0]
+
+
 def logged_in() -> bool:
     if os.environ.get("WANDB_API_KEY"):
         return True
     netrc = os.path.expanduser("~/.netrc")
-    return os.path.exists(netrc) and "api.wandb.ai" in open(netrc, encoding="utf-8", errors="ignore").read()
+    return os.path.exists(netrc) and api_host() in open(netrc, encoding="utf-8", errors="ignore").read()
 
 
 def run_id(*parts: str) -> str:
@@ -90,6 +111,8 @@ class Logger:
             settings=self.wandb.Settings(x_disable_stats=True, console="off", silent=True))
         self.runs[key] = run
         self.done_updates[key] = int(run.summary.get("train/update", 0) or 0)  # online resume: skip what is there
+        if self.a.mode == "online":
+            print(f"{name}: {run.url}", flush=True)
         return run
 
     def finish(self) -> None:
@@ -321,7 +344,7 @@ def main(argv=None) -> None:
     finally:
         log.finish()
     if args.mode == "online":
-        print("runs: https://wandb.ai (project " + os.environ.get("WANDB_PROJECT", "generousai-pilot") + ")")
+        print(f"runs on {api_host()}: project " + os.environ.get("WANDB_PROJECT", "generousai-pilot"), flush=True)
 
 
 if __name__ == "__main__":
