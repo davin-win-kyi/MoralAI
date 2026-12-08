@@ -11,6 +11,55 @@ what was lost and what to do.
 
 <!-- new entries go below this line -->
 
+## 2026-12-08 03:24 · scripture-build · failed (the GPU ran out of memory)
+
+**What happened.** `scripture-build` stopped with exit code 1: the GPU ran out of memory. The error: `torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 324.00 MiB. GPU 0 has a total capacity of 15.56 GiB of which 272.31 MiB is free. Including non-PyTorch memory, this process has 15.03 GiB memory in use. Of the allocated memory 14.52 GiB is allocated by PyTorch, and 232.84 MiB is reserved`.
+
+| | |
+| --- | --- |
+| Job | `scripture-build`, pid 59680 on davin123, started 2026-12-08 02:25:50 |
+| Command | `.venv/bin/python -m farmstudy.cli --framework pilot/framework-talents.toml scripture-build --review pilot/bible-talents/REVIEW.md` |
+| Stage | `scripture-build`, running since 2026-12-08 02:25:50 |
+| Last heartbeat | 2026-12-08 03:24:14 (one every 15 s) |
+| Last log line | `torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 324.00 MiB. GPU 0 has a total capacity of 15.56 GiB of which 272.31 MiB is free. Including non-PyTorch memory, this process has 15.03 GiB memory in use. Of the allocated memory 1` |
+| Health at the last beat | GPU 37 °C, 30 W, 0.3 of 16.0 GB, 1% busy; RAM 28.8 of 32.7 GB free, swap 6.2 GB used, load 1.27 |
+| Just before | GPU up to 57 °C and 236 W, memory up to 15.5 GB, free RAM down to 27.2 GB (21 readings in the last 5 minutes) |
+| Code | `c37fdc66dc87` on branch `pilot-gpu` |
+
+**What to do.** Read the log below (all of it: `/home/davin123/GenerousAI/pilot/out-talents/logs/scripture-build.log`). Set gradient_checkpointing = true in the model TOML or close other GPU programs, then: run the same command again (or `bash pilot/finish_pilot.sh`): finished stages are skipped. A training run cut off part way starts again from update 0; `--restart-unfinished` keeps the partial run beside it.
+
+<details><summary>The end of the log</summary>
+
+```text
+    )
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/accelerate/hooks.py", line 185, in new_forward
+    output = module._old_forward(*args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/transformers/modeling_layers.py", line 124, in forward_with_checkpointing
+    return forward(self, *args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 315, in forward
+    hidden_states = self.mlp(hidden_states)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/accelerate/hooks.py", line 185, in new_forward
+    output = module._old_forward(*args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 82, in forward
+    down_proj = self.down_proj(self.act_fn(self.gate_proj(x)) * self.up_proj(x))
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 324.00 MiB. GPU 0 has a total capacity of 15.56 GiB of which 272.31 MiB is free. Including non-PyTorch memory, this process has 15.03 GiB memory in use. Of the allocated memory 14.52 GiB is allocated by PyTorch, and 232.84 MiB is reserved by PyTorch but unallocated. expandable_segments is enabled. If instead the process is running out of virtual address space (VSZ), expandable segments may be over-reserving VA (each segment reserves ~9/8 of device memory, times the number of streams); reduce it via PYTORCH_CUDA_ALLOC_CONF expandable_segments_reserve / expandable_segments_reserve_by_class.
+```
+
+</details>
+
 ## 2026-12-07 15:17 · train C · the machine crashed (kernel panic)
 
 **What happened.** At 15:17:42 the Linux kernel panicked and the whole PC froze. This stopped three things:
