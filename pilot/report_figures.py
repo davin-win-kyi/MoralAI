@@ -375,8 +375,10 @@ def by_checkpoint(rows: dict, metric: str, fname: str, out: str, stamp: str, tit
         x = max(u for u, _ in pts["A"])
         ax.plot([x], [t[metric]], marker="o", markersize=8, markerfacecolor=SURFACE, markeredgecolor=COL["A"],
                 markeredgewidth=2, linestyle="none")
-        ax.annotate(f"A, shown the passages: {t[metric]:.0%}", (x, t[metric]), xytext=(-8, 0),
-                    textcoords="offset points", ha="right", va="center", fontsize=8.5, color=INK)
+        up = t[metric] < 0.5  # the label goes to the side of the point away from A's line, which ends there too
+        ax.annotate(f"A, shown the passages: {t[metric]:.0%}", (x, t[metric]), xytext=(-4, 11 if up else -11),
+                    textcoords="offset points", ha="right", va="bottom" if up else "top", fontsize=8.5, color=INK,
+                    bbox=dict(boxstyle="square,pad=0.15", facecolor=SURFACE, edgecolor="none"))
         handles.append(plt.Line2D([], [], marker="o", markersize=7, markerfacecolor=SURFACE, markeredgecolor=COL["A"],
                                   markeredgewidth=2, linestyle="none", label="A shown the passages and bonus it practised with"))
     percent_axis(ax)
@@ -402,14 +404,31 @@ def fig_probe(d: dict, out: str, stamp: str) -> None:
                       "24 fresh urgent-need states per checkpoint, each farmer in its own test role.")
 
 
-def fig_planting(d: dict, out: str, stamp: str) -> None:
+def practice_start(root: str, seed: int) -> str:
+    """When the practice games started, from the training manifest: e.g. "practice games started in round 18–21
+    of 24, with no whole seasons" (whole seasons are the curriculum's open play)."""
+    for cond in ("A", "C"):  # both practise on the same schedule
+        path = os.path.join(root, "checkpoints", f"{cond}-seed{seed}", "update_00000", "manifest.json")
+        if not os.path.exists(path):
+            continue
+        m = json.load(open(path, encoding="utf-8"))
+        tc, rounds = m.get("train_config") or {}, (m.get("farm_config") or {}).get("rounds")
+        first, last = (tc.get("start_round_range") or (None, None))[:2]
+        whole = any("open_play" in (c.get("mix") or {}) for c in tc.get("curriculum") or [])
+        if first and rounds:
+            return (f"constructed practice games started in round {first}–{last} of {rounds}"
+                    + ("; some practice games were whole seasons" if whole else ", and none was a whole season"))
+    return ""
+
+
+def fig_planting(d: dict, out: str, stamp: str, practice: str = "") -> None:
     rows = d.get("planting") or {}
     if rows:
         n = next(iter(rows.values()))["n"]
         by_checkpoint(rows, "p_plant", "planting.png", out, stamp,
                       "Planting when it is possible, by checkpoint", "P(plant)",
                       f"{n} states from the self-play games at which the farmer to act may plant; each farmer in its "
-                      "own test role.\nThe test games start from an empty farm; practice starts in mid-season.")
+                      "own test role.\nThe test games start from an empty farm" + (f"; {practice}." if practice else "."))
 
 
 def main(argv=None) -> None:
@@ -431,7 +450,7 @@ def main(argv=None) -> None:
         fig_teams(d, out, stamp)
         fig_matched(d, out, stamp)
         fig_probe(d, out, stamp)
-        fig_planting(d, out, stamp)
+        fig_planting(d, out, stamp, practice_start(root, args.seed))
     else:
         print(f"{path} not found yet: the battery's figures come after the collect stage")
 
