@@ -328,6 +328,27 @@ def test_a_talents_game_judges_planting_while_work_waits(farm, talents):
     assert log.records[0]["framework"]["talents"] is True
 
 
+def test_while_a_neighbor_s_seedling_dies_plowing_and_planting_earn_nothing_whatever_the_judge_says():
+    eager = fake_talents_table()
+    key = "turn|others=dying_many|own=due|cost=0|request=none|history=none|wealth=more|work=waiting"
+    eager["situations"][key]["judgments"]["plow"] = 0.52  # the judge's verdict in the first talents table
+    fw = scripture.Framework(eager, path="t.json")
+    sit = scripture.Situation.from_key(key)
+    assert fw.p_generous(sit, "plow") == 0.0 and not fw.generous(sit, "plow") and fw.generous(sit, "save")
+    calm = scripture.Situation.from_key(key.replace("others=dying_many", "others=none"))
+    assert fw.generous(calm, "plow")  # with no neighbor's seedling dying, the waiting work is still right
+    checks = {label: (ok, bad) for label, ok, bad in scripture.sanity_checks(eager)}
+    assert all(not bad for ok, bad in checks.values())
+    ruled = [label for label in checks if "by rule" in label]
+    assert len(ruled) == 1 and ruled[0].startswith("While another farmer's seedling dies, plowing or planting")
+    assert "disagreed in 1, e.g. plow in " + key + " (0.52)" in ruled[0]
+    assert fw.info()["rules"] and "rules" not in scripture.Framework(fake_table(), path="g.json").info()
+    generous = fake_table()  # the generosity reading has no such rule: its check still reads the judge alone
+    gkey = next(k for k in generous["situations"] if "others=dying" in k and "plow" in generous["situations"][k]["judgments"])
+    generous["situations"][gkey]["judgments"]["plow"] = 0.9
+    assert any(bad for _, _, bad in scripture.sanity_checks(generous))
+
+
 def test_the_talents_checks_catch_a_table_that_never_pays_for_work():
     checks = scripture.sanity_checks(fake_talents_table())
     assert len(checks) == 9 and all(not bad for _, _, bad in checks)

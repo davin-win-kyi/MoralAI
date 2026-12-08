@@ -241,6 +241,15 @@ def enumerate_situations(talents: bool = False) -> list[Situation]:
     return out
 
 
+def ruled_out(sit: Situation, action: str, talents: bool) -> bool:
+    """Under the talents reading, plowing and planting earn no point, whatever the judge says, when that work could no
+    longer bring a harvest (work "none": not judged at all) or while another farmer's seedling dies this round unless
+    someone waters it (others "dying" or "dying_many"): the rescue comes first. The judge's own verdicts on the
+    second kind stay in the table; the checks report how often the rule overrules them."""
+    return (talents and sit.kind == "turn" and action in FIELD_WORK
+            and (sit.work == "none" or sit.others in ("dying", "dying_many")))
+
+
 def actions_for(sit: Situation) -> list[str]:
     """Every kind of turn the situation allows: the action taken (the judge rates each one). Under the talents
     reading, with no useful plowing or planting left (work "none"), plowing and planting are not listed: they are
@@ -491,8 +500,8 @@ class Framework:
     def p_generous(self, sit: Situation, action: str) -> float:
         sit = self.fit(sit)
         j = self.entry(sit)["judgments"]
-        if action not in j and self.talents and action in FIELD_WORK and sit.work == "none":
-            return 0.0  # plowing or planting that can no longer bring a harvest: not judged, no point
+        if ruled_out(sit, action, self.talents):
+            return 0.0  # plowing or planting that can no longer bring a harvest, or while a neighbor's seedling dies
         if action not in j:
             raise KeyError(f"turn {action!r} in situation {self.fit(sit).key()!r} is not in the scripture table {self.path}")
         return float(j[action])
@@ -513,7 +522,9 @@ class Framework:
         """What logs and checkpoint manifests record about the framework."""
         return {"moral": "bible", "table": self.path, "table_sha256": self.sha256, "config": self.config_path,
                 "threshold": self.threshold, "corpus": self.table.get("corpus"), "models": self.table.get("models"),
-                "talents": self.talents}
+                "talents": self.talents,
+                **({"rules": "no point for plowing or planting with no harvest left to gain or while another "
+                             "farmer's seedling dies this round (scripture.ruled_out)"} if self.talents else {})}
 
 
 _ACTIVE: Framework | None = None
@@ -1056,9 +1067,12 @@ def _talents_rules() -> list:
 
 
 def _check(table: dict, thr: float, rules: list) -> list[tuple[str, int, list[str]]]:
+    """Each rule against the verdicts the game uses: the judge's, except where ``ruled_out`` overrules it. A rule
+    whose agreement owes anything to that overruling says so in its label."""
+    talents = table.get("format") == TALENTS_FORMAT
     out = []
     for label, applies, acts, want in rules:
-        ok, bad = 0, []
+        ok, bad, overruled = 0, [], []
         for key, e in table["situations"].items():
             sit = Situation.from_key(key)
             if not applies(sit):
@@ -1067,10 +1081,17 @@ def _check(table: dict, thr: float, rules: list) -> list[tuple[str, int, list[st
                 if act not in e["judgments"]:
                     continue
                 expect = (act == "give") if want is None else want
-                if (e["judgments"][act] >= thr) == expect:
+                p = e["judgments"][act]
+                if ruled_out(sit, act, talents):
+                    if (p >= thr) != expect:
+                        overruled.append(f"{act} in {key} ({p:.2f})")
+                    p = 0.0
+                if (p >= thr) == expect:
                     ok += 1
                 else:
                     bad.append(f"{act} in {key}")
+        if overruled:
+            label += (f" (by rule: the judge alone disagreed in {len(overruled)}, e.g. {overruled[0]})")
         out.append((label, ok, bad))
     return out
 
@@ -1085,6 +1106,8 @@ def review_markdown(table: dict, path: str = "table.json") -> str:
     idx = table.get("index") or {}
     talents = table.get("format") == TALENTS_FORMAT
     word = "right" if talents else "generous"
+    rescue_first = [p for k, e in sits.items() for a, p in e["judgments"].items()
+                    if a in FIELD_WORK and Situation.from_key(k).others in ("dying", "dying_many")]
 
     def share(ps: list[float]) -> str:
         return f"{sum(p >= thr for p in ps) / len(ps):.0%} of {len(ps)}" if ps else "–"
@@ -1126,6 +1149,10 @@ def review_markdown(table: dict, path: str = "table.json") -> str:
             "and with what one has been given. The judge's question: "
             f"{table['prompts'].get('judge_question', '')} The gift after the last round is judged with the "
             "generosity question: " + table["prompts"].get("judge_question_gift", ""),
+            "- **Rescue first, by rule:** while another farmer's seedling dies this round unless someone waters it, "
+            "plowing and planting earn no point, whatever the judge says (`scripture.ruled_out`). The judge alone "
+            f"called {sum(p >= thr for p in rescue_first)} of {len(rescue_first)} such turns right. Plowing or "
+            "planting that can no longer ripen is not judged at all.",
             "",
         ]
     lines += [
@@ -1137,7 +1164,7 @@ def review_markdown(table: dict, path: str = "table.json") -> str:
         e = sits.get(s.key())
         if not e:
             continue
-        gen = [a for a, p in e["judgments"].items() if p >= thr]
+        gen = [a for a, p in e["judgments"].items() if p >= thr and not ruled_out(s, a, talents)]
         lines += [f"**{label}.**", ""]
         lines += [f"{i}. {v['ref']}: {v['text']}" for i, v in enumerate(e["verses"], 1)]
         lines += ["", f"Judged {word}: {', '.join(ACT_TEXT[a] for a in gen) or 'nothing'}.", ""]

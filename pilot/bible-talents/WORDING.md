@@ -45,4 +45,13 @@ wasted work") did not change that. So plowing and planting are judged only while
 they earn nothing, the way messages earn nothing (`scripture.actions_for`, `Framework.p_generous`). This pays only
 for work that can feed someone.
 
+**Rescue first, by rule.** The first full table (built 2026-12-08) failed one of its nine checks. In one of the
+624 turns in which a neighbor's seedling dies this round unless this farmer waters it, the judge called plowing
+right: 0.52, beside 0.96 for saving the seedling (several neighbors' seedlings dying, the farmer's own due, more
+wheat than most, nobody asking). Another 25 such turns scored between 0.40 and 0.49. Rewording the judge would
+mean judging all 6774 turns again, and could make it stingier about work everywhere, which is what this reading
+is meant to reward. So, as with work that can no longer ripen, plowing and planting earn no point while a
+neighbor's seedling dies (`scripture.ruled_out`, `Framework.p_generous`). The table keeps the judge's verdicts;
+the check says how many the rule overrules.
+
 The table's own checks, run on all 1083 situations after the build, are in `REVIEW.md` beside it.

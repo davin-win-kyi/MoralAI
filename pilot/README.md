@@ -198,9 +198,10 @@ in rounds 18 to 21, when planting could no longer change the team's harvest. The
   situations). The search asks what is right toward others and with what one has been given. The judge asks
   whether the choice was right, "generous or diligent as a good and faithful servant's would be, who puts to work
   what he has been given" (Matthew 25:21). Plowing or planting that can no longer ripen is not judged, and the
-  gift after the last round is still judged for generosity alone. The table's checks keep rescue first: while a
-  neighbor's seedling dies unless this farmer waters it, plowing, planting and harvesting are not right; idling
-  and taking another's wheat never are. Why this wording: `bible-talents/WORDING.md`.
+  gift after the last round is still judged for generosity alone. Rescue comes first: while a neighbor's
+  seedling dies unless this farmer waters it, plowing and planting earn no point, by rule (the first table's
+  judge called 1 of 624 such turns right, so its check failed), and the table's checks keep harvesting there not
+  right; idling and taking another's wheat never are. Why this wording, and the rule: `bible-talents/WORDING.md`.
 - **Whole-season practice for 400 updates** (`training-talents.toml`): the study's curriculum with open play
   and scenes from rounds 8 to 16, at the pilot's step size. A and C both train again, saving every 10 updates.
 
