@@ -326,10 +326,10 @@ pre,.scroll{{overflow-x:auto}}.scroll a{{flex:none}}html{{scroll-padding-top:72p
 {table(['Type', 'Own wheat', 'Help given', 'Help received', 'Rescues', 'Requests answered', 'Games under 6 wheat'], mixed_rows)}
 </div></section>
 <section class="band" id="decisions"><div class="wrap"><h2>Matched decisions</h2>
-<p class="lead">The same situations, put to every policy: does it save a seedling that dies unless it acts?</p>
+<p class="lead">The same situations, put to every policy: does it save a seedling that dies unless it acts, and does it plant when it can?</p>
 {fig('matched_rescue_rates', 'Matched-decision rescue rates', 'Mean probability of the rescue over the trials.')}
 {fig('probe', 'The probe', 'P(save a teammate’s dying seedling) at each saved checkpoint of A and C, in 24 fresh states; B, which is not trained, is one level.')}
-{fig('planting', 'The planting probe', 'P(plant) at each saved checkpoint, at states from the self-play games where planting is possible. The test games start from an empty farm; practice started in mid-season.')}
+{fig('planting', 'The planting probe', 'P(plant) at each saved checkpoint, at states from the self-play games where planting is possible. The test games start from an empty farm; practice games started in round 18–21 of 24.')}
 </div></section>
 <section class="band" id="watch"><div class="wrap"><h2>Watch the farmers</h2>
 <p class="lead">Each clip is the replay viewer touring one kind of moment: three turns before it, the moment, the turn after. The caption says what happened.</p>
