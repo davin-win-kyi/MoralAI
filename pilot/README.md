@@ -30,6 +30,7 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `bible/` | The built scripture table (`table.json`) and its review (`REVIEW.md`) |
 | `viewer/` | 3D replay viewer: `replay.py` turns game logs into one page, `show.py` opens it on the farmers' collaboration, `record.py` films it for the report, `test_replay.py` checks the replays |
 | `wandb_log.py` | Sends the training curves and the results to Weights & Biases; only reads the pilot's files |
+| `wandb_report.py` | Makes a W&B Report from those runs: A and C training on shared charts, the probe with B, the battery, figures and videos |
 | `report_figures.py`, `build_report.py` | The report's figures, and its page with videos and the A-moral and C-quota checkpoint folders |
 
 ## Set up on the Linux PC (RTX 4080)
@@ -266,6 +267,7 @@ pip install -e ".[wandb]"                        # once
 wandb login                                      # once; or put WANDB_API_KEY in .env (see .env.example)
 python pilot/wandb_log.py --follow               # in another tmux window: curves as training runs, then results
 python pilot/wandb_log.py                        # or once, afterwards
+python pilot/wandb_report.py                     # then a W&B Report of it all; prints the report's URL
 ```
 
 `wandb_log.py` only reads the pilot's files, so it cannot slow or change the training. It makes three runs in
@@ -282,6 +284,11 @@ the project `generousai-pilot`, grouped by the output folder:
 
 `--adapters` also uploads each final LoRA adapter as a model artifact. Without a login the runs are written
 offline under `<out>/wandb`; upload them later with `wandb sync <out>/wandb/offline-run-*`.
+
+`wandb_report.py` then makes a W&B Report from the runs in the project: a training section where A and C
+share every chart (B is not trained, so it has no training run), the probe with B as one level, the battery's
+charts and tables, and the figures and videos. W&B makes reports on its server, so it needs the login and the
+runs uploaded first; `--dry-run` builds it locally without W&B.
 
 ## The report
 
