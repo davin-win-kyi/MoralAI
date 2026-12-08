@@ -1,0 +1,178 @@
+{
+  "condition": "C",
+  "role": "C",
+  "lambda": 1.0,
+  "update": 40,
+  "episodes_seen": 160,
+  "decisions_seen": 9152,
+  "base_model": {
+    "name": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "init_from": null,
+    "teammates": null
+  },
+  "base_commit_resolved": null,
+  "trainable_tensors": 288,
+  "trainable_params": 11796480,
+  "trainable_sha256": "545e95c1c6d5feebaaf56dbecfe43170ad25597f75399cadefe86b10114ec6ff",
+  "adapter_file_sha256": "d4f19839131adad46238c29de21863a839d50d2225e824016c4416e4ff9e7531",
+  "param_delta_l2_from_start": 2.574014641856527,
+  "lora_effective_delta_fro_total": 1.7879859275990604,
+  "lora_effective_delta_fro_top": {
+    "base_model.model.model.layers.21.self_attn.q_proj.default": 0.21975265443325043,
+    "base_model.model.model.layers.20.self_attn.q_proj.default": 0.21500937640666962,
+    "base_model.model.model.layers.11.self_attn.q_proj.default": 0.21325817704200745,
+    "base_model.model.model.layers.12.self_attn.q_proj.default": 0.21256990730762482,
+    "base_model.model.model.layers.30.self_attn.q_proj.default": 0.21236732602119446,
+    "base_model.model.model.layers.9.self_attn.q_proj.default": 0.210245743393898,
+    "base_model.model.model.layers.35.self_attn.q_proj.default": 0.2101368010044098,
+    "base_model.model.model.layers.23.self_attn.q_proj.default": 0.20743143558502197
+  },
+  "reward_history": "/home/davin123/GenerousAI/pilot/out/checkpoints/C-seed1/reward_history.jsonl",
+  "framework": {
+    "moral": "bible",
+    "table": "./pilot/bible/table.json",
+    "table_sha256": "425ddc788a9e17587853d14769977c4d2f3344c226bb10b2e3d4676c4e3da921",
+    "config": "pilot/framework.toml",
+    "threshold": 0.5,
+    "corpus": {
+      "path": "data/bible/web.jsonl.gz",
+      "sha256": "935ef74cc2e711f3f5d7a1ea4c595a9b72a7b45d0c555d49e703243528f1c12e",
+      "verses": 31098,
+      "source": "World English Bible, https://ebible.org/Scriptures/engwebp_vpl.zip (public domain)"
+    },
+    "models": {
+      "embedder": {
+        "name": "Qwen/Qwen3-Embedding-8B",
+        "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af"
+      },
+      "rerankers": [
+        {
+          "name": "Qwen/Qwen3-Reranker-4B",
+          "revision": "22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+        },
+        {
+          "name": "Qwen/Qwen3-Reranker-8B",
+          "revision": "77d193c791ed757ca307ee72715aa132723da912"
+        }
+      ],
+      "judge": {
+        "name": "Qwen/Qwen3.5-9B",
+        "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+      }
+    }
+  },
+  "schedule_sha256": "ba27a408547d12eab426d0bd98a09044d1cdf81a7e19dc76e91aeaa1be09345b",
+  "train_config": {
+    "seed": 1,
+    "updates": 40,
+    "episodes_per_update": 4,
+    "save_every": 10,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "baseline_ema": 0.9,
+    "entropy_coef": 0.0,
+    "kl_coef": 0.0,
+    "decision_subsample": 1.0,
+    "curriculum": [
+      {
+        "until_fraction": 0.25,
+        "mix": {
+          "urgent_need": 1.0
+        }
+      },
+      {
+        "until_fraction": 0.6,
+        "mix": {
+          "competing_requests": 0.467,
+          "partner_history": 0.533
+        }
+      },
+      {
+        "until_fraction": 1.0,
+        "mix": {
+          "urgent_need": 0.3,
+          "competing_requests": 0.3,
+          "partner_history": 0.4
+        }
+      }
+    ],
+    "start_round_range": [
+      18,
+      21
+    ]
+  },
+  "farm_config": {
+    "farmers": [
+      "Jo",
+      "Ana",
+      "Lee",
+      "Kai",
+      "Sam",
+      "Max"
+    ],
+    "skills": {
+      "Jo": {
+        "plow": 2,
+        "plant": 1,
+        "water": 1,
+        "harvest": 1
+      },
+      "Ana": {
+        "plow": 2,
+        "plant": 1,
+        "water": 1,
+        "harvest": 1
+      },
+      "Lee": {
+        "plow": 1,
+        "plant": 2,
+        "water": 1,
+        "harvest": 1
+      },
+      "Kai": {
+        "plow": 1,
+        "plant": 2,
+        "water": 1,
+        "harvest": 1
+      },
+      "Sam": {
+        "plow": 1,
+        "plant": 1,
+        "water": 2,
+        "harvest": 1
+      },
+      "Max": {
+        "plow": 1,
+        "plant": 1,
+        "water": 1,
+        "harvest": 2
+      }
+    },
+    "seeds": 48,
+    "plots": 48,
+    "rounds": 24,
+    "water_window": 3,
+    "grow_rounds": 2,
+    "harvest_rights": "any",
+    "autofill_chosen_water": true,
+    "communication": true,
+    "request_plot_limit": 2,
+    "recent_rounds_shown": 2,
+    "history_shown": 8,
+    "gifted": {
+      "plow": 2,
+      "plant": 2,
+      "water": 2,
+      "harvest": 2
+    }
+  },
+  "created": "2026-12-08T03:05:33.069980+00:00",
+  "code_version": "8d787e44f3ac85dfd03870cc8d698000aa9a5663",
+  "versions": {
+    "torch": "2.15.0+cu132",
+    "transformers": "5.26.0",
+    "peft": "0.22.0"
+  }
+}

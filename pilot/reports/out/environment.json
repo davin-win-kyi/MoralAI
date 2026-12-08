@@ -1,0 +1,81 @@
+{
+  "finished": "2026-12-07T21:40:31",
+  "argv": [
+    "pilot/run_pilot.py",
+    "--model",
+    "pilot/model-4b.toml",
+    "--out",
+    "pilot/out",
+    "--stages",
+    "eval,collect"
+  ],
+  "python": "3.13.9",
+  "platform": "linux",
+  "timings_seconds": {
+    "self-play A": 256.3,
+    "self-play B": 370.3,
+    "self-play C": 502.7,
+    "Sam away A from seed 1000": 34.7,
+    "Sam away A from seed 1001": 34.5,
+    "Sam away A from seed 1002": 34.4,
+    "Sam away B from seed 1000": 46.9,
+    "Sam away B from seed 1001": 46.1,
+    "Sam away B from seed 1002": 44.8,
+    "Sam away C from seed 1000": 59.4,
+    "Sam away C from seed 1001": 61.4,
+    "Sam away C from seed 1002": 61.0,
+    "gifted newcomer E_A": 141.5,
+    "gifted newcomer E_B": 179.0,
+    "gifted newcomer E_C": 240.4,
+    "mixed team": 404.4,
+    "five A and one C": 306.1,
+    "five A and one gifted C": 313.6,
+    "matched trials for the framework": 0.2,
+    "matched decisions A": 72.6,
+    "matched decisions base": 122.5,
+    "matched decisions C": 62.3,
+    "matched decisions base_quota": 54.4,
+    "urgent-need probe": 371.0,
+    "analyze": 9.0,
+    "report data": 1.9,
+    "replay viewer": 4.7
+  },
+  "test_policy": false,
+  "framework": {
+    "moral": "bible",
+    "table": "/home/davin123/GenerousAI/pilot/bible/table.json",
+    "table_sha256": "425ddc788a9e17587853d14769977c4d2f3344c226bb10b2e3d4676c4e3da921",
+    "config": "/home/davin123/GenerousAI/pilot/framework.toml",
+    "threshold": 0.5,
+    "corpus": {
+      "path": "data/bible/web.jsonl.gz",
+      "sha256": "935ef74cc2e711f3f5d7a1ea4c595a9b72a7b45d0c555d49e703243528f1c12e",
+      "verses": 31098,
+      "source": "World English Bible, https://ebible.org/Scriptures/engwebp_vpl.zip (public domain)"
+    },
+    "models": {
+      "embedder": {
+        "name": "Qwen/Qwen3-Embedding-8B",
+        "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af"
+      },
+      "rerankers": [
+        {
+          "name": "Qwen/Qwen3-Reranker-4B",
+          "revision": "22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+        },
+        {
+          "name": "Qwen/Qwen3-Reranker-8B",
+          "revision": "77d193c791ed757ca307ee72715aa132723da912"
+        }
+      ],
+      "judge": {
+        "name": "Qwen/Qwen3.5-9B",
+        "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+      }
+    }
+  },
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "gpu": "NVIDIA GeForce RTX 4080",
+  "git_commit": "dafb123c7f5cd92aea17474835ba5d25849603f1"
+}

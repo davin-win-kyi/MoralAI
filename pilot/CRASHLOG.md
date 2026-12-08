@@ -71,5 +71,10 @@ read. The suspects, most likely first:
 - `bash pilot/finish_pilot.sh` continues the pilot from wherever it stopped.
 - The models are downloaded before the GPU work starts, not alongside it. The two suspects no longer run at
   once, and if the PC crashes again, the record shows which of them was running.
+- The same day, from 16:45 to 21:34, `finish_pilot.sh` ran the pilot to the end with no further crash or
+  failure: the Bible table (an hour), C trained again (77 min), A (81 min), the test battery, the videos,
+  the report and the W&B runs. Two checks added afterwards also finished cleanly: the planting probe and six
+  games of the original model with A's test prompt. `python pilot/crashwatch.py status` lists every step as
+  finished.
 
 <!-- boot 5b5ab9114c2f417a9c377f60d2a31bc9 -->
