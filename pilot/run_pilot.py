@@ -16,8 +16,12 @@ replayed by the engine from its log and checked against the log's summary.
 
 Stages run in order. A stage whose output already exists is skipped, so a stopped run continues with the
 same command. A training run stopped part way cannot be continued (the trainer never appends to an earlier
-run): move its folder aside and start again. Logs: <out>/logs/. The numbers for the report are copied to
-pilot/reports/<name of --out>/ (small files: commit and push them; <out> itself is git-ignored).
+run): --restart-unfinished moves its folder aside and starts it again. Logs: <out>/logs/. The numbers for the
+report are copied to pilot/reports/<name of --out>/ (small files: commit and push them; <out> is git-ignored).
+
+pilot/crashwatch.py watches every run: a heartbeat with GPU and memory readings every 15 s, and a failed stage,
+a stop by signal or a crash (found at the next start) is recorded in pilot/CRASHLOG.md and committed by itself.
+`python pilot/crashwatch.py status` shows what is running and how far it got.
 """
 
 from __future__ import annotations
@@ -33,6 +37,9 @@ import subprocess
 import sys
 import time
 import tomllib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import crashwatch  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONDITIONS = ("A", "C")
@@ -60,6 +67,7 @@ class Runner:
         with open(os.path.join(ROOT, args.training), "rb") as fh:
             self.train_cfg = tomllib.load(fh)
         self.study = os.path.join(self.out, "study.toml")
+        self.watch: crashwatch.Watch | None = None
 
     # ------------------------------------------------------------ helpers
     def farmstudy(self, *cmd: str, study: str | None = None) -> list[str]:
@@ -73,6 +81,8 @@ class Runner:
     def run(self, name: str, cmd: list[str]) -> None:
         log_path = os.path.join(self.logs, re.sub(r"[^A-Za-z0-9_.-]+", "_", name) + ".log")
         stamp(f"{name} ...")
+        if self.watch:
+            self.watch.stage(name, log_path)
         t0 = time.time()
         with open(log_path, "a", encoding="utf-8") as fh:
             fh.write(f"\n$ {' '.join(cmd)}\n")
@@ -81,7 +91,11 @@ class Runner:
         secs = time.time() - t0
         self.timings[name] = round(secs, 1)
         if r.returncode != 0:
+            if self.watch:
+                self.watch.failed(r.returncode)  # recorded in pilot/CRASHLOG.md, with the end of the log
             sys.exit(f"FAILED after {secs:.0f}s: {name}\n  command: {' '.join(cmd)}\n  log: {log_path}")
+        if self.watch:
+            self.watch.stage_done(secs)
         stamp(f"{name} done in {secs / 60:.1f} min")
 
     def updates(self, cond: str) -> int:
@@ -157,11 +171,26 @@ class Runner:
                 stamp(f"train {cond}: {final} exists, skipped")
             else:
                 if os.path.exists(os.path.join(run_dir, "reward_history.jsonl")):
-                    sys.exit(f"{run_dir} holds an unfinished training run. Move it aside, e.g.\n"
-                             f"  mv {run_dir} {run_dir}-stopped\nthen run this command again.")
+                    self.set_aside(cond, run_dir)
                 self.run(f"train {cond}", self.farmstudy("train", "--condition", cond, "--seed", str(self.a.seed),
                                                          "--out", run_dir))
             self.run(f"verify {cond}", self.farmstudy("verify-checkpoints", "--run", run_dir))
+
+    def set_aside(self, cond: str, run_dir: str) -> None:
+        """A training run cut off part way (the trainer cannot continue it): move it aside, with --restart-unfinished."""
+        hist = os.path.join(run_dir, "reward_history.jsonl")
+        done = sum(1 for line in open(hist, encoding="utf-8") if line.strip())
+        if not self.a.restart_unfinished:
+            sys.exit(f"{run_dir} holds an unfinished training run ({done} of {self.updates(cond)} updates). Add "
+                     f"--restart-unfinished to move it aside and start {cond} again, or move it yourself, e.g.\n"
+                     f"  mv {run_dir} {run_dir}-stopped")
+        idle = time.time() - max(os.path.getmtime(p) for p in glob.glob(os.path.join(run_dir, "**"), recursive=True))
+        if idle < 600:
+            sys.exit(f"{run_dir} changed {idle:.0f} s ago: is it still training? Not moving it.")
+        aside = f"{run_dir}-stopped-{dt.datetime.fromtimestamp(os.path.getmtime(hist)):%Y%m%d-%H%M}"
+        os.rename(run_dir, aside)
+        stamp(f"train {cond}: the unfinished run ({done} of {self.updates(cond)} updates) is now {aside}; "
+              f"starting {cond} again from update 0")
 
     def write_study(self) -> None:
         """The evaluation plan with this run's final checkpoints (pilot/study.toml is the template)."""
@@ -312,22 +341,30 @@ def main(argv=None) -> None:
     p.add_argument("--stages", default="train,eval,collect", help="comma-separated subset of train,eval,collect")
     p.add_argument("--conditions", default=",".join(CONDITIONS),
                    help="conditions to train, e.g. C alone while the framework table is rebuilt (C never reads it)")
+    p.add_argument("--restart-unfinished", action="store_true",
+                   help="move a training run that was cut off part way (by a crash, say) aside and train it again")
     p.add_argument("--test-policy", action="store_true", help="pipeline check: random choices, no training, no model")
     args = p.parse_args(argv)
     stages = set(args.stages.split(","))
     r = Runner(args)
-    stamp(f"pilot run -> {r.out} (model {args.model}, training {args.training})")
-    r.check_framework()
-    r.check_device()
-    if "train" in stages and not args.test_policy:
-        r.train()
-    r.check_trained_framework()
-    r.write_study()
-    if "eval" in stages:
-        r.evaluate()
-    if "collect" in stages:
-        r.collect()
-    stamp("finished")
+    # A pipeline check is watched but never written to pilot/CRASHLOG.md.
+    r.watch = crashwatch.Watch(r.out, "run_pilot", record=not args.test_policy, argv=[sys.executable] + sys.argv).start()
+
+    def body() -> None:
+        stamp(f"pilot run -> {r.out} (model {args.model}, training {args.training})")
+        r.check_framework()
+        r.check_device()
+        if "train" in stages and not args.test_policy:
+            r.train()
+        r.check_trained_framework()
+        r.write_study()
+        if "eval" in stages:
+            r.evaluate()
+        if "collect" in stages:
+            r.collect()
+        stamp("finished")
+
+    crashwatch.guard(r.watch, body)
 
 
 if __name__ == "__main__":

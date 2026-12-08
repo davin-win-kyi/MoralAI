@@ -13,6 +13,11 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | File | What it is |
 | --- | --- |
 | `run_pilot.py` | One command: train A and C, verify them, run the battery, collect the report numbers |
+| `finish_pilot.sh` | The 4080 pilot from wherever it stopped: models, the Bible table and its checks, C, A, battery, report |
+| `crashwatch.py` | Watches every run: health readings every 15 s, and each crash, failure or stop recorded in `CRASHLOG.md` |
+| `CRASHLOG.md` | Every crash, failure or stop of a pilot run, newest first: what ran, what the system showed, what to do |
+| `fetch_models.py` | Downloads the pinned models before the GPU work, continuing partial downloads |
+| `framework_gate.py` | Go/no-go checks: is the table current, does the judge work, do the table's 8 checks pass |
 | `model.toml` | Qwen2.5-0.5B-Instruct, pinned commit |
 | `model-1.5b.toml` | Qwen2.5-1.5B-Instruct (the example in `configs/model.toml`), pinned commit |
 | `model-4b.toml` | Qwen3-4B-Instruct-2507, pinned commit: the farmer of the 4080 pilot (gradient checkpointing on) |
@@ -53,9 +58,21 @@ python pilot/run_pilot.py                                         # the pilot: 0
 ```
 
 For long runs, start them inside `tmux` or with `nohup ... &`, so closing the terminal doesn't stop them. If
-a stage fails, the runner prints its log. The same command continues the run and skips finished stages. A
-condition stopped part way through training must be moved aside first, because the trainer never appends to
-an earlier run.
+a stage fails, the runner prints its log and records the failure in [`CRASHLOG.md`](CRASHLOG.md). The same
+command continues the run and skips finished stages. The trainer never appends to an earlier run, so a
+condition cut off part way through training starts again: `--restart-unfinished` moves the partial run aside
+(to `<run>-stopped-<time>`) and trains it from update 0.
+
+**The 4080 pilot, from wherever it stopped.** One command runs every remaining step and skips what is done:
+
+```bash
+tmux new -d -s pilot 'bash pilot/finish_pilot.sh 2>&1 | tee -a pilot/out/finish.log'
+python pilot/crashwatch.py status     # what is running, how far it got, the GPU's last reading
+```
+
+It downloads the models first (continuing partial files), rebuilds the Bible table if `framework.toml`
+changed (after testing the judge on the GPU), and trains A only if the table's 8 checks pass. Then it trains C,
+trains A, runs the battery, and builds the report and the W&B runs.
 
 The 4080 pilot uses the larger farmer:
 
@@ -207,6 +224,33 @@ python pilot/viewer/show.py --root /tmp/pilot-check      # the pipeline check's 
 It serves only `viewer.html` (and `live.json`) on http://127.0.0.1:8765; Ctrl-C stops it. With `--live` it
 rebuilds the page whenever a game finishes; the open page offers the new games, and reloads by itself when
 nothing is playing. Over SSH or VS Code Remote, forward port 8765 and open the address it prints.
+
+## When something crashes
+
+`crashwatch.py` watches every run of `run_pilot.py` and every step of `finish_pilot.sh`. Each job keeps a
+state file that it rewrites every 15 s (the heartbeat), and adds a health reading (GPU temperature, power,
+memory and clock limits; free RAM; load) to `<out>/logs/health.jsonl`. Both are flushed to disk, so a power cut
+keeps them.
+
+- **A stage that fails** (an exception, CUDA out of memory, a full disk, a network error), or a run stopped by a
+  signal (closing its tmux session, `kill`), is recorded at once. The record has the end of the log, the error
+  and a likely cause.
+- **A run that dies without a word** leaves a heartbeat that stops. This happens when the machine freezes,
+  panics or loses power, or when the out-of-memory killer ends it. The next start of `run_pilot.py` or
+  `finish_pilot.sh`, or `python pilot/crashwatch.py check`, finds it. The record adds what the system saw: how
+  the previous boot ended, any kernel crash dump, out-of-memory kills, GPU errors, and the GPU's readings in
+  the minutes before.
+
+Each record goes into [`CRASHLOG.md`](CRASHLOG.md), newest first, and is committed by itself. Only that file is
+committed, so the code version that later stages record stays clean. Nothing is committed on `main` or
+`master`, and `CRASHWATCH_COMMIT=0` turns committing off. A desktop notification appears too. Pipeline checks
+(`--test-policy`) are watched but not logged.
+
+```bash
+python pilot/crashwatch.py status                                   # each job: running, finished, failed or crashed
+python pilot/crashwatch.py check                                    # record any job that died without a word
+python pilot/crashwatch.py run --name my-job -- python some_script.py   # watch any other long command
+```
 
 ## Training curves and results in Weights & Biases
 

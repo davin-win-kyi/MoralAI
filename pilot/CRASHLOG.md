@@ -1,0 +1,75 @@
+# Crash and failure log
+
+Every crash, failure or stop of a pilot job is recorded here, newest first: by `pilot/crashwatch.py` as it
+happens, or by hand when it needed a closer look. Each entry says what was running, what the system showed,
+what was lost and what to do.
+
+- `python pilot/crashwatch.py status`: what is running now, how far it got, the GPU's last reading.
+- `python pilot/crashwatch.py check`: record a job that died without a word. `run_pilot.py` and
+  `finish_pilot.sh` run it before they start.
+- Health readings every 15 s: `pilot/out/logs/health.jsonl`; job states: `pilot/out/logs/watch/`.
+
+<!-- new entries go below this line -->
+
+## 2026-12-07 15:17 · train C · the machine crashed (kernel panic)
+
+**What happened.** At 15:17:42 the Linux kernel panicked and the whole PC froze. This stopped three things:
+C's training at update 23 of 40, a model download that was running beside it, and the Claude Code session
+that was running the pilot. Because `kernel.panic` is 0, the PC stayed frozen until it was switched off and
+on again; it was back at 16:01. No part of the pilot failed: no stage printed an error or exited, and the
+kernel itself stopped.
+
+| | |
+| --- | --- |
+| Job | `python pilot/run_pilot.py --model pilot/model-4b.toml --stages train --conditions C`, in tmux, started 14:21:47 |
+| Stage | `train C`: Qwen3-4B-Instruct-2507 with LoRA on the RTX 4080, about 100–135 s per update |
+| Last progress | update 23 of 40, written 15:16:01; update 24 was due about 15:18 |
+| Running beside it | a download of the Bible framework's models over Wi‑Fi from about 14:15: Qwen3-Embedding-8B and Qwen3-Reranker-8B finished, Qwen3.5-9B at 12.2 of 19.3 GB, at 3–5 MB/s |
+| How the boot ended | the system log stops at 15:17:10 on a routine message, with no shutdown; the kernel logged nothing at all in the two hours before (no GPU, memory or Wi‑Fi error) |
+| Kernel crash dump | written at 15:17:42 to the firmware's EFI storage; at the next boot systemd moved it to `/var/lib/systemd/pstore/179668546/` (two dumps, readable by root only) |
+| The machine came back | 16:01:29, with Linux 6.8.0-149 (6.8.0-138 at the crash; installed earlier, no update that day) |
+| Hardware errors at the next boot | none (no machine-check, memory or PCIe error) |
+| Out of memory? | no: no out-of-memory killer message; 32 GB of RAM and 32 GB of swap |
+| Machine | AMD Ryzen 5 5500, RTX 4080 16 GB (NVIDIA driver 580.126.09), Wi‑Fi Realtek RTL8852BE (driver `rtw89_8852be`); Ethernet unplugged |
+| Earlier boots | two earlier boots in the system log also ended with no shutdown: 2026-11-07 21:00 (back up at 21:02) and 2026-08-13 06:27. They left no crash dump, so they may have been crashes or hard power-offs. |
+
+**What was lost.**
+- C's training: 23 of its 40 updates, about 55 minutes on the GPU. The checkpoints at updates 0, 10 and 20
+  are intact, but the trainer cannot continue a run, so C trains again from update 0. The partial run is kept
+  beside the new one as `pilot/out/checkpoints/C-seed1-stopped-20261207-1516/`.
+- The Qwen3.5-9B download: `pilot/fetch_models.py` continued it from the partial files, checking each file's
+  sha256.
+- The session's scratch files in `/tmp`, which the reboot cleared: the script that was to run the remaining
+  steps, and the download helper. They are now in the repo: `pilot/finish_pilot.sh`, `pilot/fetch_models.py`
+  and `pilot/framework_gate.py`.
+- Nothing in git: `git fsck` is clean and every commit is intact.
+
+**Cause: not yet known.** The kernel's own account of the panic is in the crash dump, which only root can
+read. The suspects, most likely first:
+1. **The Wi‑Fi driver, `rtw89_8852be`.** The download had kept the Wi‑Fi link saturated for about an hour.
+   This driver is a known source of Linux freezes and crashes, often linked to the card's PCIe power saving.
+2. **The NVIDIA driver**, after about an hour of full GPU load.
+3. **Hardware**, such as the CPU, memory or power supply. This is less likely: a power-supply cut leaves no
+   crash dump, and no hardware error was logged at the next boot.
+
+**What to do.**
+- Read the panic. This one command shows the crashing driver (the `RIP:` line and the call trace below it):
+  `sudo grep -a -B5 -A40 -E 'Kernel panic|BUG:|Oops|RIP:' /var/lib/systemd/pstore/179668546/dmesg.txt`
+  Paste the output into this entry, or show it to Claude.
+- If the trace names `rtw89`, plug in the Ethernet cable for large downloads, or turn off the card's power
+  saving and reboot. To do that, put these two lines in `/etc/modprobe.d/rtw89.conf`:
+  `options rtw89_pci disable_aspm_l1=y disable_aspm_l1ss=y` and `options rtw89_core disable_ps_mode=y`.
+- If it names `nvidia`, note the driver version above and check for a newer 580 driver.
+- Optional: `sudo sysctl -w kernel.panic=10` (to keep it, put `kernel.panic = 10` in
+  `/etc/sysctl.d/99-panic.conf`). The PC then restarts by itself 10 s after a panic instead of hanging until
+  someone resets it; the next `crashwatch check` records the crash.
+
+**Since then.**
+- Every pilot job runs under `pilot/crashwatch.py`. It writes the GPU's temperature, power, memory and clock
+  limits, and free RAM, every 15 s, so the next crash leaves the minutes before it on disk.
+- Any crash, failure or stop is recorded here and committed by itself, and shows a desktop notification.
+- `bash pilot/finish_pilot.sh` continues the pilot from wherever it stopped.
+- The models are downloaded before the GPU work starts, not alongside it. The two suspects no longer run at
+  once, and if the PC crashes again, the record shows which of them was running.
+
+<!-- boot 5b5ab9114c2f417a9c377f60d2a31bc9 -->
