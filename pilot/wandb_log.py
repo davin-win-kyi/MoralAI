@@ -8,7 +8,8 @@ It only reads the pilot's files (checkpoints/<condition>-seed<k>/reward_history.
 report_data.json, results/, viewer.html, reports/<name>/figures), so it cannot slow or change the training: run
 it beside the pilot, in another tmux window. It uses no GPU.
 
-Runs, in the W&B project (WANDB_PROJECT, default generousai-pilot), grouped by the output folder:
+Runs, in the W&B project (WANDB_PROJECT, default generousai-pilot), grouped and prefixed by the output folder
+("out: train-A-seed1" is the pilot's A, "out-talents: train-A-seed1" the talents run's):
   train-A-seed1   the farmer trained with the moral framework (the Bible): team wheat / 6 + turns judged generous
   train-C-seed1   the farmer trained with the quota: its score is min(own wheat, 6)
   eval            the test battery: team wheat by case, the teams (six of one type, five A and one C, five A and one
@@ -106,7 +107,7 @@ class Logger:
             return self.runs[key]
         run = self.wandb.init(
             project=os.environ.get("WANDB_PROJECT", "generousai-pilot"), entity=os.environ.get("WANDB_ENTITY") or None,
-            group=self.group, name=name, job_type=job, id=rid, resume="allow", config=config,
+            group=self.group, name=f"{self.group}: {name}", job_type=job, id=rid, resume="allow", config=config,
             dir=self.a.wandb_dir, mode=self.a.mode, reinit="create_new",
             settings=self.wandb.Settings(x_disable_stats=True, console="off", silent=True))
         self.runs[key] = run
