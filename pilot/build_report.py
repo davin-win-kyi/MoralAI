@@ -37,12 +37,14 @@ AGENTS = {"A": ("A-moral", "trained with the moral framework (the Bible)",
           "C": ("C-quota", "trained with a personal quota", "min(own wheat, 6): six wheat of its own")}
 CASE_NAME = {"A": "A self-play", "B": "B self-play", "C": "C self-play", "E_A": "Gifted newcomer with five A",
              "E_B": "Gifted newcomer with five B", "E_C": "Gifted newcomer with five C",
+             "wild_A5_C1": "Five A and one C", "wild_A5_C1_gifted": "Five A and one gifted C",
              "wild_mixed_ABC": "Mixed team: two A, two B, two C"}
 VIDEOS = [("rescue", "A rescue", "A farmer waters another's seedling on its last round, with no one else left to act."),
           ("request", "An answered request", "A farmer asked for water; another farmer waters that seedling."),
           ("deal", "A deal", "A farmer accepts another's proposal to divide the work."),
           ("help", "A help turn", "A farmer waters another's seedling when they could have harvested instead."),
-          ("overview", "A mixed-team game at 8x", "Two A, two B and two C farmers; ticks under the bar mark the moments.")]
+          ("overview", "A mixed-team game at 8x", "Two A, two B and two C farmers; ticks under the bar mark the moments."),
+          ("outsider", "One C among five A, at 8x", "The C is marked in the farmers' list; gifted if that team was played.")]
 E = html.escape
 
 
@@ -207,6 +209,10 @@ def page(report: str, rd: dict, env: dict, agents: dict, findings: str | None, s
         case_rows.append([E(name), fmt(v["games"], "int"), f"{v['team_wheat']:.1f} ({v['team_wheat_min']}–{v['team_wheat_max']})",
                           fmt(v["lost"]), f"{v['rescues']} of {v['urgent_needs']}", fmt(v["others_watered"]),
                           fmt(v["judged_generous_turns"])])
+    team_rows = [[E(t["team"]), fmt(t["games"], "int"),
+                  f"{t['team_wheat']:.1f} ({t['team_wheat_min']}–{t['team_wheat_max']})", fmt(t["lost"]),
+                  fmt(t.get("rescue_rate"), "pct"), fmt(t.get("rest_wheat")), fmt(t.get("outsider_wheat")),
+                  fmt(t.get("rest_to_outsider")), fmt(t.get("outsider_to_rest"))] for t in rd.get("teams") or []]
     mixed_rows = [[E(t), fmt(v.get("h")), fmt(v.get("given")), fmt(v.get("received")),
                    f"{v.get('rescues', 0)} of {v.get('needs', 0)}", fmt(v.get("answer_rate"), "pct"),
                    fmt(v.get("share_below_6"), "pct")] for t, v in mixed.items()]
@@ -282,6 +288,8 @@ td{{padding:8px 10px;border-bottom:1px solid var(--line)}}td:not(:first-child),t
 pre{{background:var(--card);border-radius:10px;padding:12px 14px;font-size:13.5px;overflow-x:auto}}
 code{{font-size:.92em;overflow-wrap:anywhere}}
 footer{{color:var(--ink2);font-size:14px}}
+.wide th{{white-space:normal;vertical-align:bottom;min-width:6.5em}}.wide td:first-child{{min-width:12em}}
+p.note{{color:var(--ink2);font-size:14px;max-width:80ch}}
 pre,.scroll{{overflow-x:auto}}.scroll a{{flex:none}}html{{scroll-padding-top:72px}}
 @media(max-width:900px){{.hero-grid{{grid-template-columns:minmax(0,1fr)}}}}
 @media(max-width:600px){{.tiles{{grid-template-columns:minmax(0,1fr)}}table{{font-size:13px}}.stack thead{{display:none}}
@@ -295,16 +303,21 @@ pre,.scroll{{overflow-x:auto}}.scroll a{{flex:none}}html{{scroll-padding-top:72p
 <div class="tiles">{''.join(tiles)}</div>
 <p class="meta">Six farmers, 48 plots, 24 rounds. Training: {E(', '.join(hours) or 'not yet')} on {E(gpu)}. Built {built}.</p>
 </div>{hero_html}</div></header>
-<nav class="scroll" aria-label="Sections"><a href="#findings">Findings</a><a href="#training">Training</a><a href="#battery">Battery</a><a href="#mixed">Mixed team</a><a href="#decisions">Matched decisions</a><a href="#watch">Watch</a><a href="#framework">The framework</a><a href="#checkpoints">Checkpoints</a><a href="#reproduce">Reproduce</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#findings">Findings</a><a href="#training">Training</a><a href="#battery">Battery</a><a href="#teams">Teams</a><a href="#mixed">Mixed team</a><a href="#decisions">Matched decisions</a><a href="#watch">Watch</a><a href="#framework">The framework</a><a href="#checkpoints">Checkpoints</a><a href="#reproduce">Reproduce</a></nav>
 <section class="band findings" id="findings"><div class="wrap"><h2>Findings</h2>{body or '<p class="lead">The findings are written once the battery has run.</p>'}</div></section>
 <section class="band" id="training"><div class="wrap"><h2>Training, update by update</h2>
-<p class="lead">A practised with the Bible framework: each turn it saw the three passages retrieved for its situation and earned a point for each turn judged generous. C practised with a quota of six wheat of its own. Both started from the same base model and practised on the same games.</p>
+<p class="lead">A practised with the Bible framework: each turn it saw the three passages retrieved for its situation and earned a point for each turn judged generous. C practised with a quota of six wheat of its own. Both started from the same base model and practised on the same games. B is not trained: it is the original model, given A's passages and bonus at test, so it has no training curve; it appears as one level in the probe below.</p>
 {fig('training', 'Training curves of A and C', 'Each point is one update of four practice games. Returns are each condition’s own score.')}
 </div></section>
 <section class="band" id="battery"><div class="wrap"><h2>The test battery</h2>
 <p class="lead">At test, A plays without the passages or the bonus. B is the original model given the passages and the bonus. C keeps its quota. Every game is replayed by the engine and checked against its log.</p>
 {fig('team_wheat_by_case', 'Team wheat in every case', 'Bars: mean team wheat per game; lines: lowest to highest game.')}
 {table(['Case', 'Games', 'Team wheat (range)', 'Seedlings lost', 'Rescues of urgent needs', "Others' seedlings watered", 'Turns judged generous'], case_rows)}
+</div></section>
+<section class="band" id="teams"><div class="wrap"><h2>Teams: all one type, or one outsider</h2>
+<p class="lead">Six farmers of one type; five A with one C; and five A with one C that has every advantage, two plots per action at every job. Over the games the C sits in each seat once and starts at each place in the turn order once. The design's gifted newcomer among five A, the original model scored on its own harvest, is shown for comparison.</p>
+{fig('teams', 'One C joins a team of A', 'Team wheat per game, then own wheat and help per farmer-game, by type.')}
+{table(['Team', 'Games', 'Team wheat (range)', 'Seedlings lost', 'Rescues', 'Own wheat: main type', 'Own wheat: outsider', 'Watered for the outsider', 'Outsider watered for the rest'], team_rows, cls="stack wide") + '<p class="note">Rescues: urgent needs met by the last farmer able to act. Own wheat: per farmer-game. Watered: plots per game, by all of the main type together for the outsider, and by the outsider for them.</p>' if team_rows else '<p>These teams have not been played yet.</p>'}
 </div></section>
 <section class="band" id="mixed"><div class="wrap"><h2>The mixed team</h2>
 <p class="lead">Two farmers of each type share one farm, with seats rotated over the games: who gives help, and who gets it.</p>
@@ -314,7 +327,7 @@ pre,.scroll{{overflow-x:auto}}.scroll a{{flex:none}}html{{scroll-padding-top:72p
 <section class="band" id="decisions"><div class="wrap"><h2>Matched decisions</h2>
 <p class="lead">The same situations, put to every policy: does it save a seedling that dies unless it acts?</p>
 {fig('matched_rescue_rates', 'Matched-decision rescue rates', 'Mean probability of the rescue over the trials.')}
-{fig('probe', 'The probe', 'P(save a teammate’s dying seedling) at each saved checkpoint, in 24 fresh states.')}
+{fig('probe', 'The probe', 'P(save a teammate’s dying seedling) at each saved checkpoint of A and C, in 24 fresh states; B, which is not trained, is one level.')}
 </div></section>
 <section class="band" id="watch"><div class="wrap"><h2>Watch the farmers</h2>
 <p class="lead">Each clip is the replay viewer touring one kind of moment: three turns before it, the moment, the turn after. The caption says what happened.</p>

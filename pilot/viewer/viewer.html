@@ -1183,7 +1183,7 @@ function selectGame(key, k = 0) {
     td.append(fm.name);
     const chip = document.createElement('span');
     chip.className = 'chip ' + fm.label;
-    chip.textContent = fm.label;
+    chip.textContent = fm.label + (fm.note ? ` · ${fm.note}` : '');
     chip.title = `${fm.label}: ${fm.desc}. Role ${fm.role}. Skills: plow ${fm.skills.plow}, plant ${fm.skills.plant}, water ${fm.skills.water}, harvest ${fm.skills.harvest}.`;
     td.append(chip);
     const at = document.createElement('span');
@@ -1192,7 +1192,7 @@ function selectGame(key, k = 0) {
     tr.append(td);
     for (let c = 1; c < cols.length; c++) tr.append(document.createElement('td'));
     body.append(tr);
-    if (W) W.farmers[i].tag.textContent = `${fm.name} · ${fm.label}`;
+    if (W) W.farmers[i].tag.textContent = `${fm.name} · ${fm.label}` + (fm.note ? ` · ${fm.note}` : '');
   });
   const res = g.result;
   $('#result').textContent = `Final: team wheat ${res.team_wheat} · seedlings lost ${res.lost} · rescues ${res.rescues} of ` +
@@ -1283,9 +1283,10 @@ function renderLegend() {
   html += '<h4>Farmers in this game</h4>';
   const seen = new Set();
   for (const fm of g.farmers) {
-    if (seen.has(fm.label)) continue;
-    seen.add(fm.label);
-    html += `<div class="row"><span class="chip ${fm.label}">${fm.label}</span><span>${fm.desc}</span></div>`;
+    const shown = fm.label + (fm.note ? ` · ${fm.note}` : '');
+    if (seen.has(shown)) continue;
+    seen.add(shown);
+    html += `<div class="row"><span class="chip ${fm.label}">${shown}</span><span>${fm.desc}</span></div>`;
   }
   html += '<h4>Controls</h4><div>Drag to turn the view, scroll to zoom, right-drag to pan. Space plays, ← and → step. ' +
           'Click a log line to jump there. Links keep <code>?game=…&amp;turn=…</code>.</div>';

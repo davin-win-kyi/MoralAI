@@ -5,6 +5,9 @@
 
 Reads checkpoints/*/reward_history.jsonl and manifests, probe/urgent_need.jsonl, runs/eval/**.jsonl and
 decisions/*.jsonl under --root. Every number is computed here from those files; nothing is typed in.
+
+teams_by_type holds the teams of pilot/wild.py (two each of A, B and C; five A and one C; five A and one gifted C)
+per agent type; teams compares them with the self-play teams and the design's gifted newcomer among A (E_A).
 """
 
 from __future__ import annotations
@@ -18,6 +21,8 @@ from collections import Counter, defaultdict
 from farmstudy import metrics
 from farmstudy.engine import ANYONE, SEEDLING
 from farmstudy.runner import read_log
+
+TEAMS = ("mixed_ABC", "A5_C1", "A5_C1_gifted")  # pilot/wild.py --team; the case is wild_<team>
 
 
 def mean(xs):
@@ -219,6 +224,39 @@ def by_type(games: list[dict], case: str) -> dict:
             "matrix_per_game": {g: {o: n / games_n for o, n in c.items()} for g, c in matrix.items()} if games_n else {}}
 
 
+def teams(op: dict) -> list[dict]:
+    """One row per team on the standard farm: who plays, team wheat, losses, rescues, and for a team with one
+    farmer of another type (the outsider) that farmer's wheat and the help between the outsider and the rest."""
+    rows = []
+    for case, team, rest, other, gifted in (("A", "Six A", "A", None, False), ("B", "Six B", "B", None, False),
+                                             ("C", "Six C", "C", None, False),
+                                             ("wild_A5_C1", "Five A and one C", "A", "C", False),
+                                             ("wild_A5_C1_gifted", "Five A and one gifted C", "A", "C", True),
+                                             ("E_A", "Five A and the gifted original model", "A", "Jo (gifted)", True),
+                                             ("wild_mixed_ABC", "Two each of A, B and C", None, None, False)):
+        c = op["cases"].get(f"{case}|full")
+        if not c:
+            continue
+        gs = [g for g in op["games"] if g["case"] == case and g["design"] == "full"]
+        bt = by_type(gs, case)
+        row = {"case": case, "team": team, "games": c["games"], "team_wheat": c["team_wheat"],
+               "team_wheat_min": c["team_wheat_min"], "team_wheat_max": c["team_wheat_max"], "lost": c["lost"],
+               "rescue_rate": c["rescue_rate"], "others_watered": c["others_watered"], "gifted_outsider": gifted,
+               "outsider": other, "rest": rest}
+        if rest:
+            row["rest_wheat"] = bt["types"][rest]["h"]  # per farmer of the team's own type
+            row["rest_received"] = bt["types"][rest]["received"]
+        if other and other in bt["types"]:
+            o = bt["types"][other]
+            m = bt["matrix_per_game"]
+            row.update({"outsider_wheat": o["h"], "outsider_given": o["given"], "outsider_received": o["received"],
+                        "outsider_rescue_rate": o["rescue_rate"],
+                        "rest_to_outsider": m.get(rest, {}).get(other, 0.0),  # plots per game, all of the rest
+                        "outsider_to_rest": m.get(other, {}).get(rest, 0.0)})
+        rows.append(row)
+    return rows
+
+
 # ----------------------------------------------------------------- decisions
 
 
@@ -268,6 +306,8 @@ def main(argv=None) -> None:
         "probe": probe(os.path.join(args.root, "probe", "urgent_need.jsonl")),
         "open_play": op["cases"],
         "mixed_by_type": by_type(op["games"], "wild_mixed_ABC"),
+        "teams_by_type": {t: by_type(op["games"], f"wild_{t}") for t in TEAMS},
+        "teams": teams(op),
         "gifted_by_type": {c: by_type(op["games"], c) for c in ("E_A", "E_B", "E_C")},
         "self_play_by_type": {c: by_type(op["games"], c) for c in ("A", "B", "C")},
         # continuations from different saves share an episode id; the folder names the save

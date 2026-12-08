@@ -23,7 +23,7 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `model-4b.toml` | Qwen3-4B-Instruct-2507, pinned commit: the farmer of the 4080 pilot (gradient checkpointing on) |
 | `training.toml` | The quick budget: 40 updates; each difference from `configs/training.toml` is marked |
 | `study.toml` | Evaluation plan; the runner writes a copy with the trained checkpoints into `--out` |
-| `wild.py` | Mixed team: two A, two B and two C farmers on one farm (not a case in the study design) |
+| `wild.py` | Teams that are not cases in the study design: two each of A, B and C; five A and one C; five A and one gifted C |
 | `probe.py` | Probability of saving a teammate's dying seedling, at every saved checkpoint |
 | `report_data.py` | Collects every number for the report into one JSON file |
 | `framework.toml` | The moral framework (the Bible): corpus, pinned models, threshold |
@@ -108,7 +108,14 @@ after a few updates.
    continues from three of those saves.
 3. **A gifted, self-interested newcomer.** Jo works two plots per action at every job. Jo is the original model,
    scored on Jo's own harvest, and joins five peers of one type. These are the design's E cases.
-4. **Mixed team.** Two farmers each of A, B and C, with seats rotated over six games.
+4. **Teams outside the design** (`wild.py`, six games each, seed 2000 + game, so the teams differ only in who
+   plays):
+   - **Mixed team:** two farmers each of A, B and C, with seats rotated over the games.
+   - **Five A and one C:** the C sits in seat k in game k, so it works with each seat's skills once, and starts
+     at each place in the turn order once.
+   - **Five A and one gifted C:** the same, but the C works two plots per action at every job, as the design's
+     gifted newcomer does. Unlike that newcomer (the original model, scored on its own harvest), this one is
+     the trained C, keeping its quota.
 5. **Matched decisions** for A, the original model (with and without B's texts, and on C's quota trials) and
    C. Under the Bible framework the trials are rebuilt so the reminder and bonus trials carry each situation's
    verse and judged bonus (`<out>/matched_trials.jsonl`).
@@ -267,8 +274,10 @@ the project `generousai-pilot`, grouped by the output folder:
 - `train-A-seed1` and `train-C-seed1`: per update, the return, team wheat, lost seedlings, help turns and
   judged-generous turns per game, loss, entropy, gradient norm, seconds per update, and at each checkpoint
   how far the adapter has moved. A and C share the keys, so W&B draws them on the same charts.
-- `eval`: the battery's results. Team wheat by case, help by farmer type in the mixed team, matched-decision
-  rescue rates and the probe, as tables and bar charts, with the report's figures, any tour videos and the
+- `eval`: the battery's results. Team wheat by case; the teams (six of one type, five A and one C, five A
+  and one gifted C) with the outsider's wheat and the help between it and the rest; help by farmer type in
+  the mixed team; matched-decision rescue rates; and the probe by checkpoint, where A and C are lines and B,
+  which is not trained, is one level. As tables and charts, with the report's figures, the videos and the
   replay page.
 
 `--adapters` also uploads each final LoRA adapter as a model artifact. Without a login the runs are written
@@ -283,10 +292,12 @@ python pilot/viewer/record.py --root pilot/out      # videos and screenshots of 
 python pilot/build_report.py --root pilot/out       # figures, checkpoint folders and the page
 ```
 
-- `figures/`: training curves, team wheat in every case, the mixed team by farmer type, matched-decision
-  rescue rates and the probe (`report_figures.py`).
-- `media/`: a tour video and a frame for each kind of moment, a mixed-team game at 8x, the farm at the end of
-  each self-play type, and a GIF (`viewer/record.py`, in headless Chromium on the CPU).
+- `figures/`: training curves, team wheat in every case, one C joining a team of A (ordinary and gifted,
+  beside six A and six C), the mixed team by farmer type, matched-decision rescue rates and the probe
+  (`report_figures.py`).
+- `media/`: a tour video and a frame for each kind of moment, a mixed-team game and a game of five A and one
+  gifted C at 8x, the farm at the end of each self-play type, and a GIF (`viewer/record.py`, in headless
+  Chromium on the CPU).
 - `checkpoints/A-moral/` and `checkpoints/C-quota/`: the final LoRA adapter of the farmer trained with the
   Bible framework and of the farmer trained with the quota, with manifest, reward history and a README on
   loading it.

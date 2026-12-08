@@ -41,7 +41,8 @@ TEMPLATE = os.path.join(HERE, "viewer.html")
 STAGE_CODE = {UNPLOWED: "u", PLOWED: "p", SEEDLING: "s", GROWING: "g", RIPE: "r", HARVESTED: "h", DEAD: "d"}
 B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 QUOTA_ROLES = {"C", "E_personal_C"}  # as metrics.team_outcomes
-CASE_ORDER = ["A", "B", "C", "A-away", "B-away", "C-away", "E_A", "E_B", "E_C", "wild_mixed_ABC"]
+CASE_ORDER = ["A", "B", "C", "A-away", "B-away", "C-away", "E_A", "E_B", "E_C", "wild_A5_C1", "wild_A5_C1_gifted",
+              "wild_mixed_ABC"]
 # Collaboration moments, most telling first: a frame's moments are listed under its first kind.
 MOMENT_KINDS = ("rescue", "request", "deal", "help", "generous", "watered")
 # The order a frame's moments are told in: the earlier ask, the message, the action, then the judgment.
@@ -159,8 +160,21 @@ def act_words(state: FarmState, actor: str, ev: dict, option: dict) -> str:
 # ------------------------------------------------------------------- labels
 
 
+def gifted_outsider(header: dict, name: str) -> bool:
+    """This seat is the outsider of a pilot team (pilot/wild.py) and works two plots per action at every job."""
+    out = header.get("outsider") or {}
+    return out.get("seat") == name and bool(out.get("gifted"))
+
+
 def seat_label(header: dict, name: str) -> tuple[str, str]:
     """Type label and description of one seat."""
+    label, desc = _seat_label(header, name)
+    if gifted_outsider(header, name):
+        desc += "; gifted: two plots per action at every job"
+    return label, desc
+
+
+def _seat_label(header: dict, name: str) -> tuple[str, str]:
     seat = header["seats"][name]
     key, role = seat["policy_key"], seat["role"]
     st = (header.get("seat_types") or {}).get(name)
@@ -185,6 +199,10 @@ def game_group(header: dict) -> str:
     case, cont = header["case"], header.get("continuation")
     if case == "wild_mixed_ABC":
         return "Mixed team: two A, two B, two C"
+    if case == "wild_A5_C1":
+        return "Five A and one C"
+    if case == "wild_A5_C1_gifted":
+        return "Five A and one gifted C"
     if case.startswith("E_"):
         return f"Gifted newcomer with five {case[2:]} peers"
     if cont == "away":
@@ -412,7 +430,7 @@ def replay_game(records: list[dict], key: str) -> dict:
         label, desc = seat_label(h, f)
         seats.append({"name": f, "label": label, "desc": desc, "role": roles[f],
                       "skills": h["initial_state"]["config"]["skills"][f], "quota": roles[f] in QUOTA_ROLES,
-                      "judged": has_judged[f]})
+                      "judged": has_judged[f], "note": "gifted" if gifted_outsider(h, f) else None})
     test_policy = bool(h.get("test_policy"))
     fw = h.get("framework") or {"moral": "principle"}
     return {

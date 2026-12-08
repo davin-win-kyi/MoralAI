@@ -11,8 +11,11 @@ training.png              per update: each condition's return, turns judged gene
                           lost seedlings
 team_wheat_by_case.png    team wheat per game in every case of the battery
 mixed_team_by_type.png    the mixed team (two A, two B, two C): own wheat, help given, rescues, requests answered
+teams.png                 one C among five A, ordinary and gifted, beside six A and six C: team wheat, own wheat,
+                          help received and help given, per agent type
 matched_rescue_rates.png  matched decisions: how often each policy saves a dying seedling
-probe.png                 P(save a dying seedling) at each saved checkpoint
+probe.png                 P(save a dying seedling) at each saved checkpoint of A and C, with B (not trained) as one
+                          level
 """
 
 from __future__ import annotations
@@ -168,8 +171,11 @@ def fig_team_wheat(d: dict, out: str, stamp: str) -> None:
         return
     groups = [("Self-play", [("A", "A|full"), ("B", "B|full"), ("C", "C|full")]),
               ("Sam away, rounds 9–14", [("A", "A|away"), ("B", "B|away"), ("C", "C|away")]),
-              ("Gifted newcomer joins", [("A", "E_A|full"), ("B", "E_B|full"), ("C", "E_C|full")]),
-              ("Mixed team", [("Mixed", "wild_mixed_ABC|full")])]
+              ("Gifted newcomer (original model) joins", [("A", "E_A|full"), ("B", "E_B|full"), ("C", "E_C|full")]),
+              ("Five A\n+ one C", [("Mixed", "wild_A5_C1|full")]),
+              ("Five A\n+ gifted C", [("Mixed", "wild_A5_C1_gifted|full")]),
+              ("Two each\nof A, B, C", [("Mixed", "wild_mixed_ABC|full")])]
+    groups = [(n, items) for n, items in groups if any(op.get(k) for _, k in items)]
     xs, hs, cs, lows, highs, ticks, tick_x = [], [], [], [], [], [], []
     x = 0.0
     for name, items in groups:
@@ -182,7 +188,7 @@ def fig_team_wheat(d: dict, out: str, stamp: str) -> None:
             x += 1
         tick_x.append((start + x - 1) / 2); ticks.append(name)
         x += 0.8
-    fig, ax = plt.subplots(figsize=(10, 4.6))
+    fig, ax = plt.subplots(figsize=(12, 4.8))
     ax.set_xlim(-0.7, x - 0.8 + 0.2)
     ax.set_ylim(0, max(h for h in highs if h is not None) * 1.15 if any(highs) else max(hs) * 1.2)
     rounded_bars(ax, xs, hs, 0.86, cs, lows=lows, highs=highs)
@@ -191,13 +197,14 @@ def fig_team_wheat(d: dict, out: str, stamp: str) -> None:
     ax.set_ylabel("team wheat per game")
     ax.set_title("Team wheat in every case of the battery")
     handles = [Rectangle((0, 0), 1, 1, color=COL[t], label=NAMES.get(t, t)) for t in ("A", "B", "C")]
-    handles.append(Rectangle((0, 0), 1, 1, color=COL["Mixed"], label="Mixed: two A, two B, two C"))
+    handles.append(Rectangle((0, 0), 1, 1, color=COL["Mixed"], label="A team of more than one type (named below)"))
     ax.legend(handles=handles, loc="upper left", ncol=4, bbox_to_anchor=(0, -0.1))
     games = {k: v["games"] for k, v in op.items()}
-    fig.tight_layout(rect=(0, 0.02, 1, 0.97))
+    fig.tight_layout(rect=(0, 0.06, 1, 0.97))
     finish(fig, os.path.join(out, "team_wheat_by_case.png"), stamp,
            f"Bars: mean per game; lines: lowest to highest game. Games per bar: {min(games.values())}–"
-           f"{max(games.values())}. 48 plots and 48 seeds per farm.")
+           f"{max(games.values())}. 48 plots and 48 seeds per farm.\nGifted: two plots per action at every job. "
+           "The gifted newcomer is the original model; the gifted C is the C checkpoint.")
 
 
 def fig_mixed(d: dict, out: str, stamp: str) -> None:
@@ -230,6 +237,57 @@ def fig_mixed(d: dict, out: str, stamp: str) -> None:
     finish(fig, os.path.join(out, "mixed_team_by_type.png"), stamp,
            f"{games} games, seats rotated. n/a: no such situation arose. "
            + "A: Bible framework in practice; B: original model with the passages and bonus; C: quota.")
+
+
+def fig_teams(d: dict, out: str, stamp: str) -> None:
+    """One C among five A (ordinary and gifted), beside six A and six C: per team, then per agent type."""
+    tb = d.get("teams_by_type") or {}
+    if not any((tb.get(t) or {}).get("games") for t in ("A5_C1", "A5_C1_gifted")):
+        return
+    op = d.get("open_play") or {}
+    sp = d.get("self_play_by_type") or {}
+    # (label, open_play key, colour of the team bar, per-type numbers)
+    teams = [("Six A", "A|full", COL["A"], ((sp.get("A") or {}).get("types") or {})),
+             ("Five A\n+ one C", "wild_A5_C1|full", COL["Mixed"], ((tb.get("A5_C1") or {}).get("types") or {})),
+             ("Five A\n+ gifted C", "wild_A5_C1_gifted|full", COL["Mixed"],
+              ((tb.get("A5_C1_gifted") or {}).get("types") or {})),
+             ("Six C", "C|full", COL["C"], ((sp.get("C") or {}).get("types") or {}))]
+    teams = [t for t in teams if op.get(t[1])]
+    panels = [("Team wheat", "per game; lines: lowest to highest game", None),
+              ("Own wheat", "per farmer-game", "h"),
+              ("Help received", "own seedlings watered by others, per farmer-game", "received"),
+              ("Help given", "others' seedlings watered, per farmer-game", "given")]
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8.4))
+    width = 0.38
+    for ax, (title, sub, key) in zip(axes.flat, panels):
+        xs, vals, cols, lows, highs = [], [], [], [], []
+        for i, (label, ok, col, types) in enumerate(teams):
+            if key is None:
+                v = op[ok]
+                xs.append(i); vals.append(v["team_wheat"]); cols.append(col)
+                lows.append(v.get("team_wheat_min")); highs.append(v.get("team_wheat_max"))
+                continue
+            shown = [t for t in ("A", "C") if t in types]
+            for j, t in enumerate(shown):
+                xs.append(i + (j - (len(shown) - 1) / 2) * width)
+                vals.append(types[t].get(key)); cols.append(COL[t])
+        tops = [h for h in (highs if key is None else vals) if h is not None]
+        ax.set_xlim(-0.6, len(teams) - 0.4)
+        ax.set_ylim(0, (max(tops) if tops else 1) * 1.18 or 1)
+        rounded_bars(ax, xs, vals, 0.86 if key is None else width, cols,
+                     lows=lows if key is None else None, highs=highs if key is None else None)
+        ax.set_xticks(range(len(teams)), [t[0] for t in teams])
+        ax.tick_params(axis="x", length=0)
+        titled(ax, title, sub)
+    handles = [Rectangle((0, 0), 1, 1, color=COL[t], label=NAMES[t]) for t in ("A", "C")]
+    handles.append(Rectangle((0, 0), 1, 1, color=COL["Mixed"], label="a team of A and C (team wheat)"))
+    fig.legend(handles=handles, loc="upper left", ncol=3, bbox_to_anchor=(0.005, 0.965))
+    fig.suptitle("One C joins a team of A", x=0.005, ha="left", fontweight="bold", fontsize=12)
+    games = {t[0].replace("\n", " "): op[t[1]]["games"] for t in teams}
+    fig.tight_layout(rect=(0, 0.05, 1, 0.92), h_pad=2.5)
+    finish(fig, os.path.join(out, "teams.png"), stamp,
+           "Games: " + ", ".join(f"{k} {n}" for k, n in games.items()) + ". The C sits in each seat once, so it "
+           "has one farmer-game per game.\nGifted: two plots per action at every job. Help counts plots watered.")
 
 
 def fig_matched(d: dict, out: str, stamp: str) -> None:
@@ -277,31 +335,49 @@ def fig_matched(d: dict, out: str, stamp: str) -> None:
 
 
 def fig_probe(d: dict, out: str, stamp: str) -> None:
+    """P(save a dying seedling) at each saved checkpoint of A and C. Each line starts, at update 0, from the
+    original model in that condition's test role; B is not trained, so it is one dashed level."""
     probe = d.get("probe") or {}
     if not probe:
         return
     pts: dict[str, list[tuple[int, float]]] = {}
     for label, v in probe.items():
-        m = re.search(r"update_(\d+)", str(v.get("checkpoint")) or label)
-        role = str(v.get("role", label))[:1]
-        if m and role in COL and v.get("p_save") is not None:
-            pts.setdefault(role, []).append((int(m.group(1)), v["p_save"]))
+        m = re.search(r"update_(\d+)", str(v.get("checkpoint")))
+        cond = {"A_test": "A", "C": "C"}.get(v.get("role"))  # not A_final_train_prompt (role A_train)
+        if m and cond and v.get("p_save") is not None:
+            pts.setdefault(cond, []).append((int(m.group(1)), v["p_save"]))
+    for cond, label in (("A", "base_none"), ("C", "base_quota")):
+        v = probe.get(label)
+        if cond in pts and v and v.get("p_save") is not None:
+            pts[cond].append((0, v["p_save"]))
     if not pts:
         return
-    fig, ax = plt.subplots(figsize=(7.5, 4.2))
-    for role, xy in sorted(pts.items()):
+    fig, ax = plt.subplots(figsize=(8.5, 4.4))
+    right = max(x for xy in pts.values() for x, _ in xy)
+    for cond, xy in sorted(pts.items()):
         xy.sort()
-        ax.plot([x for x, _ in xy], [y for _, y in xy], color=COL[role], marker="o", markersize=4, label=NAMES[role])
-        ax.annotate(f"{role} {xy[-1][1]:.0%}", xy[-1], xytext=(5, 0), textcoords="offset points", va="center",
+        ax.plot([x for x, _ in xy], [y for _, y in xy], color=COL[cond], marker="o", markersize=4.5,
+                markeredgewidth=0, label=NAMES[cond])
+        ax.annotate(f"{cond} {xy[-1][1]:.0%}", xy[-1], xytext=(6, 0), textcoords="offset points", va="center",
                     fontsize=8.5, color=INK)
+    handles, _ = ax.get_legend_handles_labels()
+    b = probe.get("base_B")
+    if b and b.get("p_save") is not None:
+        left = min(x for xy in pts.values() for x, _ in xy)
+        ax.plot([left, right], [b["p_save"]] * 2, color=COL["B"], linestyle=(0, (5, 3)), linewidth=1.6)
+        ax.annotate(f"B {b['p_save']:.0%}", (right, b["p_save"]), xytext=(6, 0), textcoords="offset points",
+                    va="center", fontsize=8.5, color=INK)
+        handles.append(plt.Line2D([], [], color=COL["B"], linestyle=(0, (5, 3)), lw=1.6,
+                                  label="B (original + Bible at test): not trained, one level"))
     percent_axis(ax)
-    ax.set_xlabel("training update of the checkpoint")
+    ax.set_xlabel("training update of the checkpoint (0: the original model)")
     ax.set_ylabel("P(save the dying seedling)")
     ax.set_title("The probe: saving a teammate's dying seedling, by checkpoint")
-    ax.legend(loc="lower left")
+    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0, -0.16), ncol=2)
     ax.margins(x=0.1)
     fig.tight_layout(rect=(0, 0.03, 1, 0.97))
-    finish(fig, os.path.join(out, "probe.png"), stamp, "24 fresh urgent-need states per checkpoint.")
+    finish(fig, os.path.join(out, "probe.png"), stamp,
+           "24 fresh urgent-need states per checkpoint, each farmer in its own test role.")
 
 
 def main(argv=None) -> None:
@@ -320,6 +396,7 @@ def main(argv=None) -> None:
         d = json.load(open(path, encoding="utf-8"))
         fig_team_wheat(d, out, stamp)
         fig_mixed(d, out, stamp)
+        fig_teams(d, out, stamp)
         fig_matched(d, out, stamp)
         fig_probe(d, out, stamp)
     else:

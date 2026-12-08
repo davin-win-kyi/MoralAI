@@ -22,6 +22,8 @@ data/bible/index/
 .env
 wandb/
 
-# Report files too large for git: the final LoRA adapters (47 MB each) and the replay videos.
+# Report files too large for git: the final LoRA adapters (47 MB each) and the replay videos. The report's
+# checkpoint folders themselves (README, manifest, reward history, adapter config) are kept.
+!pilot/reports/*/checkpoints/
 pilot/reports/*/checkpoints/*/adapter_model.safetensors
 pilot/reports/*/media/*.webm

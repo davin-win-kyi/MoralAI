@@ -11,8 +11,10 @@ it beside the pilot, in another tmux window. It uses no GPU.
 Runs, in the W&B project (WANDB_PROJECT, default generousai-pilot), grouped by the output folder:
   train-A-seed1   the farmer trained with the moral framework (the Bible): team wheat / 6 + turns judged generous
   train-C-seed1   the farmer trained with the quota: its score is min(own wheat, 6)
-  eval            the test battery: team wheat by case, help by farmer type in the mixed team, matched-decision
-                  help rates, the judge's view; with the report's figures, the replay viewer and any tour videos
+  eval            the test battery: team wheat by case, the teams (six of one type, five A and one C, five A and one
+                  gifted C), help by farmer type in the mixed team, matched-decision help rates, the probe by
+                  checkpoint (A and C, with B, which is not trained, as one level); with the report's figures, the
+                  replay viewer and the videos
 The training runs log the same keys (train/mean_return, train/team_wheat, train/help_turns_per_game, ...), so
 W&B draws A and C on the same charts. Run ids are fixed by the output folder and the run's first checkpoint, so
 running this again continues the same runs instead of making new ones.
@@ -177,6 +179,24 @@ class Logger:
             for r in rows:
                 for c in ("team_wheat", "lost", "rescues", "judged_generous_turns"):
                     run.summary[f"open_play/{r[0]}/{r[1]}/{c}"] = r[cols.index(c)]
+        # the teams: six of one type, one C among five A (ordinary and gifted), the design's gifted newcomer, mixed
+        teams = d.get("teams") or []
+        if teams:
+            tcols = ["team", "case", "games", "team_wheat", "team_wheat_min", "team_wheat_max", "lost", "rescue_rate",
+                     "rest_wheat", "outsider_wheat", "rest_to_outsider", "outsider_to_rest", "outsider_given",
+                     "outsider_received"]
+            out["eval/teams"] = wb.Table(columns=tcols, data=[[t.get(c) for c in tcols] for t in teams])
+            tw = wb.Table(columns=["team", "team_wheat"], data=[[t["team"], t["team_wheat"]] for t in teams])
+            out["eval/teams_team_wheat"] = wb.plot.bar(tw, "team", "team_wheat", title="Team wheat by team (mean per game)")
+            ow = [[t["team"], t["outsider_wheat"]] for t in teams if t.get("outsider_wheat") is not None]
+            if ow:
+                out["eval/outsider_wheat"] = wb.plot.bar(wb.Table(columns=["team", "outsider_wheat"], data=ow), "team",
+                                                         "outsider_wheat", title="The outsider's own wheat per game")
+            for t in teams:
+                for c in ("team_wheat", "lost", "rescue_rate", "rest_wheat", "outsider_wheat", "rest_to_outsider",
+                          "outsider_to_rest"):
+                    if t.get(c) is not None:
+                        run.summary[f"teams/{t['case']}/{c}"] = t[c]
         # who helps whom in the mixed team (two A, two B, two C)
         mixed = (d.get("mixed_by_type") or {}).get("types") or {}
         if mixed:
@@ -208,6 +228,25 @@ class Logger:
                      "p_save_round12", "p_save_round20"]
             out["eval/probe"] = wb.Table(columns=pcols, data=[[lab] + [v.get(c) for c in pcols[1:]]
                                                                for lab, v in probe.items()])
+            # one chart: A and C by checkpoint (update 0: the original model in that role); B is not trained, so
+            # its one measurement is drawn as a level across the same updates
+            lines = {}
+            for lab, v in probe.items():
+                cond = {"A_test": "A", "C": "C"}.get(v.get("role"))
+                upd = os.path.basename(str(v.get("checkpoint"))).removeprefix("update_")
+                if cond and upd.isdigit() and v.get("p_save") is not None:
+                    lines.setdefault(cond, {})[int(upd)] = v["p_save"]
+            for cond, lab in (("A", "base_none"), ("C", "base_quota")):
+                if cond in lines and (probe.get(lab) or {}).get("p_save") is not None:
+                    lines[cond][0] = probe[lab]["p_save"]
+            xs = sorted({u for pts in lines.values() for u in pts})
+            if xs and all(set(pts) == set(xs) for pts in lines.values()):
+                keys, ys = [f"{c} ({CONDITIONS[c]})" for c in sorted(lines)], [[lines[c][u] for u in xs] for c in sorted(lines)]
+                if (probe.get("base_B") or {}).get("p_save") is not None:
+                    keys.append("B (not trained: the original model with the passages and bonus)")
+                    ys.append([probe["base_B"]["p_save"]] * len(xs))
+                out["eval/probe_by_checkpoint"] = wb.plot.line_series(
+                    xs=xs, ys=ys, keys=keys, title="P(save a teammate's dying seedling) by checkpoint", xname="update")
         # training totals
         for cond, t in (d.get("training") or {}).items():
             if t:
@@ -221,7 +260,10 @@ class Logger:
         figs = sorted(glob.glob(os.path.join(media, "*.png"))) if media else []
         for f in figs:
             out[f"figures/{os.path.splitext(os.path.basename(f))[0]}"] = wb.Image(f)
-        vids = sorted(glob.glob(os.path.join(media, "*.mp4")) + glob.glob(os.path.join(media, "*.webm"))) if media else []
+        clips = next((f for f in (os.path.join(self.root, "media"), os.path.join(HERE, "reports", self.group, "media"))
+                      if os.path.isdir(f)), None)  # pilot/viewer/record.py writes the videos beside the figures
+        vids = sorted({v for folder in (media, clips) if folder for ext in ("*.mp4", "*.webm")
+                       for v in glob.glob(os.path.join(folder, ext))})
         for v in vids:
             out[f"videos/{os.path.splitext(os.path.basename(v))[0]}"] = wb.Video(v)
         viewer = os.path.join(self.root, "viewer.html")

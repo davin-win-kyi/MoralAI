@@ -9,7 +9,8 @@ draws the 3D scene on the CPU (SwiftShader), so recording never competes with tr
 For each kind of collaboration moment the games hold (rescue, answered request, deal, help turn), it records
 the viewer's tour through the first few of them: <kind>.webm, with the tour's caption saying what happens,
 and <kind>.png, a frame at the first moment. It also writes overview.webm and overview.png (a mixed-team
-game at 8x), field-<case>.png (the farm at the end of a self-play game of each type), and rescue.gif (one
+game at 8x), outsider.webm and outsider.png (five A and one gifted C at 8x, or an ordinary C if that team was
+not played), field-<case>.png (the farm at the end of a self-play game of each type), and rescue.gif (one
 rescue, or the first moment there is, small enough for a README).
 """
 
@@ -89,6 +90,11 @@ def main(argv=None) -> None:
         mixed = next((g for g in games if g["key"].startswith("wild_mixed")), games[0])
         clip("overview", f"game={mixed['key']}",
              40, setup=lambda pg: (pg.select_option("#speed", "8"), pg.keyboard.press("Space")), shot_at=20)
+        # 2b. one C among five A, gifted if that team was played
+        team = next((g for case in ("wild_A5_C1_gifted", "wild_A5_C1") for g in games if g["case"] == case), None)
+        if team:
+            clip("outsider", f"game={team['key']}",
+                 40, setup=lambda pg: (pg.select_option("#speed", "8"), pg.keyboard.press("Space")), shot_at=20)
         # 3. the farm at the end of one self-play game of each type
         ctx = browser.new_context(viewport=size)
         page = ctx.new_page()

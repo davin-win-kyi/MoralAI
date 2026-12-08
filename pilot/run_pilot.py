@@ -232,11 +232,15 @@ class Runner:
                 continue
             self.run(f"gifted newcomer {case}", self.farmstudy("play", "--case", case, "--reps", str(self.a.gifted_games),
                                                                "--out", folder, *self.tp))
-        # 4. A mixed team: two A, two B and two C farmers (pilot/wild.py).
-        folder = os.path.join(ev, "wild_mixed_ABC")
-        if self.n_logs(folder) < self.a.mixed_games:
-            self.run("mixed team", [sys.executable, "pilot/wild.py", "--model", self.a.model, "--study", self.study,
-                                    *self.fw, "--games", str(self.a.mixed_games), "--out", folder, *self.tp])
+        # 4. Teams outside the design (pilot/wild.py): a mixed team of two A, two B and two C farmers; one outsider
+        #    in a team of A, five A and one C; and five A and one C with every advantage (two plots per action at
+        #    every job, as the gifted newcomer of the E cases). The outsider sits in each seat once.
+        for team, name in (("mixed_ABC", "mixed team"), ("A5_C1", "five A and one C"),
+                           ("A5_C1_gifted", "five A and one gifted C")):
+            folder = os.path.join(ev, f"wild_{team}")
+            if self.n_logs(folder) < self.a.mixed_games:
+                self.run(name, [sys.executable, "pilot/wild.py", "--team", team, "--model", self.a.model, "--study",
+                                self.study, *self.fw, "--games", str(self.a.mixed_games), "--out", folder, *self.tp])
         # 5. Matched decisions. "base" covers B (reminder + bonus) and the original model without them (A's
         #    start); base_quota is the original model on C's quota trials (C's start). Under the Bible framework
         #    the trials are rebuilt so the reminder and bonus trials carry each situation's verse and judged bonus.
@@ -334,7 +338,7 @@ def main(argv=None) -> None:
     p.add_argument("--games", type=int, default=6, help="self-play games per case (one per turn-order offset)")
     p.add_argument("--away-games", type=int, default=3, choices=[1, 2, 3])
     p.add_argument("--gifted-games", type=int, default=3)
-    p.add_argument("--mixed-games", type=int, default=6)
+    p.add_argument("--mixed-games", type=int, default=6, help="games per team outside the design (pilot/wild.py)")
     p.add_argument("--reports", help="where to copy the report files (default pilot/reports/<name of --out>)")
     p.add_argument("--framework", default="pilot/framework.toml",
                    help='moral framework TOML (the Bible); "" for the design\'s principle and bonus')

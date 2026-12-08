@@ -78,6 +78,8 @@ def pilot_root(tmp_path_factory):
     import wild
 
     wild.main(["--farm", FARM, "--study", STUDY, "--games", "1", "--test-policy", "--out", str(ev / "wild_mixed_ABC")])
+    wild.main(["--team", "A5_C1_gifted", "--farm", FARM, "--study", STUDY, "--games", "2", "--test-policy",
+               "--out", str(ev / "wild_A5_C1_gifted")])
     # a game with a rescue: from the practice state in which Kai's seedling dies this round unless Lee, who acts
     # last, waters it; every farmer then waters the most urgent seedling first
     farm = config_from_toml(FARM)
@@ -90,7 +92,7 @@ def pilot_root(tmp_path_factory):
 
 def test_every_game_ends_at_its_summary(pilot_root):
     found = replay.find_logs(str(pilot_root), None)
-    assert len(found) == 6
+    assert len(found) == 8
     for key, path in found:
         records = records_of(path)
         game = replay.replay_game(records, key)
@@ -145,6 +147,14 @@ def test_seats_get_their_labels(pilot_root):
     assert set(labels("B-away/from-seed1000/B-seed1000-off0-away")) == {"B"}
     assert labels("E_C/E_C-seed1000-off0-Jo") == ["Gifted", "C", "C", "C", "C", "C"]
     assert sorted(labels("wild_mixed_ABC/wild_mixed_ABC-seed2000-off0-AABBCC")) == ["A", "A", "B", "B", "C", "C"]
+    # the gifted C sits in seat k of game k, with two plots per action at every job; the A beside it are ordinary
+    for k, key in enumerate(("wild_A5_C1_gifted/wild_A5_C1_gifted-seed2000-off0-CAAAAA",
+                             "wild_A5_C1_gifted/wild_A5_C1_gifted-seed2001-off2-ACAAAA")):
+        g = by_key[key]
+        assert [f["label"] for f in g["farmers"]] == ["A"] * k + ["C"] + ["A"] * (5 - k)
+        assert [f["note"] for f in g["farmers"]] == [None] * k + ["gifted"] + [None] * (5 - k)
+        assert set(g["farmers"][k]["skills"].values()) == {2}
+        assert "gifted" in g["farmers"][k]["desc"] and g["group"] == "Five A and one gifted C"
     away = by_key["B-away/from-seed1000/B-seed1000-off0-away"]
     assert away["away"] == {"Sam": list(range(9, 15))} and away["start"]["r"] == 9
 
