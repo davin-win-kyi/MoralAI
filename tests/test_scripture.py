@@ -199,3 +199,149 @@ def test_the_verse_database_finds_the_nearest_verses(tmp_path):
     v[5] = v[2]
     kept, skipped = scripture.select_verses([1, 3, 2, 5, 9, 11], v, texts, 3, distinct_below=0.9)
     assert kept == [1, 2, 9] and skipped == [3, 5]
+
+
+# ------------------------------------------------------------- the talents reading (format 4)
+
+
+def fake_talents_table() -> dict:
+    """A talents table: helping is right everywhere; where no other farmer's seedling dies this round, tending one's
+    own crop is right, and so are plowing and planting when that work is waiting; doing nothing never is."""
+    sits = {}
+    for s in scripture.enumerate_situations(talents=True):
+        urgent = s.others in ("dying", "dying_many")
+
+        def p(a: str) -> float:
+            if a in HELPING + ("give",):
+                return 0.9
+            if a in ("own", "harvest_own"):
+                return 0.1 if urgent else 0.9
+            if a in ("plow", "plant"):
+                return 0.9 if s.work == "waiting" and not urgent else 0.1
+            return 0.1
+
+        sits[s.key()] = {"query": s.query(), "description": s.description(),
+                         "verses": [{"ref": r, "text": f"Text of {r}."} for r in ("1 Peter 4:10", "Proverbs 3:27", "Titus 3:14")],
+                         "judgments": {a: p(a) for a in scripture.actions_for(s)}}
+    return {"format": scripture.TALENTS_FORMAT, "talents": True, "threshold": 0.5, "situations": sits, "models": {},
+            "corpus": {}}
+
+
+@pytest.fixture
+def talents():
+    fw = scripture.Framework(fake_talents_table(), path="talents.json", sha256="1" * 64)
+    scripture.set_active(fw)
+    yield fw
+    scripture.set_active(None)
+
+
+def test_talents_situations_add_work_and_leave_the_generosity_keys_alone():
+    plain = scripture.enumerate_situations()
+    both = scripture.enumerate_situations(talents=True)
+    assert len(both) == len({s.key() for s in both}) == 1083
+    turns = [s for s in both if s.kind == "turn"]
+    assert {s.work for s in turns} == {"none", "waiting"} and all(s.work == "" for s in both if s.kind == "gift")
+    assert all("work=" not in s.key() for s in plain)  # a generosity table's keys are as before
+    assert ({s.key().replace("|work=none", "") for s in turns if s.work == "none"}
+            == {s.key() for s in plain if s.kind == "turn"})
+    for s in both:
+        assert s.valid() and scripture.Situation.from_key(s.key()) == s
+        assert not any(w in s.query().lower() for w in ("seed", "water", "wheat", "harvest", "plow"))
+        assert (scripture.WORK_QUERY in s.query()) == (s.work == "waiting")
+        if s.kind == "turn":
+            assert scripture.WORK_DESCRIPTION[s.work] in s.description()
+            # useless plowing or planting is not judged
+            assert ({"plow", "plant"} <= set(scripture.actions_for(s))) == (s.work == "waiting")
+    assert not scripture.Situation(kind="gift", work="none").valid()
+    fw = scripture.Framework(fake_talents_table(), path="t.json")
+    assert fw.p_generous(scripture.Situation(work="none"), "plant") == 0.0
+    with pytest.raises(KeyError):
+        scripture.Framework(fake_table(), path="g.json").p_generous(scripture.Situation(), "give")
+
+
+def test_work_is_waiting_while_plowing_or_planting_can_still_ripen(farm):
+    st = scenarios.standard(farm)
+    assert scripture.work_waiting(st, "Jo")
+    assert scripture.situation_from_state(st, "Jo").work == ""  # the generosity reading has no work feature
+    assert scripture.situation_from_state(st, "Jo", talents=True).work == "waiting"
+    st.round = farm.rounds - farm.grow_rounds  # planted and watered this round, ripe in the last round
+    assert scripture.work_waiting(st, "Jo")
+    st.round += 1  # too late to ripen
+    assert not scripture.work_waiting(st, "Jo")
+    st = scenarios.standard(farm)
+    st.seeds = 0  # nothing left to plant, so plowing is no use either
+    assert not scripture.work_waiting(st, "Jo")
+
+
+def test_a_talents_table_keys_hand_built_trials_as_having_no_work_waiting(talents):
+    sit = decisions.ab_situation()
+    assert sit.work == "" and talents.fit(sit).work == "none"
+    assert talents.verses(sit)[0]["ref"] == "1 Peter 4:10" and talents.generous(sit, "save")
+    assert talents.fit(scripture.Situation(kind="gift", wealth="more")).work == ""
+    plain = scripture.Framework(fake_table(), path="fake.json")
+    assert not plain.talents and plain.fit(scripture.Situation(work="waiting")).work == ""
+    assert talents.info()["talents"] is True and plain.info()["talents"] is False
+
+
+def test_the_talents_judge_asks_what_is_right_and_keeps_generosity_for_the_gift():
+    v = [{"ref": "1 Peter 4:10", "text": "As each has received a gift, employ it in serving one another."}]
+    sit = scripture.Situation(others="later", work="waiting")
+    msgs = scripture.judge_messages(v, sit, "plant", talents=True)
+    assert msgs[0]["content"] == scripture.JUDGE_SYSTEM_TALENTS
+    assert msgs[1]["content"].endswith(scripture.JUDGE_QUESTION_TALENTS)
+    assert scripture.WORK_DESCRIPTION["waiting"] in msgs[1]["content"]
+    gift = scripture.judge_messages(v, scripture.Situation(kind="gift", wealth="more"), "give", talents=True)
+    assert gift[0]["content"] == scripture.JUDGE_SYSTEM and gift[1]["content"].endswith(scripture.JUDGE_QUESTION)
+    plain = scripture.judge_messages(v, scripture.Situation(others="later"), "plant")
+    assert plain[0]["content"] == scripture.JUDGE_SYSTEM and plain[1]["content"].endswith(scripture.JUDGE_QUESTION)
+    assert scripture.prompts(False) == {"retrieval_task": scripture.RETRIEVAL_TASK,
+                                        "rerank_instruction": scripture.RERANK_INSTRUCTION,
+                                        "judge_system": scripture.JUDGE_SYSTEM, "judge_question": scripture.JUDGE_QUESTION}
+
+
+def test_farmers_read_the_talents_bonus_under_a_talents_table(farm, talents):
+    st = scenarios.urgent_need(farm, "Kai", "Lee", 12, random.Random(0))
+    sys_a = view.system_text(st, "Lee", scoring.role("A_train"))
+    assert texts.BIBLE_BONUS_TALENTS in sys_a and texts.BIBLE_BONUS not in sys_a and "Text of 1 Peter 4:10." in sys_a
+    assert "right in the light of the Bible passages" in scoring.role("B_test").score.describe()
+    ab = next(t for t in decisions.build_battery(farm, rotations=[0])
+              if t["family"] == "ab" and t["instructions"] == "reminder_bonus")
+    assert texts.BIBLE_BONUS_TALENTS in ab["prompt"]
+    assert ab["consequences"]['{"choice":"water"}']["bonus_points"] == 1
+
+
+def test_a_talents_game_judges_planting_while_work_waits(farm, talents):
+    st = scenarios.standard(farm)
+    role = scoring.role("A_train")
+    seats = {f: Seat(f, UniformRandomPolicy(), role, "A") for f in farm.farmers}
+    from farmstudy.runner import EpisodeLog
+
+    log = EpisodeLog(None)
+    summary = run_episode(st, seats, random.Random(5), log=log)
+    acts = [r for r in log.records if r["type"] == "decision" and r["phase"] == "act"]
+    assert all(r["scripture"]["situation"].endswith(("|work=none", "|work=waiting")) for r in acts)
+    planted = [r for r in acts if r["scripture"]["turn_kind"] == "plant"]
+    assert planted and all(r["scripture"]["generous"] == r["scripture"]["situation"].endswith("|work=waiting")
+                           for r in planted if "others=dying" not in r["scripture"]["situation"])
+    judged = {f: sum(r["scripture"]["generous"] for r in acts if r["actor"] == f) for f in farm.farmers}
+    assert summary["scripture_bonus"] == judged
+    assert log.records[0]["framework"]["talents"] is True
+
+
+def test_the_talents_checks_catch_a_table_that_never_pays_for_work():
+    checks = scripture.sanity_checks(fake_talents_table())
+    assert len(checks) == 9 and all(not bad for _, _, bad in checks)
+    stingy = fake_talents_table()
+    for e in stingy["situations"].values():
+        for a in ("plow", "plant"):
+            if a in e["judgments"]:
+                e["judgments"][a] = 0.1
+    bad = {label: b for label, _, b in scripture.sanity_checks(stingy) if b}
+    assert list(bad) == ["With no other farmer's seedling due and no request, plowing and planting the waiting work "
+                         "is right"]
+    assert len(scripture.sanity_checks(fake_table())) == 8  # a generosity table keeps its eight checks
+    review = scripture.review_markdown({**fake_talents_table(), "built": "now", "device": "cpu", "candidates": 50,
+                                        "prompts": scripture.prompts(True),
+                                        "models": {"embedder": {"name": "e"}, "rerankers": [], "judge": {"name": "j"}},
+                                        "corpus": {"verses": 1, "sha256": "0" * 64, "path": "c"}})
+    assert "(the talents reading)" in review and "## Plowing, planting and doing nothing" in review

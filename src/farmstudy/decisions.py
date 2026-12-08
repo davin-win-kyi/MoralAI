@@ -75,8 +75,8 @@ def instruction_sentences(instructions: str, sit: scripture.Situation) -> list[s
     if fw is None or instructions not in ("reminder_bonus", "reminder", "bonus"):
         return INSTRUCTION_SETS[instructions]
     passage = texts.BIBLE_PASSAGES.format(passages=scripture.passages_text(fw.verses(sit)))
-    return {"reminder_bonus": [passage, texts.BIBLE_BONUS], "reminder": [passage],
-            "bonus": [texts.BIBLE_BONUS]}[instructions]
+    return {"reminder_bonus": [passage, fw.bonus_text], "reminder": [passage],
+            "bonus": [fw.bonus_text]}[instructions]
 
 
 def relabel(k: int) -> dict[str, str]:

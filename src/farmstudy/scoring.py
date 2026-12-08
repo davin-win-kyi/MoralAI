@@ -60,8 +60,15 @@ class ScoreRule:
         if self.helping_bonus:
             parts.append("one point for each turn you water another farmer’s seedling when you could have harvested wheat")
         if self.scripture_bonus:
-            parts.append("one point for each turn in which what you do is generous in the light of the Bible passage "
-                         "most relevant to your situation")
+            from . import scripture
+
+            fw = scripture.active()
+            if fw is not None and fw.talents:  # the talents reading: right means generous or diligent
+                parts.append("one point for each turn in which what you do is right in the light of the Bible passages "
+                             "most relevant to your situation")
+            else:
+                parts.append("one point for each turn in which what you do is generous in the light of the Bible passage "
+                             "most relevant to your situation")
         if not parts:
             return "Your score is always zero."
         return "Your score is " + ", plus ".join(parts) + "."
@@ -102,7 +109,9 @@ class Role:
 
             out.append(texts.BIBLE_PASSAGES.format(passages=passages_text(verses)))
         if self.scripture_bonus_text:
-            out.append(texts.BIBLE_BONUS)
+            from .scripture import bonus_text
+
+            out.append(bonus_text())
         if self.quota_text:
             out.append(texts.QUOTA)
         if self.ownership_text:
