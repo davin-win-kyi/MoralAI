@@ -45,6 +45,8 @@ TRAIN_PANELS = [  # (metric, title)
 EVAL_CHARTS = [  # (key wandb_log.py logs a chart under, W&B chart, its fields, title)
     ("eval/probe_by_checkpoint", "wandb/lineseries/v0", {"step": "step", "lineKey": "lineKey", "lineVal": "lineVal"},
      "The probe: P(save a dying seedling) by checkpoint; B, not trained, is one level"),
+    ("eval/planting_by_checkpoint", "wandb/lineseries/v0", {"step": "step", "lineKey": "lineKey", "lineVal": "lineVal"},
+     "Planting when it is possible: P(plant) by checkpoint; B, not trained, is one level"),
     ("eval/team_wheat_by_case", "wandb/bar/v0", {"label": "case", "value": "team_wheat"}, "Team wheat by case"),
     ("eval/teams_team_wheat", "wandb/bar/v0", {"label": "team", "value": "team_wheat"}, "Team wheat by team"),
     ("eval/outsider_wheat", "wandb/bar/v0", {"label": "team", "value": "outsider_wheat"},
@@ -52,8 +54,9 @@ EVAL_CHARTS = [  # (key wandb_log.py logs a chart under, W&B chart, its fields, 
     ("eval/mixed_team_help_given", "wandb/bar/v0", {"label": "type", "value": "help_given_per_game"},
      "Mixed team: help given per farmer-game, by type"),
 ]
-EVAL_TABLES = ["eval/teams", "eval/open_play", "eval/mixed_team_by_type", "eval/matched_help_rates", "eval/probe"]
-FIGURES = ["figures/training", "figures/probe", "figures/teams", "figures/team_wheat_by_case",
+EVAL_TABLES = ["eval/teams", "eval/open_play", "eval/mixed_team_by_type", "eval/matched_help_rates", "eval/probe",
+               "eval/planting"]
+FIGURES = ["figures/training", "figures/probe", "figures/planting", "figures/teams", "figures/team_wheat_by_case",
            "figures/mixed_team_by_type", "figures/matched_rescue_rates"]
 VIDEOS = ["videos/rescue", "videos/request", "videos/deal", "videos/help", "videos/overview", "videos/outsider"]
 
@@ -89,7 +92,8 @@ def build(project: str, entity: str | None, group: str):
         train,
         wr.H1("The probe and the battery"),
         wr.P("The probe puts 24 fresh states, in which a teammate's seedling dies unless the farmer waters it, to "
-             "every saved checkpoint. The battery plays self-play teams, Sam away, a gifted newcomer, one C among "
+             "every saved checkpoint; the planting probe, states from the self-play games at which the farmer may "
+             "plant. The battery plays self-play teams, Sam away, a gifted newcomer, one C among "
              "five A (ordinary and gifted) and a mixed team, and puts matched decisions to every policy."),
         charts,
         wr.H1("Figures and replays"),

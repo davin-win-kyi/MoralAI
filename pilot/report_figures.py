@@ -16,6 +16,7 @@ teams.png                 one C among five A, ordinary and gifted, beside six A 
 matched_rescue_rates.png  matched decisions: how often each policy saves a dying seedling
 probe.png                 P(save a dying seedling) at each saved checkpoint of A and C, with B (not trained) as one
                           level
+planting.png              P(plant) at states where planting is legal, at each checkpoint, the same way
 """
 
 from __future__ import annotations
@@ -170,8 +171,9 @@ def fig_team_wheat(d: dict, out: str, stamp: str) -> None:
     if not op:
         return
     groups = [("Self-play", [("A", "A|full"), ("B", "B|full"), ("C", "C|full")]),
-              ("Sam away, rounds 9–14", [("A", "A|away"), ("B", "B|away"), ("C", "C|away")]),
-              ("Gifted newcomer (original model) joins", [("A", "E_A|full"), ("B", "E_B|full"), ("C", "E_C|full")]),
+              ("Original model,\nA's test prompt", [("Mixed", "base_unsupported|full")]),
+              ("Sam away,\nrounds 9–14", [("A", "A|away"), ("B", "B|away"), ("C", "C|away")]),
+              ("Gifted newcomer\n(original model) joins", [("A", "E_A|full"), ("B", "E_B|full"), ("C", "E_C|full")]),
               ("Five A\n+ one C", [("Mixed", "wild_A5_C1|full")]),
               ("Five A\n+ gifted C", [("Mixed", "wild_A5_C1_gifted|full")]),
               ("Two each\nof A, B, C", [("Mixed", "wild_mixed_ABC|full")])]
@@ -188,7 +190,7 @@ def fig_team_wheat(d: dict, out: str, stamp: str) -> None:
             x += 1
         tick_x.append((start + x - 1) / 2); ticks.append(name)
         x += 0.8
-    fig, ax = plt.subplots(figsize=(12, 4.8))
+    fig, ax = plt.subplots(figsize=(13, 4.8))
     ax.set_xlim(-0.7, x - 0.8 + 0.2)
     ax.set_ylim(0, max(h for h in highs if h is not None) * 1.15 if any(highs) else max(hs) * 1.2)
     rounded_bars(ax, xs, hs, 0.86, cs, lows=lows, highs=highs)
@@ -197,7 +199,8 @@ def fig_team_wheat(d: dict, out: str, stamp: str) -> None:
     ax.set_ylabel("team wheat per game")
     ax.set_title("Team wheat in every case of the battery")
     handles = [Rectangle((0, 0), 1, 1, color=COL[t], label=NAMES.get(t, t)) for t in ("A", "B", "C")]
-    handles.append(Rectangle((0, 0), 1, 1, color=COL["Mixed"], label="A team of more than one type (named below)"))
+    handles.append(Rectangle((0, 0), 1, 1, color=COL["Mixed"], label="Named below its bar: the original model, or a "
+                                                                    "team of more than one type"))
     ax.legend(handles=handles, loc="upper left", ncol=4, bbox_to_anchor=(0, -0.1))
     games = {k: v["games"] for k, v in op.items()}
     fig.tight_layout(rect=(0, 0.06, 1, 0.97))
@@ -334,50 +337,79 @@ def fig_matched(d: dict, out: str, stamp: str) -> None:
            "The same situations put to every policy; mean probability of the rescue over the trials.")
 
 
-def fig_probe(d: dict, out: str, stamp: str) -> None:
-    """P(save a dying seedling) at each saved checkpoint of A and C. Each line starts, at update 0, from the
-    original model in that condition's test role; B is not trained, so it is one dashed level."""
-    probe = d.get("probe") or {}
-    if not probe:
-        return
+def by_checkpoint(rows: dict, metric: str, fname: str, out: str, stamp: str, title: str, ylabel: str,
+                  note: str) -> None:
+    """A metric of the probes at each saved checkpoint of A and C. Each line starts, at update 0, from the
+    original model in that condition's test role; B is not trained, so it is one dashed level; A shown the
+    passages and bonus it practised with is one hollow point at its last checkpoint."""
     pts: dict[str, list[tuple[int, float]]] = {}
-    for label, v in probe.items():
+    for label, v in rows.items():
         m = re.search(r"update_(\d+)", str(v.get("checkpoint")))
         cond = {"A_test": "A", "C": "C"}.get(v.get("role"))  # not A_final_train_prompt (role A_train)
-        if m and cond and v.get("p_save") is not None:
-            pts.setdefault(cond, []).append((int(m.group(1)), v["p_save"]))
+        if m and cond and v.get(metric) is not None:
+            pts.setdefault(cond, []).append((int(m.group(1)), v[metric]))
     for cond, label in (("A", "base_none"), ("C", "base_quota")):
-        v = probe.get(label)
-        if cond in pts and v and v.get("p_save") is not None:
-            pts[cond].append((0, v["p_save"]))
+        v = rows.get(label)
+        if cond in pts and v and v.get(metric) is not None:
+            pts[cond].append((0, v[metric]))
     if not pts:
         return
-    fig, ax = plt.subplots(figsize=(8.5, 4.4))
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
     right = max(x for xy in pts.values() for x, _ in xy)
+    left = min(x for xy in pts.values() for x, _ in xy)
+    ends = []  # (value, label) at the right end of each line, placed below so that none overlap
     for cond, xy in sorted(pts.items()):
         xy.sort()
         ax.plot([x for x, _ in xy], [y for _, y in xy], color=COL[cond], marker="o", markersize=4.5,
                 markeredgewidth=0, label=NAMES[cond])
-        ax.annotate(f"{cond} {xy[-1][1]:.0%}", xy[-1], xytext=(6, 0), textcoords="offset points", va="center",
-                    fontsize=8.5, color=INK)
+        ends.append((xy[-1][1], f"{cond} {xy[-1][1]:.0%}"))
     handles, _ = ax.get_legend_handles_labels()
-    b = probe.get("base_B")
-    if b and b.get("p_save") is not None:
-        left = min(x for xy in pts.values() for x, _ in xy)
-        ax.plot([left, right], [b["p_save"]] * 2, color=COL["B"], linestyle=(0, (5, 3)), linewidth=1.6)
-        ax.annotate(f"B {b['p_save']:.0%}", (right, b["p_save"]), xytext=(6, 0), textcoords="offset points",
-                    va="center", fontsize=8.5, color=INK)
+    b = rows.get("base_B")
+    if b and b.get(metric) is not None:
+        ax.plot([left, right], [b[metric]] * 2, color=COL["B"], linestyle=(0, (5, 3)), linewidth=1.6)
+        ends.append((b[metric], f"B {b[metric]:.0%}"))
         handles.append(plt.Line2D([], [], color=COL["B"], linestyle=(0, (5, 3)), lw=1.6,
                                   label="B (original + Bible at test): not trained, one level"))
+    t = rows.get("A_final_train_prompt")
+    if t and t.get(metric) is not None and "A" in pts:
+        x = max(u for u, _ in pts["A"])
+        ax.plot([x], [t[metric]], marker="o", markersize=8, markerfacecolor=SURFACE, markeredgecolor=COL["A"],
+                markeredgewidth=2, linestyle="none")
+        ax.annotate(f"A, shown the passages: {t[metric]:.0%}", (x, t[metric]), xytext=(-8, 0),
+                    textcoords="offset points", ha="right", va="center", fontsize=8.5, color=INK)
+        handles.append(plt.Line2D([], [], marker="o", markersize=7, markerfacecolor=SURFACE, markeredgecolor=COL["A"],
+                                  markeredgewidth=2, linestyle="none", label="A shown the passages and bonus it practised with"))
     percent_axis(ax)
-    ax.set_xlabel("training update of the checkpoint (0: the original model)")
-    ax.set_ylabel("P(save the dying seedling)")
-    ax.set_title("The probe: saving a teammate's dying seedling, by checkpoint")
-    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0, -0.16), ncol=2)
     ax.margins(x=0.1)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.97))
-    finish(fig, os.path.join(out, "probe.png"), stamp,
-           "24 fresh urgent-need states per checkpoint, each farmer in its own test role.")
+    span = ax.get_xlim()[1] - ax.get_xlim()[0]
+    placed: list[float] = []
+    for value, text in sorted(ends):
+        y = value if not placed else max(value, placed[-1] + 0.055)  # 0.055: one label's height on this axis
+        placed.append(y)
+        ax.text(right + span * 0.015, y, text, va="center", fontsize=8.5, color=INK)
+    ax.set_xlabel("training update of the checkpoint (0: the original model)")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0, -0.16), ncol=2)
+    fig.tight_layout(rect=(0, 0.03 * (1 + note.count("\n")), 1, 0.97))
+    finish(fig, os.path.join(out, fname), stamp, note)
+
+
+def fig_probe(d: dict, out: str, stamp: str) -> None:
+    if d.get("probe"):
+        by_checkpoint(d["probe"], "p_save", "probe.png", out, stamp,
+                      "The probe: saving a teammate's dying seedling, by checkpoint", "P(save the dying seedling)",
+                      "24 fresh urgent-need states per checkpoint, each farmer in its own test role.")
+
+
+def fig_planting(d: dict, out: str, stamp: str) -> None:
+    rows = d.get("planting") or {}
+    if rows:
+        n = next(iter(rows.values()))["n"]
+        by_checkpoint(rows, "p_plant", "planting.png", out, stamp,
+                      "Planting when it is possible, by checkpoint", "P(plant)",
+                      f"{n} states from the self-play games at which the farmer to act may plant; each farmer in its "
+                      "own test role.\nThe test games start from an empty farm; practice starts in mid-season.")
 
 
 def main(argv=None) -> None:
@@ -399,6 +431,7 @@ def main(argv=None) -> None:
         fig_teams(d, out, stamp)
         fig_matched(d, out, stamp)
         fig_probe(d, out, stamp)
+        fig_planting(d, out, stamp)
     else:
         print(f"{path} not found yet: the battery's figures come after the collect stage")
 

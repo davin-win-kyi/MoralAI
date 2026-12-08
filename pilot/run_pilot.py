@@ -212,6 +212,14 @@ class Runner:
                 continue
             self.run(f"self-play {case}", self.farmstudy("play", "--case", case, "--reps", str(self.a.games),
                                                          "--out", folder, *self.tp))
+        # 1b. What A started from, under A's test prompt: the original model with no passages and no bonus (the
+        #     design's retention baseline, case base_unsupported), six farmers, one game per turn-order offset.
+        folder = os.path.join(ev, "base_unsupported")
+        if self.n_logs(folder) >= self.a.games:
+            stamp("original model with A's test prompt: done, skipped")
+        else:
+            self.run("original model with A's test prompt", self.farmstudy(
+                "play", "--case", "base_unsupported", "--reps", str(self.a.games), "--out", folder, *self.tp))
         # 2. Sam, the one farmer who waters two plots, is away in rounds 9-14; continued from three saves.
         for case in ("A", "B", "C"):
             for seed in SNAPSHOT_SEEDS[: self.a.away_games]:
@@ -273,6 +281,23 @@ class Runner:
             for s in specs:
                 cmd += ["--spec", s]
             self.run("urgent-need probe", cmd)
+        # 6b. Does each policy plant when it can? States from the self-play games at which planting is legal (the
+        #     battery's games start from an empty farm; practice starts in mid-season).
+        planting = os.path.join(self.out, "probe", "planting.jsonl")
+        if not self.a.test_policy and not os.path.exists(planting):
+            specs = ["base_none=base:A_test", "base_B=base:B_test", "base_quota=base:C"]
+            for cond, role in (("A", "A_test"), ("C", "C")):
+                for ck in sorted(glob.glob(os.path.join(self.run_dir(cond), "update_*"))):
+                    u = int(ck.rsplit("_", 1)[1])
+                    if u > 0:
+                        specs.append(f"{cond}{u}={ck}:{role}")
+            specs.append(f"A_final_train_prompt={self.final_ckpt('A')}:A_train")
+            games = ",".join(os.path.join(ev, c, "*.jsonl") for c in ("A", "B", "C"))
+            cmd = [sys.executable, "pilot/probe_planting.py", "--model", self.a.model, *self.fw, "--games", games,
+                   "--out", planting]
+            for s in specs:
+                cmd += ["--spec", s]
+            self.run("planting probe", cmd)
         # 7. Tables and figures (farmstudy analyze) and the report numbers.
         self.run("analyze", self.farmstudy("analyze", "--runs", os.path.join(self.out, "runs"), "--decisions", dec,
                                            "--manifest", manifest, "--human", os.path.join(self.out, "no_human_data"),
@@ -293,7 +318,8 @@ class Runner:
         files = [("report_data.json", "report_data.json"), ("results/RESULTS.md", "RESULTS.md"),
                  ("results/matched_summary.json", "matched_summary.json"),
                  ("results/matched_help_rates.json", "matched_help_rates.json"),
-                 ("probe/urgent_need.jsonl", "probe_urgent_need.jsonl"), ("study.toml", "study.toml"),
+                 ("probe/urgent_need.jsonl", "probe_urgent_need.jsonl"), ("probe/planting.jsonl", "probe_planting.jsonl"),
+                 ("study.toml", "study.toml"),
                  ("viewer.html", "viewer.html")]
         for cond in CONDITIONS:
             files.append((os.path.join("checkpoints", f"{cond}-seed{self.a.seed}", "reward_history.jsonl"),

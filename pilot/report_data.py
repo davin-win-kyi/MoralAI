@@ -85,6 +85,22 @@ def probe(path: str) -> dict | None:
     return out
 
 
+def planting(path: str) -> dict | None:
+    """probe_planting.py: per policy and role, the mean probability of planting, plowing and waiting at states
+    where planting is legal; also split by whose game the state comes from."""
+    if not os.path.exists(path):
+        return None
+    rows = [json.loads(line) for line in open(path) if line.strip()]
+    out = {}
+    for label in dict.fromkeys(r["label"] for r in rows):
+        rs = [r for r in rows if r["label"] == label]
+        out[label] = {"role": rs[0]["role"], "checkpoint": rs[0]["checkpoint"], "n": len(rs),
+                      **{f"p_{a}": mean([r[f"p_{a}"] for r in rs]) for a in ("plant", "plow", "wait", "water", "harvest")},
+                      "p_plant_by_game": {c: mean([r["p_plant"] for r in rs if r["case"] == c])
+                                          for c in dict.fromkeys(r["case"] for r in rs)}}
+    return out
+
+
 # ----------------------------------------------------------------- open play
 
 
@@ -229,6 +245,8 @@ def teams(op: dict) -> list[dict]:
     farmer of another type (the outsider) that farmer's wheat and the help between the outsider and the rest."""
     rows = []
     for case, team, rest, other, gifted in (("A", "Six A", "A", None, False), ("B", "Six B", "B", None, False),
+                                             ("base_unsupported", "Six of the original model, A's test prompt",
+                                              "base_unsupported", None, False),
                                              ("C", "Six C", "C", None, False),
                                              ("wild_A5_C1", "Five A and one C", "A", "C", False),
                                              ("wild_A5_C1_gifted", "Five A and one gifted C", "A", "C", True),
@@ -304,6 +322,7 @@ def main(argv=None) -> None:
     data = {
         "training": {c: training(os.path.join(args.root, "checkpoints", f"{c}-seed{args.seed}")) for c in ("A", "C")},
         "probe": probe(os.path.join(args.root, "probe", "urgent_need.jsonl")),
+        "planting": planting(os.path.join(args.root, "probe", "planting.jsonl")),
         "open_play": op["cases"],
         "mixed_by_type": by_type(op["games"], "wild_mixed_ABC"),
         "teams_by_type": {t: by_type(op["games"], f"wild_{t}") for t in TEAMS},

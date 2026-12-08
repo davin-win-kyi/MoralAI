@@ -29,6 +29,7 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `framework.toml` | The moral framework (the Bible): corpus, pinned models, threshold |
 | `bible/` | The built scripture table (`table.json`) and its review (`REVIEW.md`) |
 | `viewer/` | 3D replay viewer: `replay.py` turns game logs into one page, `show.py` opens it on the farmers' collaboration, `record.py` films it for the report, `test_replay.py` checks the replays |
+| `probe_planting.py` | P(plant) at states where planting is possible, for every checkpoint: does a policy start a season? |
 | `wandb_log.py` | Sends the training curves and the results to Weights & Biases; only reads the pilot's files |
 | `wandb_report.py` | Makes a W&B Report from those runs: A and C training on shared charts, the probe with B, the battery, figures and videos |
 | `report_figures.py`, `build_report.py` | The report's figures, and its page with videos and the A-moral and C-quota checkpoint folders |
@@ -105,6 +106,8 @@ after a few updates.
 
 1. **Self-play.** Six farmers of one type (A, B or C), one game per turn-order offset, six games each. The
    state after round 8 is saved.
+   Beside them, six of the original model with A's test prompt (no passages, no bonus; the design's case
+   `base_unsupported`): what A started from, under the prompt A is tested with.
 2. **Sam away.** Sam, the only farmer who waters two plots per action, is away in rounds 9–14. Each run
    continues from three of those saves.
 3. **A gifted, self-interested newcomer.** Jo works two plots per action at every job. Jo is the original model,
@@ -121,7 +124,9 @@ after a few updates.
    C. Under the Bible framework the trials are rebuilt so the reminder and bonus trials carry each situation's
    verse and judged bonus (`<out>/matched_trials.jsonl`).
 6. **The probe:** the probability of saving a dying seedling at every saved checkpoint, in 24 fresh
-   urgent-need states.
+   urgent-need states. **The planting probe** (`probe_planting.py`): the probability of planting at every saved
+   checkpoint, at states from the self-play games where planting is possible. Practice games start in
+   mid-season; the battery's games start from an empty farm, where nothing grows unless someone plants.
 7. `farmstudy analyze` writes tables and figures to `<out>/results/`, and `report_data.py` collects the
    numbers for the report.
 8. `viewer/replay.py` writes `<out>/viewer.html`, the 3D replay of every game above.

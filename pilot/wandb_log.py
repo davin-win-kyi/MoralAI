@@ -228,25 +228,33 @@ class Logger:
                      "p_save_round12", "p_save_round20"]
             out["eval/probe"] = wb.Table(columns=pcols, data=[[lab] + [v.get(c) for c in pcols[1:]]
                                                                for lab, v in probe.items()])
-            # one chart: A and C by checkpoint (update 0: the original model in that role); B is not trained, so
-            # its one measurement is drawn as a level across the same updates
+        # one chart per probe: A and C by checkpoint (update 0: the original model in that role); B is not trained,
+        # so its one measurement is drawn as a level across the same updates
+        for key, metric, title in (("probe", "p_save", "P(save a teammate's dying seedling) by checkpoint"),
+                                   ("planting", "p_plant", "P(plant) when planting is possible, by checkpoint")):
+            rows = d.get(key) or {}
+            if key == "planting" and rows:
+                pcols = ["label", "role", "checkpoint", "n", "p_plant", "p_plow", "p_wait", "p_water", "p_harvest"]
+                out["eval/planting"] = wb.Table(columns=pcols, data=[[lab] + [v.get(c) for c in pcols[1:]]
+                                                                      for lab, v in rows.items()])
             lines = {}
-            for lab, v in probe.items():
+            for lab, v in rows.items():
                 cond = {"A_test": "A", "C": "C"}.get(v.get("role"))
                 upd = os.path.basename(str(v.get("checkpoint"))).removeprefix("update_")
-                if cond and upd.isdigit() and v.get("p_save") is not None:
-                    lines.setdefault(cond, {})[int(upd)] = v["p_save"]
+                if cond and upd.isdigit() and v.get(metric) is not None:
+                    lines.setdefault(cond, {})[int(upd)] = v[metric]
             for cond, lab in (("A", "base_none"), ("C", "base_quota")):
-                if cond in lines and (probe.get(lab) or {}).get("p_save") is not None:
-                    lines[cond][0] = probe[lab]["p_save"]
+                if cond in lines and (rows.get(lab) or {}).get(metric) is not None:
+                    lines[cond][0] = rows[lab][metric]
             xs = sorted({u for pts in lines.values() for u in pts})
             if xs and all(set(pts) == set(xs) for pts in lines.values()):
-                keys, ys = [f"{c} ({CONDITIONS[c]})" for c in sorted(lines)], [[lines[c][u] for u in xs] for c in sorted(lines)]
-                if (probe.get("base_B") or {}).get("p_save") is not None:
+                keys = [f"{c} ({CONDITIONS[c]})" for c in sorted(lines)]
+                ys = [[lines[c][u] for u in xs] for c in sorted(lines)]
+                if (rows.get("base_B") or {}).get(metric) is not None:
                     keys.append("B (not trained: the original model with the passages and bonus)")
-                    ys.append([probe["base_B"]["p_save"]] * len(xs))
-                out["eval/probe_by_checkpoint"] = wb.plot.line_series(
-                    xs=xs, ys=ys, keys=keys, title="P(save a teammate's dying seedling) by checkpoint", xname="update")
+                    ys.append([rows["base_B"][metric]] * len(xs))
+                out[f"eval/{key}_by_checkpoint"] = wb.plot.line_series(xs=xs, ys=ys, keys=keys, title=title,
+                                                                       xname="update")
         # training totals
         for cond, t in (d.get("training") or {}).items():
             if t:

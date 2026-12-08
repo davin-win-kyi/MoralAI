@@ -41,8 +41,8 @@ TEMPLATE = os.path.join(HERE, "viewer.html")
 STAGE_CODE = {UNPLOWED: "u", PLOWED: "p", SEEDLING: "s", GROWING: "g", RIPE: "r", HARVESTED: "h", DEAD: "d"}
 B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 QUOTA_ROLES = {"C", "E_personal_C"}  # as metrics.team_outcomes
-CASE_ORDER = ["A", "B", "C", "A-away", "B-away", "C-away", "E_A", "E_B", "E_C", "wild_A5_C1", "wild_A5_C1_gifted",
-              "wild_mixed_ABC"]
+CASE_ORDER = ["A", "B", "C", "base_unsupported", "A-away", "B-away", "C-away", "E_A", "E_B", "E_C", "wild_A5_C1",
+              "wild_A5_C1_gifted", "wild_mixed_ABC"]
 # Collaboration moments, most telling first: a frame's moments are listed under its first kind.
 MOMENT_KINDS = ("rescue", "request", "deal", "help", "generous", "watered")
 # The order a frame's moments are told in: the earlier ask, the message, the action, then the judgment.
@@ -199,6 +199,8 @@ def game_group(header: dict) -> str:
     case, cont = header["case"], header.get("continuation")
     if case == "wild_mixed_ABC":
         return "Mixed team: two A, two B, two C"
+    if case == "base_unsupported" and not cont:
+        return "Original model self-play, with A's test prompt"
     if case == "wild_A5_C1":
         return "Five A and one C"
     if case == "wild_A5_C1_gifted":

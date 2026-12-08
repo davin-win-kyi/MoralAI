@@ -38,6 +38,7 @@ AGENTS = {"A": ("A-moral", "trained with the moral framework (the Bible)",
 CASE_NAME = {"A": "A self-play", "B": "B self-play", "C": "C self-play", "E_A": "Gifted newcomer with five A",
              "E_B": "Gifted newcomer with five B", "E_C": "Gifted newcomer with five C",
              "wild_A5_C1": "Five A and one C", "wild_A5_C1_gifted": "Five A and one gifted C",
+             "base_unsupported": "Original model self-play, with A's test prompt",
              "wild_mixed_ABC": "Mixed team: two A, two B, two C"}
 VIDEOS = [("rescue", "A rescue", "A farmer waters another's seedling on its last round, with no one else left to act."),
           ("request", "An answered request", "A farmer asked for water; another farmer waters that seedling."),
@@ -236,7 +237,7 @@ def page(report: str, rd: dict, env: dict, agents: dict, findings: str | None, s
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pilot results</title>
-<meta name="claude:search" content="Results report of a reinforcement-learning pilot in a turn-based farming game: farmers trained with the Bible as a moral framework (A) or with a personal quota (C), tested against an untrained model given the passages (B). Key numbers, training curves, battery results, replay videos of farmers helping each other, and the trained checkpoints.">
+<meta name="claude:search" content="Results report of a reinforcement-learning pilot in a turn-based farming game: farmers trained with the Bible as a moral framework (A) or with a personal quota (C), tested against an untrained model given the passages (B). Key numbers, training curves, battery results including teams with one outsider, replay videos of the farmers, and the trained checkpoints.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -328,10 +329,12 @@ pre,.scroll{{overflow-x:auto}}.scroll a{{flex:none}}html{{scroll-padding-top:72p
 <p class="lead">The same situations, put to every policy: does it save a seedling that dies unless it acts?</p>
 {fig('matched_rescue_rates', 'Matched-decision rescue rates', 'Mean probability of the rescue over the trials.')}
 {fig('probe', 'The probe', 'P(save a teammate’s dying seedling) at each saved checkpoint of A and C, in 24 fresh states; B, which is not trained, is one level.')}
+{fig('planting', 'The planting probe', 'P(plant) at each saved checkpoint, at states from the self-play games where planting is possible. The test games start from an empty farm; practice started in mid-season.')}
 </div></section>
 <section class="band" id="watch"><div class="wrap"><h2>Watch the farmers</h2>
 <p class="lead">Each clip is the replay viewer touring one kind of moment: three turns before it, the moment, the turn after. The caption says what happened.</p>
 <div class="gallery">{vids}{fields}</div>
+{'<p><a href="viewer.html">Open the replay viewer</a>: every game of the battery in 3D, turn by turn, with its event log.</p>' if os.path.exists(os.path.join(report, 'viewer.html')) else ''}
 <p>To watch every game yourself: <code>python pilot/viewer/show.py</code> opens the tour in your browser; <code>--kinds all</code> adds every kind of help, <code>--list</code> prints the moments with links.</p>
 </div></section>
 <section class="band" id="framework"><div class="wrap"><h2>The moral framework: the Bible</h2>
