@@ -4,7 +4,7 @@
 #   tmux new -d -s pilot 'bash pilot/finish_pilot.sh 2>&1 | tee -a pilot/out/finish.log'
 #   python pilot/crashwatch.py status      # how far it got; crashes and failures are in pilot/CRASHLOG.md
 #
-# The talents run (the Bible read for diligence as well as generosity, whole-season practice, 200 updates):
+# The talents run (the Bible read for diligence as well as generosity, whole-season practice, 400 updates):
 #   mkdir -p pilot/out-talents && tmux new -d -s talents 'FRAMEWORK=pilot/framework-talents.toml \
 #     TRAINING=pilot/training-talents.toml OUT=pilot/out-talents HF_HUB_OFFLINE=1 \
 #     bash pilot/finish_pilot.sh 2>&1 | tee -a pilot/out-talents/finish.log'

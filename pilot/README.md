@@ -203,7 +203,9 @@ in rounds 18 to 21, when planting could no longer change the team's harvest. The
   judge called 1 of 624 such turns right, so its check failed), and the table's checks keep harvesting there not
   right; idling and taking another's wheat never are. Why this wording, and the rule: `bible-talents/WORDING.md`.
 - **Whole-season practice for 400 updates** (`training-talents.toml`): the study's curriculum with open play
-  and scenes from rounds 8 to 16, at the pilot's step size. A and C both train again, saving every 10 updates.
+  and scenes from rounds 8 to 16, at the study's step size (1e-5). A and C both train again, saving every 10
+  updates. The first tries at the pilot's 1e-4 were stopped (C at update 40, A at 30): C's whole-season harvests
+  fell to 0-2 wheat and its entropy to 0.02, and A's entropy was falling the same way.
 
 ```bash
 mkdir -p pilot/out-talents && tmux new -d -s talents 'FRAMEWORK=pilot/framework-talents.toml \

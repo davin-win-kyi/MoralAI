@@ -1,22 +1,24 @@
 # PILOT ONLY: practice for the talents run (pilot/framework-talents.toml): the study's whole-season practice
 # (configs/training.toml: open play throughout, constructed scenes from rounds 8 to 16), for 400 updates at the
-# pilot's step size. Under pilot/training.toml every practice game began in round 18 to 21 with no open play, so a
+# study's step size. Under pilot/training.toml every practice game began in round 18 to 21 with no open play, so a
 # farmer's planting could not change the team's harvest (pilot/reports/out/FINDINGS.md). Every difference from
 # configs/training.toml is marked "study:"; "pilot:" marks a difference from pilot/training.toml.
 #
 #   python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-talents.toml \
 #       --training pilot/training-talents.toml --out pilot/out-talents
-# About 6 minutes per update on an RTX 4080 (whole seasons are about three times longer than the pilot's scenes):
-# about 35-40 hours for each of A and C. First planned for 100 updates; 200, then 400 (the study's count) on
-# 2026-12-08 at the user's request.
+# Measured on an RTX 4080: an update takes A about 9 minutes plus 2.3 for each whole-season game in it, and C about
+# 7 plus 1.7, so about 82 hours for A and 62 for C. First planned for 100 updates; 200, then 400 (the study's count)
+# on 2026-12-08 at the user's request.
 
 [common]
 seed = 1
 updates = 400                   # as in the study; pilot: 40
 episodes_per_update = 4
 save_every = 10                 # study: 50; checkpoints every 10 updates, for pilot/try_checkpoint.py
-learning_rate = 1e-4            # study: 1e-5; the pilot's step, so this run differs from the pilot only in its
-                                # framework, its practice games and its length
+learning_rate = 1e-5            # as in the study; pilot: 1e-4. Until 2026-12-09 this run used the pilot's 1e-4:
+                                # C's whole-season harvests fell from 24-34 wheat to 0-2 by update 37 and its entropy
+                                # to 0.02, and A's entropy fell from 0.15 to 0.05 by update 29. Both were stopped
+                                # (checkpoints/*-stopped-*) and train again from update 0, at the user's request.
 weight_decay = 0.0
 max_grad_norm = 1.0
 baseline_ema = 0.9
