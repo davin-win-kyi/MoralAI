@@ -335,18 +335,25 @@ runs uploaded first; `--dry-run` builds it locally without W&B.
 
 ```bash
 python pilot/wandb_live_report.py --root pilot/out-talents      # once: a W&B Report that fills in as the runs log
+python pilot/wandb_live_report.py --root pilot/out-talents --update URL   # rebuild that report, same link
 tmux new -d -s talents-mail 'python pilot/progress_mail.py --root pilot/out-talents --follow 2>&1 | tee -a pilot/out-talents/progress-mail.log'
 ```
 
 `wandb_live_report.py` needs `wandb-workspaces`. While a run trains, install it in an environment of its own,
 not the training one. The report has A's curves first, then C's, both on shared charts, then the probe and the
-battery. The whole-season team wheat is its first chart, because a farm that stops planting shows there first.
+battery, with the progress notes below near the top. The whole-season team wheat is A's first chart, because a
+farm that stops planting shows there first.
 
 `progress_mail.py` reads the same files and sends:
 
-- a report every 50 updates of a run (`--every`);
+- a report every 10 updates of a run, at each checkpoint (`--every`, or `MAIL_EVERY` in `.env`, read at every
+  look), with one line for each update since the last;
 - a note when a run starts or finishes, and when the chain stops or is done;
-- a warning when whole-season team wheat over the last 10 updates falls under half its first 10.
+- a warning when the last three whole-season games each grew under 5 wheat, or whole-season team wheat over the
+  last 10 updates falls under half its first 10;
+- a note of your own with `--note SUBJECT TEXT`, while no `--follow` runs.
+
+Each note also goes into W&B as the table `progress_notes` of the run "<out>: progress mail", newest first.
 
 It sends them as W&B alerts. W&B emails those to the address on your W&B account if email alerts are on in your
 W&B user settings. It also emails `MAIL_TO` directly once `.env` has an SMTP account: `SMTP_HOST`, `SMTP_PORT`,
