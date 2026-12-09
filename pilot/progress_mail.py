@@ -374,7 +374,7 @@ def main(argv=None) -> None:
             group = os.path.basename(os.path.abspath(args.root).rstrip("/"))
             runs = [Run(os.path.abspath(args.root), c, args.seed) for c in CONDITIONS]
             body = "\n\n".join([args.note[1]] + [r.summary() for r in runs] + [links(args)])
-            sender.send(f"{group}: {args.note[0]}", body, short=body[:1000])
+            sender.send(f"{group}: {args.note[0]}", body, short="\n\n".join([args.note[1], links(args)]))
             save()
             return
         while True:
