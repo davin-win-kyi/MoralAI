@@ -27,6 +27,8 @@ what was lost and what to do.
 
 **What to do.** Fix what the message says, then: run the same command again (or `bash pilot/finish_pilot.sh`): finished stages are skipped. A training run cut off part way starts again from update 0; `--restart-unfinished` keeps the partial run beside it.
 
+**Cause, found by Claude.** A was stopped by hand with Ctrl-C at 02:23, just after its update-30 checkpoint, so that the talents run could train at the study's learning rate, 1e-5, at the user's request (commit f5a83e4). The chain was restarted six minutes later, but `--restart-unfinished` moves a run aside only after 10 minutes without a change, in case it is still training. Nothing was lost. The same command ran again at 02:34.
+
 ## 2026-12-08 14:53 · table-checks · failed (exit code 1)
 
 **What happened.** `table-checks` stopped with exit code 1.
