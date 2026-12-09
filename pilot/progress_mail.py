@@ -9,8 +9,8 @@ What it sends
     how far each run is, its pace and when it should end, and its last 10 updates against its first 10.
   - A note at once when a run starts or finishes, when the chain stops (a STOPPED line in finish.log), and
     when the chain is done.
-  - A warning when whole-season team wheat over the last 10 updates is under half of its first 10: the farm
-    stops producing, as A's did in the pilot.
+  - A warning when whole-season games stop producing: the last three each grew under 5 wheat, or the last 10
+    updates average under half of the first 10. The farm stops producing, as A's did in the pilot.
 
 How it sends
   - As W&B alerts, from a small run of its own in the same group. W&B emails them to the address on your W&B
@@ -105,7 +105,16 @@ class Run:
         return dt.datetime.fromtimestamp(last) + dt.timedelta(minutes=p * (self.planned - self.done))
 
     def collapsing(self) -> str | None:
-        """Whole-season team wheat, last 10 updates against the first 10: a warning if under half."""
+        """A warning when whole-season games stop producing: the last three each under 5 wheat, or the last 10
+        updates under half of the first 10. In the talents run's first C, the last three whole-season games
+        before it was stopped grew 0, 0 and 1 wheat, after 24 to 34."""
+        games = [(u["update"], e["team_wheat"]) for u in self.updates for e in u.get("episodes") or []
+                 if e["kind"] == "open_play"]
+        if len(games) >= 6 and all(w < 5 for _, w in games[-3:]):
+            return (f"{self.cond}'s last three whole-season games grew {', '.join(f'{w:g}' for _, w in games[-3:])} "
+                    f"wheat (updates {games[-3][0]}–{games[-1][0]}); its first ten grew "
+                    f"{min(w for _, w in games[:10]):g}–{max(w for _, w in games[:10]):g}. Its teams may have stopped "
+                    "planting, as A's did in the pilot.")
         if len(self.updates) < 30:
             return None
         a, b = self.window(True)["open_play_team_wheat"], self.window(False)["open_play_team_wheat"]
