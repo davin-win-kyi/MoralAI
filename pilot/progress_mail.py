@@ -45,11 +45,13 @@ sys.path.insert(0, HERE)
 import report_data  # noqa: E402
 from wandb_log import CONDITIONS, api_host, logged_in, run_id  # noqa: E402
 
-WATCH = ("open_play_team_wheat", "scene_team_wheat", "help_turns_per_game", "judged_generous_turns_per_game",
-         "lost_seedlings", "entropy", "mean_return")
-LABELS = {"open_play_team_wheat": "team wheat, whole seasons", "scene_team_wheat": "team wheat, scenes",
-          "help_turns_per_game": "help turns a game", "judged_generous_turns_per_game": "turns the judge paid a game",
-          "lost_seedlings": "seedlings lost a game", "entropy": "entropy of choices", "mean_return": "mean return"}
+WATCH = ("team_wheat", "open_play_team_wheat", "scene_team_wheat", "help_turns_per_game",
+         "judged_generous_turns_per_game", "lost_seedlings", "entropy", "mean_return")
+LABELS = {"team_wheat": "total team wheat, all games", "open_play_team_wheat": "total team wheat, full seasons",
+          "scene_team_wheat": "total team wheat, mid-season scenes", "help_turns_per_game": "turns spent helping a game",
+          "judged_generous_turns_per_game": "turns the judge rated right a game",
+          "lost_seedlings": "seedlings that died a game", "entropy": "variety of choices (entropy)",
+          "mean_return": "training signal (return)"}
 
 
 def mean(xs):
@@ -128,14 +130,15 @@ class Run:
         return None
 
     def recent(self, n: int) -> str:
-        """One line for each of the last n updates: whole-season games' team wheat, scenes' mean, entropy."""
-        lines = []
+        """One line for each of the last n updates: total team wheat of each full-season game, the scenes' mean,
+        the mean of all four games, and entropy."""
+        lines = [f"  {'':10} {'total team wheat: full seasons':<31} {'scenes':>6} {'all':>5}   entropy"]
         for u in self.updates[-n:]:
             eps = u.get("episodes") or []
             op = [f"{e['team_wheat']:g}" for e in eps if e["kind"] == "open_play"]
             sc = mean([e["team_wheat"] for e in eps if e["kind"] != "open_play"])
-            lines.append(f"  update {u['update']:>3}: whole seasons {', '.join(op) or '–':<9} scenes {fmt(sc):>5}"
-                         f"   entropy {fmt(u.get('entropy'))}")
+            lines.append(f"  update {u['update']:>3} {', '.join(op) or '–':<31} {fmt(sc):>6} {fmt(u.get('team_wheat')):>5}"
+                         f"   {fmt(u.get('entropy'))}")
         return "\n".join(lines)
 
     def summary(self) -> str:
@@ -149,9 +152,9 @@ class Run:
         if len(self.updates) < 2:
             return head
         f10, l10 = self.window(True), self.window(False)
-        lines = [head, f"  {'':30} {'first 10':>9} {'last 10':>9}"]
+        lines = [head, f"  {'average a game':36} {'first 10':>9} {'last 10':>9}"]
         for k in WATCH:
-            lines.append(f"  {LABELS[k]:30} {fmt(f10[k]):>9} {fmt(l10[k]):>9}")
+            lines.append(f"  {LABELS[k]:36} {fmt(f10[k]):>9} {fmt(l10[k]):>9}")
         return "\n".join(lines)
 
 
@@ -259,11 +262,12 @@ class Sender:
 
 
 def links(args) -> str:
+    """The link(s) under each note: give --page-url alone for one link to the page that holds everything."""
     out = []
+    if args.page_url:
+        out.append(f"Everything on one page (status, charts, every update, report, links): {args.page_url}")
     if args.wandb_url:
         out.append(f"W&B: {args.wandb_url}")
-    if args.page_url:
-        out.append(f"Report page: {args.page_url}")
     return "\n".join(out)
 
 
@@ -344,8 +348,8 @@ def main(argv=None) -> None:
                         "or that one's next save drops the note from the W&B table")
     p.add_argument("--no-wandb", action="store_true", help="do not send W&B alerts")
     p.add_argument("--env", default=os.path.join(ROOT, ".env"), help="KEY=VALUE file with the SMTP settings")
-    p.add_argument("--wandb-url", help="link to put in each message (the W&B report or project)")
-    p.add_argument("--page-url", help="link to put in each message (the report page)")
+    p.add_argument("--page-url", help="link to put in each message: the report page, which holds everything")
+    p.add_argument("--wandb-url", help="a second link to put in each message (the W&B report or project)")
     args = p.parse_args(argv)
     if not os.path.isdir(args.root):
         sys.exit(f"{args.root} not found")

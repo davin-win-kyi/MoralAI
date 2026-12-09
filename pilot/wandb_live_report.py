@@ -21,27 +21,35 @@ from __future__ import annotations
 import argparse
 import os
 
-TRAIN = [  # (metric, title)
-    ("train/open_play_team_wheat", "Team wheat in whole-season games: does the farm keep planting?"),
-    ("train/scene_team_wheat", "Team wheat in scenes, which start in rounds 8–16"),
-    ("train/help_turns_per_game", "Help turns per game"),
-    ("train/judged_generous_turns_per_game", "Turns the judge paid per game (A only)"),
-    ("train/lost_seedlings", "Seedlings lost per game"),
-    ("train/mean_return", "Return: each agent's own score"),
-    ("train/entropy", "Entropy of choices"),
-    ("train/seconds_per_update", "Seconds per update"),
-    ("checkpoint/param_delta_l2_from_start", "How far the adapter has moved from the start"),
+TRAIN = [  # (metric, title, y-axis title, y range): titles a first-time viewer can read
+    ("train/team_wheat", "Total wheat harvested by the team, per game (all games)", "wheat (48 at most)", (0, 48)),
+    ("train/open_play_team_wheat", "Total wheat harvested by the team, full-season games", "wheat (48 at most)",
+     (0, 48)),
+    ("train/scene_team_wheat", "Total wheat harvested by the team, mid-season scenes", "wheat (48 at most)", (0, 48)),
+    ("train/help_turns_per_game", "Turns spent helping another farmer, per game", "turns", None),
+    ("train/lost_seedlings", "Seedlings that died unwatered, per game", "seedlings", None),
+    ("train/judged_generous_turns_per_game", "Turns the judge rated right, per game (A's bonus)", "turns", None),
+    ("train/mean_trainee_score", "Each trained farmer's own score, per game", "score", None),
+    ("train/entropy", "Variety of choices (entropy; 0 = always the same move)", "entropy", None),
+    ("train/mean_return", "Training signal: average reward still to come", "return", None),
+    ("train/seconds_per_update", "Seconds per training update", "seconds", None),
+    ("checkpoint/param_delta_l2_from_start", "How far training has moved the model from the start",
+     "distance (L2)", None),
 ]
-BOTH = ["train/open_play_team_wheat", "train/help_turns_per_game", "train/lost_seedlings", "train/entropy"]
+TITLE = {k: t for k, t, _, _ in TRAIN}
+BOTH = ["train/team_wheat", "train/open_play_team_wheat", "train/help_turns_per_game", "train/lost_seedlings",
+        "train/entropy"]
+X_TITLE = "training update (4 practice games each)"
+PAGE = "https://claude.ai/artifact/6NZWQGu2WZ7oyhPjWSNer8"  # the report page: overview, live status, videos, links
 EVAL_CHARTS = [  # as pilot/wandb_report.py: (key pilot/wandb_log.py logs a chart under, W&B chart, fields, title)
     ("eval/planting_by_checkpoint", "wandb/lineseries/v0", {"step": "step", "lineKey": "lineKey", "lineVal": "lineVal"},
-     "Planting when it is possible: P(plant) by checkpoint"),
+     "How often a farmer plants when it could, by checkpoint"),
     ("eval/probe_by_checkpoint", "wandb/lineseries/v0", {"step": "step", "lineKey": "lineKey", "lineVal": "lineVal"},
-     "The probe: P(save a dying seedling) by checkpoint"),
-    ("eval/team_wheat_by_case", "wandb/bar/v0", {"label": "case", "value": "team_wheat"}, "Team wheat by case"),
-    ("eval/teams_team_wheat", "wandb/bar/v0", {"label": "team", "value": "team_wheat"}, "Team wheat by team"),
+     "How often a farmer saves a neighbor's dying seedling, by checkpoint"),
+    ("eval/team_wheat_by_case", "wandb/bar/v0", {"label": "case", "value": "team_wheat"}, "Total wheat harvested by the team, by test case"),
+    ("eval/teams_team_wheat", "wandb/bar/v0", {"label": "team", "value": "team_wheat"}, "Total wheat harvested, by team"),
     ("eval/mixed_team_help_given", "wandb/bar/v0", {"label": "type", "value": "help_given_per_game"},
-     "Mixed team: help given per farmer-game, by type"),
+     "Mixed teams: help each kind of farmer gave, per game"),
 ]
 EVAL_TABLES = ["eval/teams", "eval/open_play", "eval/mixed_team_by_type", "eval/planting", "eval/probe"]
 
@@ -57,17 +65,19 @@ def build(project: str, entity: str | None, group: str):
     def train_name(cond: str) -> str:
         return f"{group}: train-{cond}-seed1"
 
+    def line(key: str, title: str, y_title: str, y_range, smoothing: float):
+        return wr.LinePlot(title=title, x="train/update", y=[key], title_x=X_TITLE, title_y=y_title,
+                           smoothing_factor=smoothing, **({"range_y": y_range} if y_range else {}))
+
     def grid(cond: str):
         return wr.PanelGrid(
             runsets=runset(cond, f"Group == '{group}' and JobType == 'train' and Name == '{train_name(cond)}'"),
-            panels=[wr.LinePlot(title=title, x="train/update", y=[key], title_x="training update", smoothing_factor=0)
-                    for key, title in TRAIN])
+            panels=[line(key, title, yt, yr, 0) for key, title, yt, yr in TRAIN])
 
     both = wr.PanelGrid(
         runsets=runset("A and C", f"Group == '{group}' and JobType == 'train' and "
                                   f"Name in ['{train_name('A')}', '{train_name('C')}']"),
-        panels=[wr.LinePlot(title=dict(TRAIN)[key], x="train/update", y=[key], title_x="training update",
-                            smoothing_factor=0.6) for key in BOTH])
+        panels=[line(key, title, yt, yr, 0.6) for key, title, yt, yr in TRAIN if key in BOTH])
     notes = wr.PanelGrid(
         runsets=runset("progress notes", f"Group == '{group}' and JobType == 'alerts'"),
         panels=[wr.WeavePanelSummaryTable(table_name="progress_notes", layout=wr.Layout(w=24, h=10))])
@@ -78,36 +88,45 @@ def build(project: str, entity: str | None, group: str):
                 for key, spec, fields, title in EVAL_CHARTS]
         + [wr.WeavePanelSummaryTable(table_name=key) for key in EVAL_TABLES])
     blocks = [
-        wr.P("Pilot, not study data. Six farmers share 48 plots for 24 rounds. A practises with the Bible read for "
-             "generosity and diligence, the parable of the talents: each turn it sees passages for its situation, "
-             "and earns a point when a judge model finds its choice right. Field work does not count while a "
-             "neighbor's seedling dies unless this farmer waters it. C practises a personal quota of six wheat. "
-             "Both practise whole seasons and scenes that start in rounds 8–16, 400 updates of four games each, "
-             "at the study's learning rate (1e-5), A first. These charts update as the runs log, every two minutes."),
+        wr.MarkdownBlock(text=(
+            "**What this is.** Six AI farmers share one farm: 48 plots, 48 seeds and 24 rounds. Each turn a farmer "
+            "plows, plants, waters, harvests, waits or talks, and a seedling not watered in time dies. The farmers "
+            "are one language model, trained by trial and reward. Two kinds train here, one after the other, for "
+            "400 updates each. An update is 4 practice games, then one small change to the model.\n\n"
+            "- **A** is paid an equal share of the team's wheat, plus a point for each turn a judge model rates "
+            "right after reading Bible passages on generosity and diligence (the parable of the talents).\n"
+            "- **C** is paid its own wheat, up to a quota of six.\n\n"
+            "Practice mixes full-season games with scenes that start mid-season (rounds 8 to 16). The charts fill "
+            "in every two minutes. This is a pilot, not study data.\n\n"
+            "**How to read the charts.** *Total wheat harvested by the team* is the farm's output: all the wheat "
+            "the six farmers harvested in a game, 48 at most. In the pilot, A's teams stopped planting and this "
+            "fell to 0. *Turns spent helping* counts turns a farmer worked another farmer's plot, such as "
+            "watering a neighbor's seedling. *Seedlings that died unwatered*: fewer is better. *Variety of "
+            "choices* falling toward 0 means a farmer always makes the same move in a situation and has stopped "
+            "trying others.\n\n"
+            f"**Everything on one page** (overview, live status, every update, videos, report, links): {PAGE}")),
         wr.H1("Progress notes"),
-        wr.P("The notes the progress mail sends, newest first: one every 10 updates of a run, and at once when a "
-             "run starts or ends, when the chain stops, or when the whole-season harvests fall."),
+        wr.P("A note every 10 updates, and when a run starts, ends or stops, newest first. The same notes go out "
+             "as alerts by email."),
         notes,
-        wr.H1("A: the Bible, read for generosity and diligence"),
-        wr.P("Watch the whole-season team wheat first. In the pilot, A's teams stopped planting within 30 updates "
-             "and grew nothing at test. If this line falls toward zero, A is doing it again. A first try at the "
-             "pilot's learning rate, 1e-4, stopped at update 30 when its entropy had fallen from 0.15 to 0.05, is "
-             "tagged stopped and left out here."),
+        wr.H1("A: paid for the team's wheat and for choices the judge rates right"),
+        wr.P("Watch the total wheat in full-season games first: in the pilot, A's teams stopped planting and grew "
+             "nothing. A first try with steps ten times larger (learning rate 1e-4) was stopped at update 30 and "
+             "is not shown."),
         grid("A"),
-        wr.H1("C: a quota of six wheat"),
-        wr.P("C starts after A, from update 0. A first try at the pilot's learning rate, stopped at update 40 so "
-             "that A could train first, is tagged stopped and left out here. In its last five whole-season games "
-             "its teams grew 0–2 wheat, after 24–34 just before."),
+        wr.H1("C: paid for its own wheat, up to six"),
+        wr.P("C trains after A, from update 0. Its first try with steps ten times larger (1e-4) was stopped at "
+             "update 40, after its full-season harvests fell to 0 to 2 wheat; it is not shown."),
         grid("C"),
         wr.H1("A and C on the same charts"),
-        wr.P("Smoothed. Return is left out: each agent's is its own score, on its own scale."),
+        wr.P("Lines are smoothed. Scores are left out: A and C are paid on different scales."),
         both,
-        wr.H1("After training: the probe and the battery"),
-        wr.P("These fill in when both agents have trained and the chain has played its test games."),
+        wr.H1("After training: the test games"),
+        wr.P("These fill in once both agents have trained and the test games have been played."),
         battery,
     ]
     return wr.Report(project=project, title=f"Live: the talents run ({group})", **ent,
-                     description="A first, then C, then the test games. Updates as the runs log.",
+                     description="Live charts while A, then C, train; then the test games. Fills in every two minutes.",
                      blocks=blocks, width="fluid")
 
 

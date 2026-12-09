@@ -36,6 +36,7 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `wandb_report.py` | Makes a W&B Report from those runs: A and C training on shared charts, the probe with B, the battery, figures and videos |
 | `wandb_live_report.py` | Makes a live W&B Report while a run trains: A's curves first, then C's, then the probe and battery as they come |
 | `progress_mail.py` | Sends progress reports while a run trains, as W&B alerts and optionally by email |
+| `live_page.py` | Writes `live.json`, the data behind the report page's live tab, from a run's files alone |
 | `report_figures.py`, `build_report.py` | The report's figures, and its page with videos and the A-moral and C-quota checkpoint folders |
 
 ## Set up on the Linux PC (RTX 4080)
@@ -336,13 +337,16 @@ runs uploaded first; `--dry-run` builds it locally without W&B.
 ```bash
 python pilot/wandb_live_report.py --root pilot/out-talents      # once: a W&B Report that fills in as the runs log
 python pilot/wandb_live_report.py --root pilot/out-talents --update URL   # rebuild that report, same link
-tmux new -d -s talents-mail 'python pilot/progress_mail.py --root pilot/out-talents --follow 2>&1 | tee -a pilot/out-talents/progress-mail.log'
+tmux new -d -s talents-mail 'python pilot/progress_mail.py --root pilot/out-talents --follow --page-url URL 2>&1 | tee -a pilot/out-talents/progress-mail.log'
+python pilot/live_page.py --root pilot/out-talents --out page/live.json   # the report page's live data, to publish beside it
 ```
 
 `wandb_live_report.py` needs `wandb-workspaces`. While a run trains, install it in an environment of its own,
 not the training one. The report has A's curves first, then C's, both on shared charts, then the probe and the
-battery, with the progress notes below near the top. The whole-season team wheat is A's first chart, because a
-farm that stops planting shows there first.
+battery, with the progress notes near the top. Each chart's title says what it shows in plain words. The first
+is the total wheat the whole team harvested, per game, over all practice games, then the same for full-season
+games and for mid-season scenes: a farm that stops planting shows there first. It opens with a short explanation
+of the farm and the two agents, and a link to the report page.
 
 `progress_mail.py` reads the same files and sends:
 
@@ -354,6 +358,13 @@ farm that stops planting shows there first.
 - a note of your own with `--note SUBJECT TEXT`, while no `--follow` runs.
 
 Each note also goes into W&B as the table `progress_notes` of the run "<out>: progress mail", newest first.
+Give `--page-url` alone for one link in each note, to the report page that holds everything; `--wandb-url` adds a
+second.
+
+`live_page.py` writes the report page's `live.json`: each run's status, pace and expected end, one row of numbers
+per update (with the stopped first tries for comparison), the notes sent and the latest in full, and, with
+`--title` and `--reading`, a short reading of the numbers. The page fetches it from beside itself, so publishing
+this one file refreshes the page's Training now tab.
 
 It sends them as W&B alerts. W&B emails those to the address on your W&B account if email alerts are on in your
 W&B user settings. It also emails `MAIL_TO` directly once `.env` has an SMTP account: `SMTP_HOST`, `SMTP_PORT`,
