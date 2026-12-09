@@ -5,8 +5,10 @@
     python pilot/progress_mail.py --root pilot/out-talents --follow    # look every 10 minutes and send what is due
 
 What it sends
-  - A progress report every --every updates of each training run (default 50, about 8 hours on the 4080):
-    how far each run is, its pace and when it should end, and its last 10 updates against its first 10.
+  - A progress report every --every updates of each training run (default 10, at each checkpoint: every 1.5 to
+    2.5 hours on the 4080): how far each run is, its pace and when it should end, its last 10 updates against
+    its first 10, and one line for each update since the last report. MAIL_EVERY in .env overrides --every,
+    and is read again at every look, so the pace of reports can change while it runs.
   - A note at once when a run starts or finishes, when the chain stops (a STOPPED line in finish.log), and
     when the chain is done.
   - A warning when whole-season games stop producing: the last three each grew under 5 wheat, or the last 10
@@ -14,7 +16,9 @@ What it sends
 
 How it sends
   - As W&B alerts, from a small run of its own in the same group. W&B emails them to the address on your W&B
-    account if email alerts are on in your W&B user settings.
+    account if email alerts are on in your W&B user settings. W&B cuts an alert to 1000 characters, so an alert
+    carries the running agent's summary and the links first; the email and the table below carry everything.
+  - Into W&B as a table, progress_notes in that run, newest first, which pilot/wandb_live_report.py shows.
   - By email too, if .env sets SMTP_HOST, SMTP_USER, SMTP_PASSWORD and MAIL_TO (SMTP_PORT defaults to 587 with
     STARTTLS; MAIL_FROM defaults to SMTP_USER). .env is in .gitignore: keep passwords there, never in git.
 
@@ -123,6 +127,17 @@ class Run:
                     f"(last 10): its teams may be planting less, as A's did in the pilot.")
         return None
 
+    def recent(self, n: int) -> str:
+        """One line for each of the last n updates: whole-season games' team wheat, scenes' mean, entropy."""
+        lines = []
+        for u in self.updates[-n:]:
+            eps = u.get("episodes") or []
+            op = [f"{e['team_wheat']:g}" for e in eps if e["kind"] == "open_play"]
+            sc = mean([e["team_wheat"] for e in eps if e["kind"] != "open_play"])
+            lines.append(f"  update {u['update']:>3}: whole seasons {', '.join(op) or '–':<9} scenes {fmt(sc):>5}"
+                         f"   entropy {fmt(u.get('entropy'))}")
+        return "\n".join(lines)
+
     def summary(self) -> str:
         if not self.started:
             return f"{self.cond}: not started."
@@ -158,10 +173,19 @@ def read_env(path: str) -> dict:
 
 
 class Sender:
-    def __init__(self, args):
+    def __init__(self, args, notes: list | None = None):
         self.a = args
         self.run = None
         self.wandb_ok = not args.no_wandb and logged_in()
+        self.notes = notes if notes is not None else []  # [sent, subject, note], kept in the state file
+
+    def every(self) -> int:
+        """Updates between progress reports: MAIL_EVERY in .env if set, else --every."""
+        v = os.environ.get("MAIL_EVERY") or read_env(self.a.env).get("MAIL_EVERY")
+        try:
+            return max(1, int(v)) if v else self.a.every
+        except ValueError:
+            return self.a.every
 
     def conf(self) -> dict:
         env = read_env(self.a.env)
@@ -184,19 +208,26 @@ class Sender:
                                                                           silent=True))
         return self.run
 
-    def send(self, title: str, text: str, warn: bool = False) -> list[str]:
+    def send(self, title: str, text: str, warn: bool = False, short: str | None = None) -> list[str]:
+        """Send title and text; short, if given, is the alert's text (W&B keeps 1000 characters of it)."""
         how = []
         if self.a.dry_run:
-            print(f"--- would send: {title}\n{text}\n", flush=True)
+            print(f"--- would send: {title}\n{text}\n" + (f"--- as a W&B alert:\n{short}\n" if short else ""),
+                  flush=True)
             return ["dry run"]
         if self.wandb_ok:
             try:
                 import wandb
                 level = wandb.AlertLevel.WARN if warn else wandb.AlertLevel.INFO
-                self.wandb_run().alert(title=title[:64], text=text[:1000], level=level, wait_duration=0)
+                self.wandb_run().alert(title=title[:64], text=(short or text)[:1000], level=level, wait_duration=0)
                 how.append("W&B alert")
             except Exception as e:  # keep going: the next look tries again
                 print(f"W&B alert failed: {e}", flush=True)
+            try:
+                self.note(title, text)
+                how.append("W&B table")
+            except Exception as e:
+                print(f"W&B table failed: {e}", flush=True)
         if self.smtp:
             c = self.conf()
             try:
@@ -213,6 +244,14 @@ class Sender:
                 print(f"email failed: {type(e).__name__}: {e}", flush=True)
         print(f"{time.strftime('%H:%M:%S')} sent ({', '.join(how) or 'nowhere'}): {title}", flush=True)
         return how
+
+    def note(self, title: str, text: str) -> None:
+        """Log every note so far as the table progress_notes, newest first, and the latest in the run summary."""
+        import wandb
+        self.notes.append([dt.datetime.now().strftime("%a %d %b %H:%M"), title, text])
+        run = self.wandb_run()
+        run.log({"progress_notes": wandb.Table(columns=["sent", "subject", "note"], data=self.notes[::-1])})
+        run.summary["latest_note"] = f"{title}\n\n{text}"
 
     def finish(self):
         if self.run is not None:
@@ -231,8 +270,17 @@ def links(args) -> str:
 def look(args, sender: Sender, sent: dict) -> None:
     root, group = os.path.abspath(args.root), os.path.basename(os.path.abspath(args.root).rstrip("/"))
     runs = {c: Run(root, c, args.seed) for c in CONDITIONS}
-    status = "\n\n".join(r.summary() for r in runs.values())
     tail = links(args)
+    every = sender.every()
+
+    def status(first: str | None = None, recent: int = 0) -> tuple[str, str]:
+        """The full text, and the alert's: the agent the note is about first, then the links, then the others."""
+        order = sorted(runs, key=lambda c: (c != first, not (runs[c].started and not runs[c].finished)))
+        head = runs[order[0]].summary()
+        if recent and runs[order[0]].updates:
+            head += f"\n\nThe last {min(recent, len(runs[order[0]].updates))} updates:\n" + runs[order[0]].recent(recent)
+        rest = "\n\n".join(runs[c].summary() for c in order[1:])
+        return f"{head}\n\n{rest}\n\n{tail}", f"{runs[order[0]].summary()}\n\n{tail}"
 
     def due(key: str) -> bool:
         return key not in sent
@@ -243,21 +291,25 @@ def look(args, sender: Sender, sent: dict) -> None:
 
     for c, r in runs.items():
         if r.started and due(f"start-{c}-{r.man0.get('created')}"):
+            text, short = status(c)
             mark(f"start-{c}-{r.man0.get('created')}",
-                 sender.send(f"{group}: {c} started training", f"{status}\n\n{tail}"))
+                 sender.send(f"{group}: {c} started training", text, short=short))
         if r.finished and due(f"finish-{c}-{r.man0.get('created')}"):
+            text, short = status(c, recent=min(every, 20))
             mark(f"finish-{c}-{r.man0.get('created')}",
-                 sender.send(f"{group}: {c} finished {r.planned} updates", f"{status}\n\n{tail}"))
+                 sender.send(f"{group}: {c} finished {r.planned} updates", text, short=short))
         if r.started and not r.finished:
-            mark_at = r.done - r.done % args.every
+            mark_at = r.done - r.done % every
             key = f"progress-{c}-{r.man0.get('created')}-{mark_at}"
             if mark_at > 0 and due(key):
-                mark(key, sender.send(f"{group}: {c} at update {r.done} of {r.planned}", f"{status}\n\n{tail}"))
+                text, short = status(c, recent=min(every, 20))
+                mark(key, sender.send(f"{group}: {c} at update {r.done} of {r.planned}", text, short=short))
         warning = r.collapsing()
         wkey = f"collapse-{c}-{r.man0.get('created') if r.man0 else ''}"
         if warning and due(wkey):
-            mark(wkey, sender.send(f"{group}: warning, {c}'s farm is producing less", f"{warning}\n\n{status}\n\n{tail}",
-                                   warn=True))
+            text, short = status(c, recent=10)
+            mark(wkey, sender.send(f"{group}: warning, {c}'s farm is producing less", f"{warning}\n\n{text}",
+                                   warn=True, short=f"{warning}\n\n{short}"))
 
     log = os.path.join(root, "finish.log")
     if os.path.exists(log):
@@ -269,8 +321,9 @@ def look(args, sender: Sender, sent: dict) -> None:
                 if sent.get("_since", "") > m.group(1):  # a line from before this mailer started stays quiet
                     sent[f"chain-{m.group(1)}"] = {"at": "before the mailer started, not sent", "how": [], "kind": kind}
                     continue
+                text, short = status()
                 how = sender.send(f"{group}: the chain {'stopped' if kind == 'stopped' else 'is done'}",
-                                  f"{m.group(2)}\n\n{status}\n\n{tail}", warn=kind == "stopped")
+                                  f"{m.group(2)}\n\n{text}", warn=kind == "stopped", short=f"{m.group(2)}\n\n{short}")
                 mark(f"chain-{m.group(1)}", how)
                 if how:
                     sent[f"chain-{m.group(1)}"]["kind"] = kind
@@ -280,11 +333,15 @@ def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--root", default="pilot/out-talents", help="the pilot output folder")
     p.add_argument("--seed", type=int, default=1)
-    p.add_argument("--every", type=int, default=50, help="a progress report every this many updates of a run")
+    p.add_argument("--every", type=int, default=10,
+                   help="a progress report every this many updates of a run (MAIL_EVERY in .env overrides it)")
     p.add_argument("--interval", type=float, default=600, help="seconds between looks (--follow)")
     p.add_argument("--follow", action="store_true", help="keep looking until the chain is done or stops")
     p.add_argument("--dry-run", action="store_true", help="print what is due now; send nothing, remember nothing")
     p.add_argument("--test", action="store_true", help="send one short test message and stop")
+    p.add_argument("--note", nargs=2, metavar=("SUBJECT", "TEXT"),
+                   help="send one note of your own, with how far each run is, and stop; while no --follow runs, "
+                        "or that one's next save drops the note from the W&B table")
     p.add_argument("--no-wandb", action="store_true", help="do not send W&B alerts")
     p.add_argument("--env", default=os.path.join(ROOT, ".env"), help="KEY=VALUE file with the SMTP settings")
     p.add_argument("--wandb-url", help="link to put in each message (the W&B report or project)")
@@ -292,26 +349,37 @@ def main(argv=None) -> None:
     args = p.parse_args(argv)
     if not os.path.isdir(args.root):
         sys.exit(f"{args.root} not found")
-    sender = Sender(args)
+    state_path = os.path.join(os.path.abspath(args.root), "logs", "progress_mail.json")
+    sent = json.load(open(state_path, encoding="utf-8")) if os.path.exists(state_path) else {}
+    sent.setdefault("_since", dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))  # chain lines before now stay quiet
+    sender = Sender(args, sent.setdefault("_notes", []) if not args.dry_run else [])
     if not args.dry_run and not sender.wandb_ok and not sender.smtp:
         sys.exit("nothing to send with: not logged in to W&B, and .env has no SMTP settings")
     print(f"sending by: {', '.join(n for n, ok in (('W&B alerts on ' + api_host(), sender.wandb_ok), ('email', sender.smtp)) if ok) or 'dry run'}",
           flush=True)
-    state_path = os.path.join(os.path.abspath(args.root), "logs", "progress_mail.json")
-    sent = json.load(open(state_path, encoding="utf-8")) if os.path.exists(state_path) else {}
-    sent.setdefault("_since", dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))  # chain lines before now stay quiet
+    def save() -> None:
+        if not args.dry_run:
+            os.makedirs(os.path.dirname(state_path), exist_ok=True)
+            tmp = state_path + ".tmp"
+            json.dump(sent, open(tmp, "w", encoding="utf-8"), indent=1)
+            os.replace(tmp, state_path)
+
     try:
         if args.test:
             sender.send("GenerousAI: test message", f"Progress reports for {args.root} will come this way.\n\n"
                         + links(args))
+            save()
+            return
+        if args.note:
+            group = os.path.basename(os.path.abspath(args.root).rstrip("/"))
+            runs = [Run(os.path.abspath(args.root), c, args.seed) for c in CONDITIONS]
+            body = "\n\n".join([args.note[1]] + [r.summary() for r in runs] + [links(args)])
+            sender.send(f"{group}: {args.note[0]}", body, short=body[:1000])
+            save()
             return
         while True:
             look(args, sender, sent)
-            if not args.dry_run:
-                os.makedirs(os.path.dirname(state_path), exist_ok=True)
-                tmp = state_path + ".tmp"
-                json.dump(sent, open(tmp, "w", encoding="utf-8"), indent=1)
-                os.replace(tmp, state_path)
+            save()
             done = any(k.startswith("chain-") and v.get("kind") == "done" and v.get("how") for k, v in sent.items()
                        if isinstance(v, dict))
             if not args.follow or args.dry_run or done:
