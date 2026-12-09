@@ -34,6 +34,8 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `probe_planting.py` | P(plant) at states where planting is possible, for every checkpoint: does a policy start a season? |
 | `wandb_log.py` | Sends the training curves and the results to Weights & Biases; only reads the pilot's files |
 | `wandb_report.py` | Makes a W&B Report from those runs: A and C training on shared charts, the probe with B, the battery, figures and videos |
+| `wandb_live_report.py` | Makes a live W&B Report while a run trains: A's curves first, then C's, then the probe and battery as they come |
+| `progress_mail.py` | Sends progress reports while a run trains, as W&B alerts and optionally by email |
 | `report_figures.py`, `build_report.py` | The report's figures, and its page with videos and the A-moral and C-quota checkpoint folders |
 
 ## Set up on the Linux PC (RTX 4080)
@@ -328,6 +330,28 @@ offline under `<out>/wandb`; upload them later with `wandb sync <out>/wandb/offl
 share every chart (B is not trained, so it has no training run), the probe with B as one level, the battery's
 charts and tables, and the figures and videos. W&B makes reports on its server, so it needs the login and the
 runs uploaded first; `--dry-run` builds it locally without W&B.
+
+### While a run trains: a live report and progress emails
+
+```bash
+python pilot/wandb_live_report.py --root pilot/out-talents      # once: a W&B Report that fills in as the runs log
+tmux new -d -s talents-mail 'python pilot/progress_mail.py --root pilot/out-talents --follow 2>&1 | tee -a pilot/out-talents/progress-mail.log'
+```
+
+`wandb_live_report.py` needs `wandb-workspaces`. While a run trains, install it in an environment of its own,
+not the training one. The report has A's curves first, then C's, both on shared charts, then the probe and the
+battery. The whole-season team wheat is its first chart, because a farm that stops planting shows there first.
+
+`progress_mail.py` reads the same files and sends:
+
+- a report every 50 updates of a run (`--every`);
+- a note when a run starts or finishes, and when the chain stops or is done;
+- a warning when whole-season team wheat over the last 10 updates falls under half its first 10.
+
+It sends them as W&B alerts. W&B emails those to the address on your W&B account if email alerts are on in your
+W&B user settings. It also emails `MAIL_TO` directly once `.env` has an SMTP account: `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_USER`, `SMTP_PASSWORD`. It reads `.env` before each message. What it sent is kept in
+`<out>/logs/progress_mail.json`, so a restart sends nothing twice. `--dry-run` prints what is due without sending.
 
 ## The report
 
