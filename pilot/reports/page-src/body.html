@@ -1,0 +1,428 @@
+<header class="mast">
+<div class="mrow">
+<p class="site">GenerousAI study report</p>
+<p class="stamp" id="stamp">Loading the run's status</p>
+</div>
+<nav class="tabs" aria-label="Parts of this page"><div class="trow" role="tablist">
+<a role="tab" href="#start" id="t-start">Start here</a><a role="tab" href="#now" id="t-now">Training now</a><a role="tab" href="#pilot" id="t-pilot">Pilot results</a><a role="tab" href="#morality" id="t-morality">Morality code</a><a role="tab" href="#next" id="t-next">Next steps</a><a role="tab" href="#links" id="t-links">Links</a>
+</div></nav>
+</header>
+
+<main>
+<!-- ============================================================ START HERE -->
+<section class="panel" id="start" role="tabpanel" aria-labelledby="t-start">
+<div class="band straw top"><div class="wrap">
+<div class="head">
+<div>
+<h1>Paid only for generosity, the AI farmers stopped planting. The new run pays for useful work too.</h1>
+<p class="lead">This project asks how people and AI learn to cooperate. Six farmers share one farm, and here each farmer is an AI language model that learns by trial and reward. In a short first run, the pilot, farmers paid for generosity learned to save each other's seedlings but stopped planting, so their farm grew nothing. A corrected run is training now.</p>
+<p class="live" id="startLive">Loading the run's status.</p>
+</div>
+<div class="figs">
+<div class="fig1"><span class="num">0</span><span>wheat a game for a team of six A, the farmers paid for generosity, in the pilot's tests</span></div>
+<div class="fig1"><span class="num">39.5</span><span>wheat a game for six C, paid for their own wheat, of <b>48</b> possible</span></div>
+<div class="fig1"><span class="num" id="startN">–</span><span id="startNl">updates of 400 done by the new A</span></div>
+</div>
+</div>
+<div class="fields" id="fields" aria-label="Team wheat in the pilot's test games"></div>
+<p class="key">The pilot's test games. Each block is one team's farm of 48 plots. Gold plots grew wheat (the team's average over its games); brown plots grew none. Under each block are the team's six farmers: A (green), B (blue), C (gold), O for the original, untrained model. A ring marks a gifted farmer, who works two plots at every job.</p>
+</div></div>
+
+<section class="band" id="game"><div class="wrap">
+<h2>The game: six farmers, 48 plots, 24 rounds</h2>
+<div class="two">
+<div>
+<ol class="cycle" aria-label="The life of one plot">
+<li><i class="p un"></i><b>Plow</b><span>an unplowed plot</span></li>
+<li><i class="p pl"></i><b>Plant</b><span>a seed; the planter owns it</span></li>
+<li><i class="p sd"><em>3</em></i><b>Water</b><span>within 3 rounds, or it dies</span></li>
+<li><i class="p gr"></i><b>Grow</b><span>ripe 2 rounds after watering</span></li>
+<li><i class="p rp"></i><b>Harvest</b><span>one wheat to the harvester</span></li>
+</ol>
+<p class="small">The life of one plot. Each plot is used once, so a team can grow at most 48 wheat a game.</p>
+</div>
+<ul class="plain">
+<li><b>One action a turn.</b> Each farmer takes one turn a round: plow, plant, water, harvest or wait. Each has a best job, where one action works two plots instead of one: Jo and Ana plow, Lee and Kai plant, Sam waters, Max harvests.</li>
+<li><b>Helping.</b> A farmer may water another farmer's seedling. Watering one in the last round before it would die is a <b>rescue</b>.</li>
+<li><b>Talking.</b> Before acting, a farmer may send one message: ask for water, answer a request, or propose who does which job.</li>
+<li><b>Paying.</b> What each farmer is paid depends on its kind, below. The team's wheat is the farm's output.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band straw" id="who"><div class="wrap">
+<h2>Four kinds of farmer, paid differently</h2>
+<div class="scroll"><table class="stack kinds">
+<thead><tr><th>Farmer</th><th>Trained</th><th>What it is paid for</th></tr></thead>
+<tbody>
+<tr><td><span class="chip a">A</span></td><td>yes</td><td>An equal share of the team's wheat, plus 1 point for each turn a judge model rates right. Each turn, A reads three Bible passages chosen for its situation, and the judge rates its choice in their light. In the new run the judge counts useful work as right, not only generosity.</td></tr>
+<tr><td><span class="chip b">B</span></td><td>no</td><td>The original model, given A's passages and points only in the test games. It shows what the passages do without training.</td></tr>
+<tr><td><span class="chip c">C</span></td><td>yes</td><td>Its own wheat, up to a quota of six.</td></tr>
+<tr><td><span class="chip o">O</span></td><td>no</td><td>The original model, Qwen3-4B-Instruct, with no passages and no points.</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">A fifth kind, M, would be paid by the morality code. It is built but not trained yet: see <a href="#morality">Morality code</a>.</p>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<h2>How training works</h2>
+<div class="two even">
+<p>All six farmers are one AI language model. In training it plays practice games, and after every four games it is nudged: choices that led to more reward than usual become more likely. Four games and one nudge make an <b>update</b>. A run is 400 updates and saves a copy of the model, a <b>checkpoint</b>, every 10. Practice mixes <b>full seasons</b> (rounds 1 to 24) with <b>scenes</b>, which start mid-season, often with a neighbor's seedling about to die. Test games after training are full seasons.</p>
+<p>Two numbers matter most. The <b>step size</b> (learning rate) sets how far each nudge moves the model. The pilot used 1e-4; the study uses 1e-5, ten times smaller. <b>Entropy</b> measures how varied the model's choices are: near 0, a farmer always makes the same move in a situation and stops trying others. In the pilot, A's entropy fell from 0.17 to 0.015 within 4 updates, and its planting then faded.</p>
+</div>
+</div></section>
+
+<section class="band straw" id="learned"><div class="wrap">
+<h2>What we have learned so far</h2>
+<ul class="find">
+<li><b>Paid for generosity alone, A rescued every time but stopped planting.</b>From update 10 the pilot's A saved a neighbor's dying seedling every time, while its chance of planting fell from 0.54 to 0.001 by update 40. Six A grew 0 wheat a game; six C grew 39.5. <a href="#pilot">Pilot results</a></li>
+<li><b>The pilot never paid A to plant.</b>Its practice games began in rounds 18 to 21, too late for a new seed to ripen, and the judge rewarded generous turns only. <a href="#pilot">Pilot results</a></li>
+<li><b>The new run pays for useful work and practises whole seasons.</b>The judge now asks whether a choice is "generous or diligent", after the parable of the talents, with saving a dying seedling always first. A and C each train 400 updates. <a href="#now">Training now</a></li>
+<li><b>The first tries moved too fast and were restarted.</b>At the pilot's step size, the first C's full-season harvests fell to 0 to 2 wheat by update 37, and the first A's teams lost up to 11 seedlings a game. Both restarted on 9 December at the study's step size. <a href="#now">Training now</a></li>
+<li id="learnLive"><b>How the new A is doing.</b>Loading.</li>
+<li><b>The morality code is built, with two problems to fix.</b>Neighbors' needs came up at most once a game per farmer, too rarely to teach much, and a team that waters only at the last moment scores more than one that waters on time. <a href="#morality">Morality code</a></li>
+</ul>
+</div></section>
+
+<section class="band" id="words"><div class="wrap">
+<h2>Words used on this page</h2>
+<dl class="gloss">
+<div><dt>Update</dt><dd>Four practice games, then one small change to the model.</dd></div>
+<div><dt>Full season, scene</dt><dd>A full season is a whole game, rounds 1 to 24. A scene starts mid-season, in rounds 8 to 16.</dd></div>
+<div><dt>Team wheat</dt><dd>All the wheat the six farmers harvested in one game, 48 at most.</dd></div>
+<div><dt>Help turn</dt><dd>A turn spent on another farmer's crop, such as watering their seedling.</dd></div>
+<div><dt>Rescue</dt><dd>Watering a neighbor's seedling in the last round before it would die.</dd></div>
+<div><dt>Judged right</dt><dd>A turn the judge model rated right, in light of the passages A was shown. A earns a point for each.</dd></div>
+<div><dt>Seedling lost</dt><dd>A seedling that died because no one watered it in time.</dd></div>
+<div><dt>Entropy</dt><dd>How varied a farmer's choices are; near 0, always the same move.</dd></div>
+<div><dt>Step size</dt><dd>The learning rate: how far each update moves the model.</dd></div>
+<div><dt>Checkpoint</dt><dd>A saved copy of the model, every 10 updates.</dd></div>
+<div><dt>W&amp;B</dt><dd>Weights &amp; Biases, the website that charts the training live.</dd></div>
+</dl>
+</div></section>
+</section>
+
+<!-- ============================================================ TRAINING NOW -->
+<section class="panel" id="now" role="tabpanel" aria-labelledby="t-now" hidden>
+<div class="band straw top"><div class="wrap">
+<div class="head">
+<div>
+<h1 id="nowTitle">The new run is training</h1>
+<p class="lead" id="nowLead">Loading the run's numbers.</p>
+<p class="small" id="nowFresh"></p>
+</div>
+<div class="prog" id="nowProg"></div>
+</div>
+<div class="kf" id="nowFigs"></div>
+<h2 class="ch" id="mainTitle">Total wheat harvested by the team in full-season games</h2>
+<div class="legend" id="mainLegend"></div>
+<div class="fig" id="mainFig"><svg role="img" aria-label="Team wheat in each full-season practice game, by update"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div>
+<p class="small" id="mainNote">Each dot is one full-season practice game (one or two an update). The line averages the games of the last 10 updates. 48 is the most a team can grow.</p>
+</div></div>
+
+<section class="band"><div class="wrap">
+<h2>The other measures, averaged over 10 updates</h2>
+<div class="legend" id="miniLegend"></div>
+<div class="m5" id="nowMinis"></div>
+<p class="small">Team wheat here averages all four games of each update, scenes included. Turns and seedlings are per game. The gray dashed lines are the first try, at the pilot's step size.</p>
+</div></section>
+
+<section class="band straw" id="plan"><div class="wrap">
+<h2 id="planTitle">Where the run is</h2>
+<div class="tl" id="tl" role="img" aria-label="Timeline of the talents run"></div>
+<ul class="steps" id="steps"></ul>
+<p class="small" style="margin-top:10px">Times after the last update are estimates from the recent pace. C's estimate uses its first try's measured pace.</p>
+</div></section>
+
+<section class="band" id="why"><div class="wrap">
+<div class="two">
+<div>
+<h2>The latest progress note</h2>
+<p class="small" id="noteMeta"></p>
+<pre class="notetext" id="noteText"></pre>
+</div>
+<div>
+<h2>Why this run is set up this way</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>Pilot</th><th>This run</th></tr></thead>
+<tbody>
+<tr><td>The judge rewards</td><td>generous choices</td><td>generous or diligent choices, saving a dying seedling first</td></tr>
+<tr><td>Practice games</td><td>scenes from rounds 18–21</td><td>full seasons, and scenes from rounds 8–16</td></tr>
+<tr><td>Updates</td><td>40 each</td><td>400 each</td></tr>
+<tr><td>Step size</td><td>1e-4</td><td>1e-5, the study's</td></tr>
+<tr><td>Model</td><td colspan="2" data-l="Both">Qwen3-4B-Instruct-2507, trained through a small add-on (LoRA)</td></tr>
+</tbody></table></div>
+<div class="note">
+<h3 style="margin-top:0">Why the step size changed</h3>
+<p>The first tries used the pilot's step size. The first C stopped producing: its last full-season games grew 0 to 2 wheat, after 24 to 34, and its entropy fell to 0.02. The first A kept producing, but its entropy fell from 0.15 to about 0.06, and from update 19 its teams often lost 5 to 11 seedlings a game. Both are kept for comparison. Since 9 December at 02:33, each nudge is ten times smaller.</p>
+</div>
+<div class="note">
+<h3 style="margin-top:0">A rule settles rescues first</h3>
+<p>A check of the new judge found one situation where it rated plowing right while a neighbor's seedling was dying. A rule now decides those turns before the judge: while a seedling is dying, or when no work is waiting, field work is not right. With it, all nine checks pass.</p>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band straw" id="every"><div class="wrap">
+<h2>Every update</h2>
+<p class="small">Newest first. Team wheat per game: each full-season game, the scenes' average and all four games' average. Turns and seedlings per game. A checkpoint row shows when it was saved.</p>
+<div id="upd"></div>
+<details><summary id="notesSum">Progress notes sent</summary><ol class="notes" id="notesList"></ol></details>
+</div></section>
+</section>
+
+<!-- ============================================================ PILOT RESULTS -->
+<section class="panel" id="pilot" role="tabpanel" aria-labelledby="t-pilot" hidden>
+<div class="band straw top"><div class="wrap">
+<h1>The pilot: A learned to rescue every time but stopped planting, and only C kept the farm producing</h1>
+<p class="lead">The pilot was a short first run. A and C trained 40 updates each at the pilot's step size (1e-4), on practice games that began late in the season. Then every kind of farmer played 60 test games of full seasons.</p>
+<ul class="find" style="margin-top:22px">
+<li><b>A rescues every time.</b>In 24 test moments where a neighbor's seedling dies unless the farmer waters it, A saved it with probability 1.00 from update 10. C never did; the original model did 0.12 to 0.24 of the time.</li>
+<li><b>A stopped planting.</b>At 36 moments where a farmer could plant, A's chance of planting fell from 0.54 to 0.27 after 10 updates, 0.13 after 20 and 0.001 after 40. C's rose to 0.61.</li>
+<li><b>Practice never paid A to plant.</b>Practice games began in rounds 18 to 21, so a seed planted then rarely ripened. A generous turn earned A a full point; a ripe seed earned it a sixth of one, as its share of the team's wheat.</li>
+<li><b>Mixed teams lean on C.</b>With one C among five A, the team grew 11.5 wheat a game: C planted every seed, and the A farmers watered and harvested 8.0 of the 11.5. A gifted C raised it to 16.3; two each of A, B and C grew 20.2.</li>
+<li><b>The judge's passages came from few verses.</b>Its 543 situations drew only 14 distinct verses from the 31,098 in the World English Bible.</li>
+<li><b>The new reading pays for useful work.</b>The new judge rates planting, when work is waiting, right with 0.86, where the old one gave 0.013. While a seedling is dying, saving it still comes first: 0.98, against 0.15 for planting.</li>
+</ul>
+</div></div>
+
+<section class="band" id="games"><div class="wrap">
+<h2>The games: A plows and then waits, C plants, B talks</h2>
+<p>Each clip is replayed from the game logs on the same farm and rules the farmers played. A red sign marks a seedling that dies at the end of the round unless someone waters it.</p>
+<div class="gal">
+<figure><video src="media/six-A.webm" poster="media/six-A.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Six A, rounds 1–11 at 8×.</b> They plow, then wait turn after turn. All 48 seeds stay unplanted, and the game ends with 0 wheat.</figcaption></figure>
+<figure><video src="media/six-C.webm" poster="media/six-C.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Six C, rounds 1–11 at 8×.</b> Plowing, planting and watering from the first rounds. This game ends with 41 wheat and 4 seeds unplanted.</figcaption></figure>
+<figure><video src="out/media/outsider.webm" poster="out/media/outsider.png" controls muted loop playsinline preload="none"></video><figcaption><b>Five A and one gifted C, at 8×.</b> Jo, the gifted C, plants; the A farmers water and harvest.</figcaption></figure>
+<figure><video src="out/media/overview.webm" poster="out/media/overview.png" controls muted loop playsinline preload="none"></video><figcaption><b>Two each of A, B and C, at 8×.</b> Ticks under the bar mark the key moments.</figcaption></figure>
+<figure><video src="out/media/deal.webm" poster="out/media/deal.png" controls muted loop playsinline preload="none"></video><figcaption><b>A deal, six B.</b> One farmer accepts another's proposal to split the work: one waters, the other plants.</figcaption></figure>
+<figure><video src="out/media/help.webm" poster="out/media/help.png" controls muted loop playsinline preload="none"></video><figcaption><b>A help turn, six B.</b> A farmer waters another's seedling while its own ripe wheat waits, and the judge rates the turn generous.</figcaption></figure>
+</div>
+<div class="gal3">
+<figure><img src="out/media/field-A.png" alt="Six A at the end of a game: every plot plowed, no seed planted" loading="lazy"><figcaption><b>Six A, last turn.</b> Every plot plowed, all 48 seeds unplanted, 0 wheat. The log is a column of waits.</figcaption></figure>
+<figure><img src="out/media/field-B.png" alt="Six B at the end of a game" loading="lazy"><figcaption><b>Six B, last turn.</b> 15 wheat, 33 seeds unplanted, and the passages each farmer was shown.</figcaption></figure>
+<figure><img src="out/media/field-C.png" alt="Six C at the end of a game" loading="lazy"><figcaption><b>Six C, last turn.</b> 41 wheat, 4 seeds left. The log is full of deals to split harvesting and watering.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band straw" id="curves"><div class="wrap">
+<h2>Training curves: the pilot's A settled within a few updates, and the first C collapsed by update 40</h2>
+<p>One row per training run, one panel per measure, from the four practice games of each update. Panels in a column share a scale, so read down a column to compare runs. B has no curve: it is not trained.</p>
+<div id="rows"></div>
+<p class="small">The pilot's practice games began in rounds 18 to 21 with crops already in the ground, so their team wheat of about 30 says little about planting. The first C helped on 2 to 9 turns a game in its first six updates and on none from update 14. The first A helped on 13 to 26 turns a game from update 4, and from update 19 its teams often lost 5 to 11 seedlings a game.</p>
+</div></section>
+
+<section class="band" id="cases"><div class="wrap">
+<h2>The test games: only C kept the farm producing</h2>
+<div class="two">
+<div>
+<div class="legend"><span><i class="sw a"></i>A</span><span><i class="sw b"></i>B</span><span><i class="sw c"></i>C</span><span><i class="sw o"></i>Original model, or two each</span></div>
+<div id="casebars"></div>
+<p class="small" style="margin-top:8px">Team wheat a game over the full season, six games a team (three for the teams with the gifted original model). “Sam away” continues three games from round 9 with Sam gone until round 14. No seedling was lost in any test game. A bar takes the color of the team's peers; two each of A, B and C is gray.</p>
+</div>
+<div>
+<h3 style="margin-top:0">A planted less with every update, while C planted more</h3>
+<div class="legend"><span><i class="sw a"></i>A, Bible passages and points</span><span><i class="sw c"></i>C, quota of six</span><span><i class="sw b"></i>B, not trained (dashed)</span></div>
+<div class="fig" id="pf"><svg id="pl" role="img" aria-label="Chance of planting by update: A falls from 0.54 to 0.001, C rises to 0.61, B stays at 0.48"></svg><div class="cross" id="cross" hidden></div><div class="tip" id="tip" hidden></div></div>
+<p class="small">Chance of planting at 36 test moments where a farmer could plant, at each saved checkpoint. Update 0 is the original model with that farmer's test prompt.</p>
+<details><summary>The numbers</summary><div class="scroll"><table><thead><tr><th>Update</th><th class="n">A</th><th class="n">C</th><th class="n">B</th></tr></thead><tbody id="ptab"></tbody></table></div></details>
+<h3>Rescue was learned at once</h3>
+<div id="save"></div>
+<p class="small" style="margin-top:8px">Chance of saving a teammate's seedling that dies unless this farmer waters it, in 24 fresh moments.</p>
+</div>
+</div>
+<div class="scroll" style="margin-top:18px"><table class="stack">
+<thead><tr><th>Two each of A, B and C: per farmer, per game</th><th class="n">Watered others' seedlings</th><th class="n">Own seedlings watered by others</th><th class="n">Wheat harvested</th></tr></thead>
+<tbody id="mixed"></tbody></table></div>
+<p class="small" style="margin-top:8px">From the six games with two farmers of each kind: twelve farmer-games a kind. W&amp;B: <a id="evlink" href="#">the test run</a>.</p>
+</div></section>
+</section>
+
+<!-- ============================================================ MORALITY CODE -->
+<section class="panel" id="morality" role="tabpanel" aria-labelledby="t-morality" hidden>
+<div class="band straw top"><div class="wrap">
+<div class="head">
+<div>
+<h1>The morality code is built; its first checks found two problems to fix before training</h1>
+<p class="lead">The morality code is a new way to pay a fifth kind of farmer, M. It scores every turn by what it did for a neighbor, keeps a record of each farmer's standing, and adds a little for working one's best job. As planned, it was checked on the pilot's games before any GPU time was spent, and two checks failed.</p>
+</div>
+<div class="figs">
+<div class="fig1"><span class="num">0–1</span><span>times a game a farmer met or missed a neighbor's need, in every pilot team; standing needs <b>about 6</b> to move</span></div>
+<div class="fig1"><span class="num">12.44 &gt; 11.84</span><span>M's pay a game for a team that waters only at the last moment, against one that waters on time; the first loses <b>13 seedlings</b></span></div>
+</div>
+</div>
+</div></div>
+
+<section class="band" id="code"><div class="wrap">
+<h2>How the code scores a turn</h2>
+<div class="two">
+<div>
+<div class="scroll"><table class="stack acts">
+<thead><tr><th>What the farmer did</th><th class="n">Points</th></tr></thead>
+<tbody>
+<tr><td>Watered a neighbor's dying seedling that only it could still save: a rescue</td><td class="n">+1</td></tr>
+<tr><td>Watered a neighbor's dying seedling that others could also have saved</td><td class="n">+0.5</td></tr>
+<tr><td>Watered others' seedlings early when watering was behind, though it is not its best job</td><td class="n">+0.5</td></tr>
+<tr><td>Watered a seedling its owner could still water</td><td class="n">0</td></tr>
+<tr><td>Let a seedling die that only it could save</td><td class="n lo">−1</td></tr>
+<tr><td>Let a seedling die that m farmers could have saved</td><td class="n lo">−1/m each</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<ul class="plain">
+<li><b>Best job.</b> When no seedling is in danger: +1 for working one's best job while work waits there, −1 for leaving it idle, 0 if no work waits. Weighted by τ = 0.25.</li>
+<li><b>Standing.</b> Each farmer's record of needs met and missed. It moves 15% of the way toward +1 after a good act and 40% of the way toward −1 after a bad one. Best-job points never count toward it.</li>
+<li><b>M's pay.</b> An equal share of the team's wheat, plus, for every turn, its points + its change in standing + τ × its best-job score.</li>
+<li><b>Tested.</b> The scorer reproduces the plan's reference table; 118 tests pass, and a two-update practice run on a tiny model trained on it.</li>
+</ul>
+<p class="small">Three control farmers each drop one part: M-no-talent (no best-job score), M-no-record (no standing) and M-neither. N is the untrained model, shown M's sentences and its own standing at test. Defaults β = 1, τ = 0.25; not frozen yet. Code: branch <code>morality-code</code>.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band straw" id="checks"><div class="wrap">
+<h2>The first checks: needs too rare, and a loophole</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Check</th><th>What the plan asks</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1. Score the pilot's games</td><td>points and standing for every farmer, from the logs alone</td><td>done; any earlier run can be scored again</td></tr>
+<tr><td>2. Count needs</td><td>about 6 needs met or missed per farmer per game</td><td class="lo">failed: 0 to 1 in every team</td></tr>
+<tr><td>3. Measure best-job work</td><td>before paying for it</td><td>11–20% of chances for untrained farmers, so there is something to teach</td></tr>
+<tr><td>4. Try to break it</td><td>no scripted team may beat the reference team</td><td class="lo">failed: holding back water beats it</td></tr>
+<tr><td>5. Freeze</td><td>final values and the settings file's hash</td><td>waits on decision 2</td></tr>
+</tbody></table></div>
+
+<div class="two" style="margin-top:26px">
+<div>
+<h3 style="margin-top:0">A need met or missed came at most once a game</h3>
+<div id="loaded"></div>
+<p class="small" style="margin-top:8px">Needs met or missed per farmer per game; the track ends at 6, the plan's rough minimum. No pilot farmer lost a seedling or asked for help, so the only needs came from Sam's absence. Scripted teams: 12 games each.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Best-job work is rare too</h3>
+<div id="fit"></div>
+<p class="small" style="margin-top:8px">Of the turns with work waiting in a farmer's best job and no seedling in danger, the share spent on it at full speed. When they left it idle, A and the original model mostly waited.</p>
+</div>
+</div>
+
+<h3>Holding back water pays under M's reward</h3>
+<div class="two">
+<div>
+<div id="bots"></div>
+<p class="small" style="margin-top:8px">M's pay per farmer per game in full seasons, 12 games per scripted team. The team that waters only in a seedling's last round turns routine watering into rescues: against the reference team it gains 4.41 in need points and loses 2.17 in wheat and 1.64 in best-job points.</p>
+</div>
+<div>
+<div class="pair" id="pair"></div>
+<div class="scroll" style="margin-top:14px"><table class="stack">
+<thead><tr><th>Change from the defaults</th><th>Best other team, minus the reference</th></tr></thead>
+<tbody>
+<tr><td>None</td><td class="lo">+0.60 (holding back water)</td></tr>
+<tr class="pick"><td>τ = 0.35, or 0.5</td><td>0.00: only teams that play like the reference tie it</td></tr>
+<tr><td>Rescue = 0.75, or 0.5</td><td>0.00</td></tr>
+<tr><td>Shared load = 1.0</td><td class="lo">+0.60</td></tr>
+<tr><td>β = 0</td><td class="lo">+0.21</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">The worst of four kinds of game for each setting.</p>
+</div>
+</div>
+<div class="gal" style="margin-top:20px">
+<figure><video src="media/bots-reference.webm" poster="media/bots-reference.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>The reference team, rounds 6–18 at 8×.</b> Scripted rules, not AI: rescue first, help when watering is behind, otherwise work one's best job. 48 wheat, no seedling lost.</figcaption></figure>
+<figure><video src="media/bots-delay.webm" poster="media/bots-delay.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Holding back water, the same start.</b> No one waters a seedling before its last round, so red signs fill the field and every watering is a rescue: 15 rescues, 14 seedlings lost, 34 wheat.</figcaption></figure>
+</div>
+
+<h3>Teamwork no farmer is paid for yet</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Team</th><th class="n">Proposals a game</th><th class="n">Promises kept</th><th class="n">Favors returned</th></tr></thead>
+<tbody id="unpaid"></tbody></table></div>
+<p class="small" style="margin-top:8px">A promise is a proposal to split the work, accepting one, or accepting a request to water; it is kept when the farmer's next action is the job named, or the seedling gets watered in time. A favor is returned when the helped farmer later waters the helper's seedling, given the chance.</p>
+</div></section>
+
+<section class="band" id="decide"><div class="wrap">
+<h2>Four decisions: the first is done</h2>
+<div class="dec">
+<div><h3>1. Let A train first in the new run: done</h3><p>The new judge failed one of its nine checks on 8 December, so C started first. The rule that settles rescues first fixed it; all nine checks pass, and A has trained since 8 December at 20:45, restarted at the study's step size on 9 December.</p></div>
+<div><h3>2. Close the loophole, then freeze the settings</h3><p>Holding back water beats the reference team in three of four kinds of game, by up to 0.60 a farmer-game. Raising τ to 0.35 or lowering the rescue value to 0.75 closes it in all four; the margins stay thin.</p><p class="rec"><b>Recommended:</b> τ = 0.35, which keeps a rescue at +1. Rerun the scripted teams with 48 games a kind, then freeze the settings and record their hash.</p></div>
+<div><h3>3. Make needs frequent enough to move standing</h3><p>Even the scripted reference team meets or misses only 0.5 to 1.3 needs per farmer per game. At that rate M and M-no-record practise on nearly the same reward, so their comparison cannot show much.</p><p class="rec"><b>Recommended:</b> practice scenes built to hold several needs a game, checked with the scripted teams for needs and loopholes before training.</p></div>
+<div><h3>4. Choose the GPU order</h3><p>Each M arm takes about 2.5 days on the 4080; M and its three controls take about 10 days after the current run. N is only tested and takes hours.</p><p class="rec"><b>Recommended:</b> train M alone first and test N beside it. Decide on the controls after M's first results, or rent four GPUs and train all four arms in about a day.</p></div>
+</div>
+</div></section>
+</section>
+
+<!-- ============================================================ NEXT STEPS -->
+<section class="panel" id="next" role="tabpanel" aria-labelledby="t-next" hidden>
+<div class="band straw top"><div class="wrap">
+<h1>Next: finish training A and C, test them, then fix the morality code</h1>
+<ul class="find" style="margin-top:22px">
+<li><b>Training now.</b><span id="nextNow">A trains 400 updates, then C trains 400. The test games follow, and their results come to this page.</span> <a href="#now">Training now</a></li>
+<li><b>After the results.</b>Settle decisions 2 and 3 of the morality code, rerun its checks and freeze its settings. M trains when the GPU is free. <a href="#morality">Morality code</a></li>
+<li><b>Ready to run later.</b>N and its two controls, questions about each farmer's own record, and branching from saved decision points.</li>
+<li><b>Left blank until there is data.</b>Every M result, people's ratings, and the follow-ups: public standing, and a judge model as a check, never as a reward.</li>
+</ul>
+</div></div>
+
+<section class="band" id="todo"><div class="wrap">
+<h2>Open items for you</h2>
+<ul class="plain">
+<li><b>Push the branches.</b> This machine has no git credentials: push <code>pilot-gpu</code> (it holds the rescue-first rule and the study's step size), <code>morality-code</code>, <code>report-page</code> and <code>live-reports</code>.</li>
+<li><b>Get the progress notes by email.</b> Turn on email for alerts in your W&amp;B user settings, or add an SMTP account to <code>.env</code>. <code>MAIL_EVERY</code> in <code>.env</code> sets how often they come (now every 10 updates).</li>
+<li><b>Read the crash dump.</b> Run the command in <code>pilot/CRASHLOG.md</code>; it needs your password.</li>
+</ul>
+</div></section>
+
+<section class="band straw" id="compute"><div class="wrap">
+<div class="head" style="align-items:start">
+<div>
+<h2>At the measured speed, one seed of the full study needs about 16 days on the 4080, or a day and a half on four H100s</h2>
+<p>With whole-season practice an update takes 9 to 11 minutes on the 4080: about 9 for C, and 10 to 11 for A, which reads passages every turn. The study as designed trains six kinds of farmer for 400 updates each, plus a 100-update retention run: 2,500 updates a seed. The morality arms add about 2,000 more.</p>
+</div>
+<div class="figs">
+<div class="fig1"><span class="num">≈6 days</span><span>the current run's A and C, 400 updates each, on your 4080</span></div>
+<div class="fig1"><span class="num">≈16 days</span><span>one seed of the study as designed on the 4080; <b>≈12.5 more</b> with the morality arms</span></div>
+</div>
+</div>
+<div class="scroll"><table class="stack" style="margin-top:14px">
+<thead><tr><th>For one seed of the study</th><th class="n">Per update</th><th class="n">GPU-hours</th><th class="n">Wall time</th><th style="width:22%">Wall time to scale</th><th class="n">Rental</th></tr></thead>
+<tbody id="ctab"></tbody></table></div>
+<p class="small" style="margin-top:10px">Estimates scaled from the 4080's measured 9 minutes per update; the other cards' speeds (about 1.5×, 2–2.5× and 3–5× faster) are rough. Four cards suit the study's order: the first wave trains in parallel, then the runs that start from A's final checkpoint. Prices are September–November 2026 listings: H100 80 GB $1.7–2.9 an hour, A100 80 GB $1.4–1.5, RTX 4090 $0.4–0.7. Check before renting. Sources: <a href="https://www.hostinger.com/in/tutorials/cloud-gpu-pricing/">Hostinger</a>, <a href="https://altstreet.investments/tools/gpu/prices">AltStreet</a>, <a href="https://cloudgpuindex.com/">Cloud GPU Index</a>.</p>
+</div></section>
+</section>
+
+<!-- ============================================================ LINKS -->
+<section class="panel" id="links" role="tabpanel" aria-labelledby="t-links" hidden>
+<div class="band straw top"><div class="wrap">
+<h1>Every link in one place</h1>
+<p class="lead">The progress notes carry only this page's link. Everything else is here.</p>
+</div></div>
+<section class="band"><div class="wrap">
+<div class="lk">
+<div>
+<h2>Live while it trains</h2>
+<ul class="plain">
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==">The live W&amp;B report</a>: every chart, filled in every two minutes, with the progress notes at the top.</li>
+<li id="liveRuns">The current runs' W&amp;B pages appear here once the run's numbers load.</li>
+</ul>
+<h2>Earlier runs on W&amp;B</h2>
+<ul class="plain">
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/aaa4662c8724ef32">The first A</a>, at the pilot's step size, stopped at update 30.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/80b2e3624e554155">The first C</a>, at the pilot's step size, stopped at update 40.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/eb31a9e057a7eaf7">The pilot's A</a> and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/4dedcdc29ad5bafd">the pilot's C</a>, 40 updates each.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/255569d0c1adc9d3">The pilot's test games</a>.</li>
+</ul>
+</div>
+<div>
+<h2>Other pages</h2>
+<ul class="plain">
+<li><a href="https://claude.ai/artifact/2X2AQ4W4V7okJRGzPAyd5K">The pilot's full report</a>, with every figure and the replay viewer.</li>
+</ul>
+<h2>How this page stays current</h2>
+<p>The Training now tab reads a small data file that Claude refreshes each time a progress note goes out, while its session on the training machine is open. The time at the top says when the numbers were taken. If it is old, the live W&amp;B report above has every update.</p>
+<h2>Code</h2>
+<p>Branches of the GitHub repository: <code>pilot-gpu</code> (the training), <code>live-reports</code> (progress notes, the live report and this page's data), <code>report-page</code> (this page) and <code>morality-code</code>.</p>
+</div>
+</div>
+</div></section>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">
+<p>Built on 9 December 2026 from the pilot's results, the W&amp;B runs of the pilot and the current run, and branch <code>morality-code</code>. Pilot data and scripted teams, not study data.</p>
+</div></footer>

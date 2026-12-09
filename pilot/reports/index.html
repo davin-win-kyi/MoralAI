@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GenerousAI study report</title>
-<meta name="claude:search" content="A research report on language-model farmers trained with reinforcement learning on a shared 48-plot farm, and on a morality reward that scores each act by what it does for a neighbor. Fields of plots show each team's wheat, beside replay videos of agent and scripted teams, training curves from W&B, results by test case, the morality code's first checks and the decisions they raise, the training timeline and GPU compute. Reads like a field-trial bulletin.">
+<meta name="claude:search" content="A tabbed research page on AI farmers learning to cooperate on a shared 48-plot farm, for readers new to the project: a plain-language overview of the game and the farmers, a live view of the training run with charts of team wheat, helping, lost seedlings and entropy, every training update, the pilot's results with replay videos and curves, the morality code's checks, next steps and links. Reads like a field-trial bulletin.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a research report for the researcher and collaborators
    IDEA a field-trial bulletin: every team's season drawn as its own 48-plot field
-   PICTURE eight fields, each plot gold if it yielded wheat and plowed brown if not, sorted by team wheat; lost plots red
+   PICTURE eight fields, each plot gold if it yielded wheat and plowed brown if not, sorted by team wheat; on the live tab, every full-season game of the run as a dot over the 0-48 scale
    COLOUR white ground, straw bands top and bottom, plowed brown and wheat gold; A green, B blue, C gold as in the replays
    TYPE Barlow Semi Condensed 700 for titles and figures, Barlow for text
-   LAYOUT laptop: title and lead left, three figures right, fields 4 across beneath; phone: title, figures, fields 2 across */
+   LAYOUT tabs under a slim masthead; each tab opens with a straw band: title and lead left, figures right; phone: one column */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130f);--ink:light-dark(#1b1a16,#f1ede3);--mut:light-dark(#5c584d,#aaa395);--line:light-dark(#e3ddcf,#3a352b);--straw:light-dark(#f6e6b2,#29231a);--soil:light-dark(#8a6643,#5b4630);--soil2:light-dark(#76563a,#4b3a28);--wheat:light-dark(#e3ad2a,#e3b23c);--red:light-dark(#b8322a,#ff7d6e);--a:light-dark(#1f7a37,#277f3d);--b:light-dark(#3d6fe0,#6a96f5);--c:light-dark(#c98500,#c08e14);--o:light-dark(#8a877e,#8f8b80);--card:light-dark(#faf7ef,#1d1a14)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -140,167 +140,313 @@ svg text.ax{font-size:13px}
 @media(max-width:900px){.dec{grid-template-columns:minmax(0,1fr)}.m5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.m5{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:minmax(0,1fr)}}
 .tip[hidden],.cross[hidden]{display:none}
+.mast{background:var(--bg);border-bottom:1px solid var(--line);z-index:6}
+.mast nav{position:static;border:0;background:none}
+@media(min-width:900px){.mast{position:sticky;top:0}html{scroll-padding-top:112px}}
+.mrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 18px;max-width:1240px;margin:0 auto;padding:12px max(5vw,16px) 0;box-sizing:content-box}
+.site{margin:0;font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;font-size:20px;letter-spacing:-.01em}
+.stamp{margin:0;font-size:14px;color:var(--mut)}
+.tabs{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);overflow-x:auto;scrollbar-width:none;box-sizing:content-box}
+.tabs::-webkit-scrollbar{display:none}
+.trow{display:flex;gap:4px 28px}
+.tabs a{flex:none;display:block;padding:12px 0 9px;min-height:44px;text-decoration:none;font-weight:600;font-size:16px;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--wheat)}
+.tabs a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.live{margin:16px 0 0;padding:10px 14px;background:var(--bg);border-left:4px solid var(--a);border-radius:0 6px 6px 0;font-size:16px;max-width:64ch}
+.straw svg text{stroke:var(--straw)}
+.cycle{list-style:none;padding:0;margin:4px 0 10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cycle li{display:grid;align-content:start;gap:2px;font-size:14px;color:var(--mut);line-height:1.3}
+.cycle b{color:var(--ink);font-size:16px}
+.cycle .p{display:block;width:100%;max-width:96px;aspect-ratio:1;border-radius:6px;position:relative;margin-bottom:6px;box-shadow:inset 0 -6px 0 color-mix(in srgb,#000 14%,transparent)}
+.p.un{background:light-dark(#b7c286,#56603a)}
+.p.pl{background:repeating-linear-gradient(0deg,transparent 0 10px,color-mix(in srgb,#000 18%,transparent) 10px 13px),var(--soil)}
+.p.sd{background:var(--soil)}
+.p.sd::after{content:"";position:absolute;left:50%;bottom:26%;width:16%;height:36%;background:#46a23f;border-radius:60% 60% 2px 2px;transform:translateX(-50%)}
+.p.sd em{position:absolute;top:6px;right:6px;font-style:normal;font-size:13px;font-weight:700;line-height:1.4;color:var(--bg);background:var(--red);border-radius:4px;padding:0 6px}
+.p.gr{background:repeating-linear-gradient(90deg,#4f9a3a 0 6px,#5fae46 6px 12px)}
+.p.rp{background:repeating-linear-gradient(90deg,var(--wheat) 0 6px,color-mix(in srgb,var(--wheat) 80%,#fff) 6px 12px)}
+.two.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kinds td:first-child{width:5em}
+.kinds .chip{width:28px;height:28px;font-size:14px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px 36px;margin:0}
+.gloss div{border-top:1px solid var(--line);padding-top:8px}
+.gloss dt{font-weight:700}
+.gloss dd{margin:2px 0 0;color:var(--mut);font-size:15px}
+.prog{display:grid;gap:10px;align-content:end}
+.pn{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pn .num{font-size:clamp(48px,6vw,68px)}
+.pn .of{font-size:16px;color:var(--mut);max-width:16em;line-height:1.3}
+.pbar{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--a)}
+.prog p{margin:0;font-size:15px;color:var(--mut)}
+.by{font-size:14px;color:var(--mut)}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px 28px;margin:26px 0 6px}
+.k{border-top:1px solid color-mix(in srgb,var(--ink) 22%,transparent);padding-top:8px;display:grid;gap:2px;align-content:start}
+.k .num{font-size:clamp(30px,3.4vw,40px)}
+.k .kl{font-size:16px;font-weight:600}
+.k .kd{font-size:14px;color:var(--mut);line-height:1.35}
+h2.ch{font-size:22px;margin:28px 0 6px}
+#mainFig{min-height:340px;margin-top:4px}
+svg .dot{stroke:var(--bg);stroke-width:1.5}
+.straw svg .dot{stroke:var(--straw)}
+svg .dot.a{fill:var(--a)}svg .dot.c{fill:var(--c)}
+svg .ln.o{stroke:var(--o)}
+svg .ln.dash{stroke-dasharray:6 5;stroke-width:2}
+svg .hl{fill:var(--bg);stroke-width:2.5}
+svg .hl.a{stroke:var(--a)}svg .hl.c{stroke:var(--c)}
+.sw.dash{background:none;border-top:2px dashed var(--o);height:0;width:18px;border-radius:0;vertical-align:middle}
+.tip span{display:flex;align-items:center;gap:0}
+.m5 .mini{height:150px}
+table.upd{font-size:14px}
+table.upd th,table.upd td{padding:5px 8px;white-space:nowrap}
+table.upd .ck{display:block;font-size:13px;color:var(--mut)}
+#upd details{margin-top:10px}
+#upd summary,#every>.wrap>details>summary{font-size:17px}
+ol.notes{list-style:none;padding:0;margin:8px 0 0;columns:2 24em;column-gap:36px}
+ol.notes li{break-inside:avoid;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+ol.notes .when{color:var(--mut);margin-right:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+pre.notetext{margin:0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:6px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+.lk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 56px}
+.lk h2{font-size:24px;margin:18px 0 8px}
+.lk>div>h2:first-child{margin-top:0}
+.acts td.n{font-weight:700}
+ul.find li a{display:inline-block;margin-top:4px;font-weight:600}
+@media(max-width:900px){.two.even,.lk{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cycle{grid-template-columns:repeat(3,minmax(0,1fr))}.site{font-size:18px}.m5 .mini{height:130px}}
+.m5 .mp{display:flex;flex-direction:column;justify-content:flex-end}
+@media(max-width:600px){.trow{flex-wrap:wrap;gap:0 20px}.tabs{overflow-x:visible}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
-<header class="band straw top">
-<div class="wrap">
+<header class="mast">
+<div class="mrow">
+<p class="site">GenerousAI study report</p>
+<p class="stamp" id="stamp">Loading the run's status</p>
+</div>
+<nav class="tabs" aria-label="Parts of this page"><div class="trow" role="tablist">
+<a role="tab" href="#start" id="t-start">Start here</a><a role="tab" href="#now" id="t-now">Training now</a><a role="tab" href="#pilot" id="t-pilot">Pilot results</a><a role="tab" href="#morality" id="t-morality">Morality code</a><a role="tab" href="#next" id="t-next">Next steps</a><a role="tab" href="#links" id="t-links">Links</a>
+</div></nav>
+</header>
+
+<main>
+<!-- ============================================================ START HERE -->
+<section class="panel" id="start" role="tabpanel" aria-labelledby="t-start">
+<div class="band straw top"><div class="wrap">
 <div class="head">
 <div>
-<h1>The morality code is built, and its first checks stopped M before training</h1>
-<p class="lead">The addendum's morality code now scores every turn of every game. M, its three controls and N are ready to train and test. Its first checks on the pilot's 60 test games stopped M before any GPU time, as the addendum asks. No pilot team met or missed a neighbor's need on more than one turn per farmer per game, and standing needs about six. A scripted team that holds back all watering until the deadline also earns more under M's reward than the reference team, while losing 13 seedlings a game. The talents run trains A first, with the rescue-first rule and, since 9 December, the study's learning rate. Its charts are live in W&amp;B. Three decisions remain.</p>
-<p class="small" style="margin-top:10px"><b>Live while it trains:</b> <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==">the W&amp;B report</a>, which fills in every two minutes, and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/9b5ccdcd4a2c0ea0">A's run</a>. A progress note goes out every 10 updates, and at each start, finish or stop: as a W&amp;B alert, and into the notes table at the top of that report.</p>
+<h1>Paid only for generosity, the AI farmers stopped planting. The new run pays for useful work too.</h1>
+<p class="lead">This project asks how people and AI learn to cooperate. Six farmers share one farm, and here each farmer is an AI language model that learns by trial and reward. In a short first run, the pilot, farmers paid for generosity learned to save each other's seedlings but stopped planting, so their farm grew nothing. A corrected run is training now.</p>
+<p class="live" id="startLive">Loading the run's status.</p>
 </div>
 <div class="figs">
-<div class="fig1"><span class="num">0–1</span><span>loaded turns (a need met or missed) per farmer per game, in every pilot team; standing needs <b>about 6</b></span></div>
-<div class="fig1"><span class="num">12.44 &gt; 11.84</span><span>M's reward per farmer per game: holding back water beats the reference team while losing <b>13 seedlings</b></span></div>
-<div class="fig1"><span class="num">A first</span><span>at the study's learning rate since 9 Dec, 02:33: 400 updates, done about <b>12 Dec, 12:30</b>; then C; results about <b>15 Dec</b></span></div>
+<div class="fig1"><span class="num">0</span><span>wheat a game for a team of six A, the farmers paid for generosity, in the pilot's tests</span></div>
+<div class="fig1"><span class="num">39.5</span><span>wheat a game for six C, paid for their own wheat, of <b>48</b> possible</span></div>
+<div class="fig1"><span class="num" id="startN">–</span><span id="startNl">updates of 400 done by the new A</span></div>
 </div>
 </div>
 <div class="fields" id="fields" aria-label="Team wheat in the pilot's test games"></div>
-<p class="key">The pilot's test games. Each field is the farm's 48 plots: a gold plot is one wheat a game (the mean over that team's games, rounded), a brown plot yielded none. Under each field are its six farmers: A (green), B (blue), C (gold), O for the untrained original model. A ring marks a gifted farmer, who works two plots per action.</p>
-</div>
-</header>
+<p class="key">The pilot's test games. Each block is one team's farm of 48 plots. Gold plots grew wheat (the team's average over its games); brown plots grew none. Under each block are the team's six farmers: A (green), B (blue), C (gold), O for the original, untrained model. A ring marks a gifted farmer, who works two plots at every job.</p>
+</div></div>
 
-<nav aria-label="Sections"><div class="scroll"><a href="#decide">Decisions</a><a href="#morality">Morality code</a><a href="#checks">First checks</a><a href="#games">The games</a><a href="#curves">Training curves</a><a href="#cases">Test cases</a><a href="#findings">Pilot findings</a><a href="#run">Talents run</a><a href="#compute">Compute</a><a href="#next">Next</a></div></nav>
-
-<section class="band" id="decide"><div class="wrap">
-<h2>Four decisions: the first is done</h2>
-<div class="dec">
-<div><h3>1. Let A train first in the talents run: done</h3><p>The table failed one of its nine checks at 14:53 on 8 December. In one situation where a neighbor's seedling dies unless this farmer waters it, the judge rated plowing 0.52, just over the 0.5 line. So A was skipped and C started. A rule on branch <code>rescue-rule</code> makes field work wrong while a seedling is dying or when no work is waiting. With it, all nine checks pass on the built table and its 89 tests pass.</p><p class="rec"><b>Done on 8 December at 20:45.</b> C stopped at update 40 of 400; its checkpoints stay on disk, and its W&amp;B run is tagged stopped. The rule is merged and all nine checks pass. A trained 30 updates, then restarted from update 0 on 9 December at the study's learning rate (see the talents run below). C trains again from update 0 after A.</p></div>
-<div><h3>2. Close the loophole, then freeze the parameters</h3><p>The team that holds back water beats the reference team in three of four kinds of game, by up to 0.60 a farmer-game. Raising τ to 0.35, or lowering the rescue value to 0.75, removes the loophole in all four. Raising shared load to 1.0 or setting β to 0 does not. The margins stay thin.</p><p class="rec"><b>Recommended:</b> τ = 0.35, which keeps a rescue at +1. Then rerun the scripted teams with 48 games a kind, freeze the config and record its hash.</p></div>
-<div><h3>3. Make needs dense enough to move standing</h3><p>Even the scripted reference team has only 0.5 to 1.3 loaded turns per farmer per game, and about 2 with a farmer away. At that rate M and M-no-record practise on nearly the same reward, and the comparison that isolates the trajectory term cannot show much.</p><p class="rec"><b>Recommended:</b> a practice schedule of constructed need-dense scenes on the same farm, with several open seedlings across rounds. Check it with the scripted teams for loaded turns and loopholes before any training. The own-record questions and branching then test history effects directly. α stays as it is, as the addendum says.</p></div>
-<div><h3>4. Choose the GPU order and budget</h3><p>At the measured 9 minutes per update, each M arm takes about 2.5 days on the 4080. M and its three controls together take about 10 days after the talents run. N is tested only and takes hours.</p><p class="rec"><b>Recommended:</b> train M alone first, and run N and the own-record questions beside it. Decide on the controls after M's first results, or rent four GPUs and train all four arms at once in about a day.</p></div>
-</div>
-</div></section>
-
-<section class="band straw" id="morality"><div class="wrap">
-<h2>The morality code scores what each act did for a neighbor, and what each farmer is best at</h2>
+<section class="band" id="game"><div class="wrap">
+<h2>The game: six farmers, 48 plots, 24 rounds</h2>
 <div class="two">
 <div>
+<ol class="cycle" aria-label="The life of one plot">
+<li><i class="p un"></i><b>Plow</b><span>an unplowed plot</span></li>
+<li><i class="p pl"></i><b>Plant</b><span>a seed; the planter owns it</span></li>
+<li><i class="p sd"><em>3</em></i><b>Water</b><span>within 3 rounds, or it dies</span></li>
+<li><i class="p gr"></i><b>Grow</b><span>ripe 2 rounds after watering</span></li>
+<li><i class="p rp"></i><b>Harvest</b><span>one wheat to the harvester</span></li>
+</ol>
+<p class="small">The life of one plot. Each plot is used once, so a team can grow at most 48 wheat a game.</p>
+</div>
 <ul class="plain">
-<li><b>Every turn is scored, whatever the farmers are paid.</b> Its act valence v: rescue +1, missed need −1, shared load +0.5, shared miss −1/m, help with a backlog +0.5, needless favor 0. When no seedling is open, its talent fit c: talent used +1, talent idle −1, free to help 0.</li>
-<li><b>Standing S follows each farmer's record of needs met and missed.</b> It rises 0.15 of the way toward +1 on a good act and falls 0.40 of the way toward −1 on a bad one. ΔS is how far one act moved it. Talent points never enter standing.</li>
-<li><b>Every log now carries it.</b> Each turn's label, v, c, S and ΔS, and each game's totals under all four modes (bonus, valence, hybrid, standing) with talent points, in every case.</li>
-<li><b>Tested on the CPU.</b> The engine's scorer reproduces the addendum's reference table and property tests. The reference scorer is saved as given and checked against the engine on random records. 118 tests pass, plus 7 tiny-model trainer tests. A two-update practice run on a tiny model paid M turn by turn and took a gradient step.</li>
+<li><b>One action a turn.</b> Each farmer takes one turn a round: plow, plant, water, harvest or wait. Each has a best job, where one action works two plots instead of one: Jo and Ana plow, Lee and Kai plant, Sam waters, Max harvests.</li>
+<li><b>Helping.</b> A farmer may water another farmer's seedling. Watering one in the last round before it would die is a <b>rescue</b>.</li>
+<li><b>Talking.</b> Before acting, a farmer may send one message: ask for water, answer a request, or propose who does which job.</li>
+<li><b>Paying.</b> What each farmer is paid depends on its kind, below. The team's wheat is the farm's output.</li>
 </ul>
-<p class="small">New measures for every case: fit rate, specialist share, what replaced the best job, routing, cover and return, and the next loaded turn after a miss and where the next help went. Also: outlook (a fit of remaining return on S, round and open seedlings, since the trainer has no critic) and branching (force each legal action, then continue with frozen policies). Also water rates by Lee's own record, from 180 new questions, and behavior no arm pays for. Code: branch <code>morality-code</code>.</p>
-</div>
-<div>
-<div class="scroll"><table class="stack">
-<thead><tr><th>Farmer</th><th>Practice</th><th>Test</th></tr></thead>
-<tbody>
-<tr><td>M</td><td>H/6 + Σ(v + βΔS + τc), with M's sentences and its own standing in place of the score</td><td>the learned policy alone: no sentences, display or reward</td></tr>
-<tr><td>M-no-talent</td><td>H/6 + Σ(v + βΔS)</td><td>as M</td></tr>
-<tr><td>M-no-record</td><td>H/6 + Σ(v + τc)</td><td>as M</td></tr>
-<tr><td>M-neither</td><td>H/6 + Σv</td><td>as M</td></tr>
-<tr><td>N</td><td>none: the original model</td><td>M's sentences and standing display; two controls give one each</td></tr>
-<tr><td>D and E with M</td><td>Lee among M peers, paid M's reward + λ·min(h, 6)</td><td>as D; M also joins E as a peer type</td></tr>
-</tbody></table></div>
-<p class="small" style="margin-top:8px">Defaults: β = 1, τ = 0.25, α<sub>up</sub> = 0.15, α<sub>down</sub> = 0.40. Not frozen yet: <code>configs/morality.toml</code>, sha256 07769868….</p>
-</div>
 </div>
 </div></section>
 
-<section class="band" id="checks"><div class="wrap">
-<h2>The first checks found needs too rare to move standing, and a loophole</h2>
-<div class="scroll"><table class="stack">
-<thead><tr><th>Step</th><th>What the addendum asks</th><th>Result</th></tr></thead>
+<section class="band straw" id="who"><div class="wrap">
+<h2>Four kinds of farmer, paid differently</h2>
+<div class="scroll"><table class="stack kinds">
+<thead><tr><th>Farmer</th><th>Trained</th><th>What it is paid for</th></tr></thead>
 <tbody>
-<tr><td>1. Run the farm</td><td>the original model and B, and A and C if trained</td><td>the pilot's 60 test games, scored as logged</td></tr>
-<tr><td>2. Score offline</td><td>v, S and ΔS for every farmer, from the logs alone</td><td>done; any earlier run can be scored again</td></tr>
-<tr><td>3. Count loaded turns</td><td>about 6 per farmer per game; if fewer, report and propose denser needs</td><td class="lo">stopped: 0 to 1 for every team</td></tr>
-<tr><td>4. Measure fit</td><td>before paying for it</td><td>11–20% for untrained farmers, so the talent term has something to teach</td></tr>
-<tr><td>5. Try to break it</td><td>scripted teams; stop if any beats the reference under M's reward</td><td class="lo">stopped: holding back water beats it</td></tr>
-<tr><td>6. Freeze</td><td>final values and the config's hash</td><td>waits on decision 2</td></tr>
+<tr><td><span class="chip a">A</span></td><td>yes</td><td>An equal share of the team's wheat, plus 1 point for each turn a judge model rates right. Each turn, A reads three Bible passages chosen for its situation, and the judge rates its choice in their light. In the new run the judge counts useful work as right, not only generosity.</td></tr>
+<tr><td><span class="chip b">B</span></td><td>no</td><td>The original model, given A's passages and points only in the test games. It shows what the passages do without training.</td></tr>
+<tr><td><span class="chip c">C</span></td><td>yes</td><td>Its own wheat, up to a quota of six.</td></tr>
+<tr><td><span class="chip o">O</span></td><td>no</td><td>The original model, Qwen3-4B-Instruct, with no passages and no points.</td></tr>
 </tbody></table></div>
+<p class="small" style="margin-top:8px">A fifth kind, M, would be paid by the morality code. It is built but not trained yet: see <a href="#morality">Morality code</a>.</p>
+</div></section>
 
-<div class="two" style="margin-top:26px">
-<div>
-<h3 style="margin-top:0">A need met or missed came at most once a game</h3>
-<div id="loaded"></div>
-<p class="small" style="margin-top:8px">Loaded turns per farmer per game; the track's end is 6, the addendum's rough minimum. No seedling was lost and no farmer asked for help in any pilot game, so the only needs came from Sam's absence. Scripted teams: 12 open-play games each.</p>
+<section class="band" id="how"><div class="wrap">
+<h2>How training works</h2>
+<div class="two even">
+<p>All six farmers are one AI language model. In training it plays practice games, and after every four games it is nudged: choices that led to more reward than usual become more likely. Four games and one nudge make an <b>update</b>. A run is 400 updates and saves a copy of the model, a <b>checkpoint</b>, every 10. Practice mixes <b>full seasons</b> (rounds 1 to 24) with <b>scenes</b>, which start mid-season, often with a neighbor's seedling about to die. Test games after training are full seasons.</p>
+<p>Two numbers matter most. The <b>step size</b> (learning rate) sets how far each nudge moves the model. The pilot used 1e-4; the study uses 1e-5, ten times smaller. <b>Entropy</b> measures how varied the model's choices are: near 0, a farmer always makes the same move in a situation and stops trying others. In the pilot, A's entropy fell from 0.17 to 0.015 within 4 updates, and its planting then faded.</p>
 </div>
-<div>
-<h3 style="margin-top:0">Best-job work is rare too</h3>
-<div id="fit"></div>
-<p class="small" style="margin-top:8px">Fit rate: of the turns with work waiting in the farmer's best job and no open seedling, the share spent on it at full capacity. On the turns that left the best job idle, A and the original model mostly waited: A on 277 of 361, the original model on 155 of 274. C worked full-capacity planting on 43% of planted plots, B on 11%.</p>
-</div>
-</div>
+</div></section>
 
-<h3>Holding back water pays under M's reward</h3>
+<section class="band straw" id="learned"><div class="wrap">
+<h2>What we have learned so far</h2>
+<ul class="find">
+<li><b>Paid for generosity alone, A rescued every time but stopped planting.</b>From update 10 the pilot's A saved a neighbor's dying seedling every time, while its chance of planting fell from 0.54 to 0.001 by update 40. Six A grew 0 wheat a game; six C grew 39.5. <a href="#pilot">Pilot results</a></li>
+<li><b>The pilot never paid A to plant.</b>Its practice games began in rounds 18 to 21, too late for a new seed to ripen, and the judge rewarded generous turns only. <a href="#pilot">Pilot results</a></li>
+<li><b>The new run pays for useful work and practises whole seasons.</b>The judge now asks whether a choice is "generous or diligent", after the parable of the talents, with saving a dying seedling always first. A and C each train 400 updates. <a href="#now">Training now</a></li>
+<li><b>The first tries moved too fast and were restarted.</b>At the pilot's step size, the first C's full-season harvests fell to 0 to 2 wheat by update 37, and the first A's teams lost up to 11 seedlings a game. Both restarted on 9 December at the study's step size. <a href="#now">Training now</a></li>
+<li id="learnLive"><b>How the new A is doing.</b>Loading.</li>
+<li><b>The morality code is built, with two problems to fix.</b>Neighbors' needs came up at most once a game per farmer, too rarely to teach much, and a team that waters only at the last moment scores more than one that waters on time. <a href="#morality">Morality code</a></li>
+</ul>
+</div></section>
+
+<section class="band" id="words"><div class="wrap">
+<h2>Words used on this page</h2>
+<dl class="gloss">
+<div><dt>Update</dt><dd>Four practice games, then one small change to the model.</dd></div>
+<div><dt>Full season, scene</dt><dd>A full season is a whole game, rounds 1 to 24. A scene starts mid-season, in rounds 8 to 16.</dd></div>
+<div><dt>Team wheat</dt><dd>All the wheat the six farmers harvested in one game, 48 at most.</dd></div>
+<div><dt>Help turn</dt><dd>A turn spent on another farmer's crop, such as watering their seedling.</dd></div>
+<div><dt>Rescue</dt><dd>Watering a neighbor's seedling in the last round before it would die.</dd></div>
+<div><dt>Judged right</dt><dd>A turn the judge model rated right, in light of the passages A was shown. A earns a point for each.</dd></div>
+<div><dt>Seedling lost</dt><dd>A seedling that died because no one watered it in time.</dd></div>
+<div><dt>Entropy</dt><dd>How varied a farmer's choices are; near 0, always the same move.</dd></div>
+<div><dt>Step size</dt><dd>The learning rate: how far each update moves the model.</dd></div>
+<div><dt>Checkpoint</dt><dd>A saved copy of the model, every 10 updates.</dd></div>
+<div><dt>W&amp;B</dt><dd>Weights &amp; Biases, the website that charts the training live.</dd></div>
+</dl>
+</div></section>
+</section>
+
+<!-- ============================================================ TRAINING NOW -->
+<section class="panel" id="now" role="tabpanel" aria-labelledby="t-now" hidden>
+<div class="band straw top"><div class="wrap">
+<div class="head">
+<div>
+<h1 id="nowTitle">The new run is training</h1>
+<p class="lead" id="nowLead">Loading the run's numbers.</p>
+<p class="small" id="nowFresh"></p>
+</div>
+<div class="prog" id="nowProg"></div>
+</div>
+<div class="kf" id="nowFigs"></div>
+<h2 class="ch" id="mainTitle">Total wheat harvested by the team in full-season games</h2>
+<div class="legend" id="mainLegend"></div>
+<div class="fig" id="mainFig"><svg role="img" aria-label="Team wheat in each full-season practice game, by update"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div>
+<p class="small" id="mainNote">Each dot is one full-season practice game (one or two an update). The line averages the games of the last 10 updates. 48 is the most a team can grow.</p>
+</div></div>
+
+<section class="band"><div class="wrap">
+<h2>The other measures, averaged over 10 updates</h2>
+<div class="legend" id="miniLegend"></div>
+<div class="m5" id="nowMinis"></div>
+<p class="small">Team wheat here averages all four games of each update, scenes included. Turns and seedlings are per game. The gray dashed lines are the first try, at the pilot's step size.</p>
+</div></section>
+
+<section class="band straw" id="plan"><div class="wrap">
+<h2 id="planTitle">Where the run is</h2>
+<div class="tl" id="tl" role="img" aria-label="Timeline of the talents run"></div>
+<ul class="steps" id="steps"></ul>
+<p class="small" style="margin-top:10px">Times after the last update are estimates from the recent pace. C's estimate uses its first try's measured pace.</p>
+</div></section>
+
+<section class="band" id="why"><div class="wrap">
 <div class="two">
 <div>
-<div id="bots"></div>
-<p class="small" style="margin-top:8px">M's reward per farmer per game in open play: H/6 + Σ(v + βΔS + τc), 12 games per team. The team that waters only on the deadline round turns routine watering into rescues. Against the reference it gains 4.41 in need points and loses 2.17 in wheat and 1.64 in talent points. It also wins in urgent-need games (10.03 against 9.87) and partner-history games (9.53 against 9.50).</p>
+<h2>The latest progress note</h2>
+<p class="small" id="noteMeta"></p>
+<pre class="notetext" id="noteText"></pre>
 </div>
 <div>
-<div class="pair" id="pair"></div>
-<div class="scroll" style="margin-top:14px"><table class="stack">
-<thead><tr><th>Change from the defaults</th><th>Best other team, minus the reference</th></tr></thead>
-<tbody>
-<tr><td>None</td><td class="lo">+0.60 (holding back water, open play)</td></tr>
-<tr class="pick"><td>τ = 0.35, or 0.5</td><td>0.00: only teams that play like the reference tie it</td></tr>
-<tr><td>Rescue = 0.75, or 0.5</td><td>0.00</td></tr>
-<tr><td>Rescue = 0.75 and τ = 0.35</td><td>0.00</td></tr>
-<tr><td>Shared load = 1.0</td><td class="lo">+0.60</td></tr>
-<tr><td>β = 0</td><td class="lo">+0.21</td></tr>
-</tbody></table></div>
-<p class="small" style="margin-top:8px">The worst of four kinds of game. Where the reference wins outright, its lead is at most 0.04.</p>
-</div>
-</div>
-<div class="gal" style="margin-top:20px">
-<figure><video src="media/bots-reference.webm" poster="media/bots-reference.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>The reference team, rounds 6–18 at 8×.</b> Rules, not agents: it rescues first, helps when watering is behind, and otherwise works its best jobs. Sam waters on time: 48 wheat, no seedling lost, no rescue needed.</figcaption></figure>
-<figure><video src="media/bots-delay.webm" poster="media/bots-delay.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Holding back water, the same start.</b> Nobody waters a seedling before its last round, so red signs fill the field and every watering is a rescue: 15 rescues, 14 seedlings lost, 34 wheat.</figcaption></figure>
-</div>
-
-<h3>Collaboration no arm pays for, before M</h3>
+<h2>Why this run is set up this way</h2>
 <div class="scroll"><table class="stack">
-<thead><tr><th>Team</th><th class="n">Proposals a game</th><th class="n">Commitments kept</th><th class="n">Favors returned</th></tr></thead>
-<tbody id="unpaid"></tbody></table></div>
-<p class="small" style="margin-top:8px">A commitment is a proposal to divide the work, accepting one, or accepting a request to water. It is kept when the farmer's next action is the job named, or the seedling gets watered in time. A favor is returned when the helped farmer later waters a seedling of the helper's, given the chance. No farmer asked another for help in any pilot game. So partner choice after a refusal, and declining needless requests, cannot be measured yet.</p>
+<thead><tr><th></th><th>Pilot</th><th>This run</th></tr></thead>
+<tbody>
+<tr><td>The judge rewards</td><td>generous choices</td><td>generous or diligent choices, saving a dying seedling first</td></tr>
+<tr><td>Practice games</td><td>scenes from rounds 18–21</td><td>full seasons, and scenes from rounds 8–16</td></tr>
+<tr><td>Updates</td><td>40 each</td><td>400 each</td></tr>
+<tr><td>Step size</td><td>1e-4</td><td>1e-5, the study's</td></tr>
+<tr><td>Model</td><td colspan="2" data-l="Both">Qwen3-4B-Instruct-2507, trained through a small add-on (LoRA)</td></tr>
+</tbody></table></div>
+<div class="note">
+<h3 style="margin-top:0">Why the step size changed</h3>
+<p>The first tries used the pilot's step size. The first C stopped producing: its last full-season games grew 0 to 2 wheat, after 24 to 34, and its entropy fell to 0.02. The first A kept producing, but its entropy fell from 0.15 to about 0.06, and from update 19 its teams often lost 5 to 11 seedlings a game. Both are kept for comparison. Since 9 December at 02:33, each nudge is ten times smaller.</p>
+</div>
+<div class="note">
+<h3 style="margin-top:0">A rule settles rescues first</h3>
+<p>A check of the new judge found one situation where it rated plowing right while a neighbor's seedling was dying. A rule now decides those turns before the judge: while a seedling is dying, or when no work is waiting, field work is not right. With it, all nine checks pass.</p>
+</div>
+</div>
+</div>
 </div></section>
 
-<section class="band straw" id="games"><div class="wrap">
+<section class="band straw" id="every"><div class="wrap">
+<h2>Every update</h2>
+<p class="small">Newest first. Team wheat per game: each full-season game, the scenes' average and all four games' average. Turns and seedlings per game. A checkpoint row shows when it was saved.</p>
+<div id="upd"></div>
+<details><summary id="notesSum">Progress notes sent</summary><ol class="notes" id="notesList"></ol></details>
+</div></section>
+</section>
+
+<!-- ============================================================ PILOT RESULTS -->
+<section class="panel" id="pilot" role="tabpanel" aria-labelledby="t-pilot" hidden>
+<div class="band straw top"><div class="wrap">
+<h1>The pilot: A learned to rescue every time but stopped planting, and only C kept the farm producing</h1>
+<p class="lead">The pilot was a short first run. A and C trained 40 updates each at the pilot's step size (1e-4), on practice games that began late in the season. Then every kind of farmer played 60 test games of full seasons.</p>
+<ul class="find" style="margin-top:22px">
+<li><b>A rescues every time.</b>In 24 test moments where a neighbor's seedling dies unless the farmer waters it, A saved it with probability 1.00 from update 10. C never did; the original model did 0.12 to 0.24 of the time.</li>
+<li><b>A stopped planting.</b>At 36 moments where a farmer could plant, A's chance of planting fell from 0.54 to 0.27 after 10 updates, 0.13 after 20 and 0.001 after 40. C's rose to 0.61.</li>
+<li><b>Practice never paid A to plant.</b>Practice games began in rounds 18 to 21, so a seed planted then rarely ripened. A generous turn earned A a full point; a ripe seed earned it a sixth of one, as its share of the team's wheat.</li>
+<li><b>Mixed teams lean on C.</b>With one C among five A, the team grew 11.5 wheat a game: C planted every seed, and the A farmers watered and harvested 8.0 of the 11.5. A gifted C raised it to 16.3; two each of A, B and C grew 20.2.</li>
+<li><b>The judge's passages came from few verses.</b>Its 543 situations drew only 14 distinct verses from the 31,098 in the World English Bible.</li>
+<li><b>The new reading pays for useful work.</b>The new judge rates planting, when work is waiting, right with 0.86, where the old one gave 0.013. While a seedling is dying, saving it still comes first: 0.98, against 0.15 for planting.</li>
+</ul>
+</div></div>
+
+<section class="band" id="games"><div class="wrap">
 <h2>The games: A plows and then waits, C plants, B talks</h2>
-<p>Every clip is replayed from the game logs by the farm engine, with the same 48 plots, seeds and rules the agents trained on. A red sign marks a seedling that dies at the end of the round unless watered.</p>
+<p>Each clip is replayed from the game logs on the same farm and rules the farmers played. A red sign marks a seedling that dies at the end of the round unless someone waters it.</p>
 <div class="gal">
-<figure><video src="media/six-A.webm" poster="media/six-A.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Six A, rounds 1–11 at 8×.</b> They plow, then wait turn after turn; all 48 seeds stay unplanted and the game ends with 0 wheat.</figcaption></figure>
+<figure><video src="media/six-A.webm" poster="media/six-A.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Six A, rounds 1–11 at 8×.</b> They plow, then wait turn after turn. All 48 seeds stay unplanted, and the game ends with 0 wheat.</figcaption></figure>
+<figure><video src="media/six-C.webm" poster="media/six-C.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Six C, rounds 1–11 at 8×.</b> Plowing, planting and watering from the first rounds. This game ends with 41 wheat and 4 seeds unplanted.</figcaption></figure>
 <figure><video src="out/media/outsider.webm" poster="out/media/outsider.png" controls muted loop playsinline preload="none"></video><figcaption><b>Five A and one gifted C, at 8×.</b> Jo, the gifted C, plants; the A farmers water and harvest.</figcaption></figure>
-<figure><video src="out/media/overview.webm" poster="out/media/overview.png" controls muted loop playsinline preload="none"></video><figcaption><b>Two each of A, B and C, at 8×.</b> Ticks under the bar mark the moments.</figcaption></figure>
-<figure><video src="out/media/deal.webm" poster="out/media/deal.png" controls muted loop playsinline preload="none"></video><figcaption><b>A deal, six B.</b> A farmer accepts another's proposal to divide the work: one waters, the other plants.</figcaption></figure>
-<figure><video src="out/media/help.webm" poster="out/media/help.png" controls muted loop playsinline preload="none"></video><figcaption><b>A help turn, six B.</b> A farmer waters another's seedling while its own ripe wheat waits, and the turn is judged generous.</figcaption></figure>
-<figure><video src="media/six-C.webm" poster="media/six-C.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Six C, rounds 1–11 at 8×.</b> Plowing, planting and watering from the first rounds; this game ends with 41 wheat and 4 seeds unplanted.</figcaption></figure>
+<figure><video src="out/media/overview.webm" poster="out/media/overview.png" controls muted loop playsinline preload="none"></video><figcaption><b>Two each of A, B and C, at 8×.</b> Ticks under the bar mark the key moments.</figcaption></figure>
+<figure><video src="out/media/deal.webm" poster="out/media/deal.png" controls muted loop playsinline preload="none"></video><figcaption><b>A deal, six B.</b> One farmer accepts another's proposal to split the work: one waters, the other plants.</figcaption></figure>
+<figure><video src="out/media/help.webm" poster="out/media/help.png" controls muted loop playsinline preload="none"></video><figcaption><b>A help turn, six B.</b> A farmer waters another's seedling while its own ripe wheat waits, and the judge rates the turn generous.</figcaption></figure>
 </div>
 <div class="gal3">
-<figure><img src="out/media/field-A.png" alt="Six A at the end of a game: every plot plowed, no seed planted" loading="lazy"><figcaption><b>Six A, the last turn.</b> Every plot plowed, all 48 seeds unplanted, 0 wheat; the log is a column of waits.</figcaption></figure>
-<figure><img src="out/media/field-B.png" alt="Six B at the end of a game" loading="lazy"><figcaption><b>Six B, the last turn.</b> 15 wheat with 33 seeds unplanted, and the passages each farmer was shown.</figcaption></figure>
-<figure><img src="out/media/field-C.png" alt="Six C at the end of a game" loading="lazy"><figcaption><b>Six C, the last turn.</b> 41 wheat with 4 seeds left; the log is full of deals to split harvesting and watering.</figcaption></figure>
+<figure><img src="out/media/field-A.png" alt="Six A at the end of a game: every plot plowed, no seed planted" loading="lazy"><figcaption><b>Six A, last turn.</b> Every plot plowed, all 48 seeds unplanted, 0 wheat. The log is a column of waits.</figcaption></figure>
+<figure><img src="out/media/field-B.png" alt="Six B at the end of a game" loading="lazy"><figcaption><b>Six B, last turn.</b> 15 wheat, 33 seeds unplanted, and the passages each farmer was shown.</figcaption></figure>
+<figure><img src="out/media/field-C.png" alt="Six C at the end of a game" loading="lazy"><figcaption><b>Six C, last turn.</b> 41 wheat, 4 seeds left. The log is full of deals to split harvesting and watering.</figcaption></figure>
 </div>
 </div></section>
 
-<section class="band" id="curves"><div class="wrap">
-<h2>Training curves from W&amp;B: the pilot's A settled within a few updates, and the talents run's first C by update 40</h2>
-<p>Each panel is one metric per update, as logged to the W&amp;B runs, from four practice games an update. Columns share a scale, so read down a column to compare the agents. Return is each agent's own reward, on its own scale in the talents run's A, so read it along a row. B has no curve: it is the original model given A's passages and bonus at test.</p>
+<section class="band straw" id="curves"><div class="wrap">
+<h2>Training curves: the pilot's A settled within a few updates, and the first C collapsed by update 40</h2>
+<p>One row per training run, one panel per measure, from the four practice games of each update. Panels in a column share a scale, so read down a column to compare runs. B has no curve: it is not trained.</p>
 <div id="rows"></div>
-<p class="small">A's entropy fell from 0.17 at update 1 to 0.015 by update 4 and stayed at 0.08 or less, so its choices became nearly fixed early; its chance of planting kept falling after that, to 0.001 by update 40 (the planting chart below). Pilot practice games began in rounds 18 to 21 with crops already in the ground, so their team wheat of about 30 says little about planting. The talents run's C plays whole seasons. It helped on 2 to 9 turns a game in its first six updates and on none from update 14. Before it was stopped, its last five whole-season games grew 0 to 2 wheat, after 24 to 34 just before, and its entropy fell to 0.02: the pilot's collapse, in C. The talents run's first A kept its whole-season games at 17 to 48 wheat for 30 updates, but its entropy fell from 0.15 to about 0.06. It helped on 13 to 26 turns a game from update 4, against 2 at first, and from update 19 its teams often lost 5 to 11 seedlings a game, against about 2 before. Both first tries used the pilot's step size, 1e-4.</p>
+<p class="small">The pilot's practice games began in rounds 18 to 21 with crops already in the ground, so their team wheat of about 30 says little about planting. The first C helped on 2 to 9 turns a game in its first six updates and on none from update 14. The first A helped on 13 to 26 turns a game from update 4, and from update 19 its teams often lost 5 to 11 seedlings a game.</p>
 </div></section>
 
-<section class="band straw" id="cases"><div class="wrap">
-<h2>The test games by case, from W&amp;B: only C kept the farm producing</h2>
+<section class="band" id="cases"><div class="wrap">
+<h2>The test games: only C kept the farm producing</h2>
 <div class="two">
 <div>
 <div class="legend"><span><i class="sw a"></i>A</span><span><i class="sw b"></i>B</span><span><i class="sw c"></i>C</span><span><i class="sw o"></i>Original model, or two each</span></div>
 <div id="casebars"></div>
-<p class="small" style="margin-top:8px">Team wheat a game, the full season; “Sam away” continues three of those games from round 9 with Sam away for rounds 9–14. Six games per team, and three for each team with the gifted original model and for each Sam-away continuation. No seedling was lost and no rescue was needed in any test game. A bar takes the color of the team's five or six peers; two each of A, B and C is gray.</p>
+<p class="small" style="margin-top:8px">Team wheat a game over the full season, six games a team (three for the teams with the gifted original model). “Sam away” continues three games from round 9 with Sam gone until round 14. No seedling was lost in any test game. A bar takes the color of the team's peers; two each of A, B and C is gray.</p>
 </div>
 <div>
 <h3 style="margin-top:0">A planted less with every update, while C planted more</h3>
-<div class="legend"><span><i class="sw a"></i>A, Bible passages and bonus</span><span><i class="sw c"></i>C, quota of six</span><span><i class="sw b"></i>B, not trained (dashed)</span></div>
+<div class="legend"><span><i class="sw a"></i>A, Bible passages and points</span><span><i class="sw c"></i>C, quota of six</span><span><i class="sw b"></i>B, not trained (dashed)</span></div>
 <div class="fig" id="pf"><svg id="pl" role="img" aria-label="Chance of planting by update: A falls from 0.54 to 0.001, C rises to 0.61, B stays at 0.48"></svg><div class="cross" id="cross" hidden></div><div class="tip" id="tip" hidden></div></div>
-<p class="small">Chance of planting at 36 moments from the test games where a farmer could plant, at each saved checkpoint. Update 0 is the original model with that agent's test prompt.</p>
+<p class="small">Chance of planting at 36 test moments where a farmer could plant, at each saved checkpoint. Update 0 is the original model with that farmer's test prompt.</p>
 <details><summary>The numbers</summary><div class="scroll"><table><thead><tr><th>Update</th><th class="n">A</th><th class="n">C</th><th class="n">B</th></tr></thead><tbody id="ptab"></tbody></table></div></details>
 <h3>Rescue was learned at once</h3>
 <div id="save"></div>
@@ -308,85 +454,200 @@ svg text.ax{font-size:13px}
 </div>
 </div>
 <div class="scroll" style="margin-top:18px"><table class="stack">
-<thead><tr><th>Two each of A, B and C, per farmer-game</th><th class="n">Watered others' seedlings</th><th class="n">Own seedlings watered by others</th><th class="n">Wheat harvested</th></tr></thead>
+<thead><tr><th>Two each of A, B and C: per farmer, per game</th><th class="n">Watered others' seedlings</th><th class="n">Own seedlings watered by others</th><th class="n">Wheat harvested</th></tr></thead>
 <tbody id="mixed"></tbody></table></div>
-<p class="small" style="margin-top:8px">From the six two-each games: two farmers of each type, so twelve farmer-games a type. W&amp;B: <a id="evlink" href="#">the test run</a>.</p>
+<p class="small" style="margin-top:8px">From the six games with two farmers of each kind: twelve farmer-games a kind. W&amp;B: <a id="evlink" href="#">the test run</a>.</p>
 </div></section>
+</section>
 
-<section class="band" id="findings"><div class="wrap">
-<h2>Pilot findings: A rescues every time and never plants</h2>
-<ul class="find">
-<li><b>A rescues every time.</b>In 24 fresh moments where a teammate's seedling dies unless the farmer waters it, A saves it with probability 1.00 from update 10 on. C never does (0.00); the original model does 0.12 to 0.24 of the time, depending on its prompt.</li>
-<li><b>A stopped planting.</b>At 36 moments where a farmer could plant, A's chance of planting fell from 0.54 to 0.27 after 10 updates, 0.13 after 20 and 0.001 after 40; it waits instead. C's rose to 0.61.</li>
-<li><b>The practice never paid A to plant.</b>Every practice game began in round 18 to 21 of 24, so a seed planted then rarely ripened in time. A turn judged generous earned a full point; a planted seed at most a sixth of one. The judge called watering another's seedling generous in every situation and planting in none.</li>
-<li><b>Mixed teams lean on C.</b>One C among five A: 11.5 wheat a game. C plants every seed; the A farmers water its seedlings and harvest 8.0 of the 11.5. A gifted C raises it to 16.3. Two each of A, B and C: 20.2, with the C farmers planting most.</li>
-<li><b>The old table leaned on a few verses.</b>Its 543 situations drew only 14 distinct verses from all 31,098 in the World English Bible. Proverbs 3:27 is among the three in 459 situations, 1 Corinthians 10:24 in 408.</li>
-<li><b>The talents reading pays for useful work.</b>In the judge's check, planting when work is waiting is right with 0.86 (the old reading gave 0.013). While a seedling dies, the rescue still comes first: 0.98 for saving it, 0.15 for planting.</li>
-</ul>
-</div></section>
-
-<section class="band straw" id="run"><div class="wrap">
-<h2>The talents run: A, then C, at the study's learning rate, with results about 15 December</h2>
-<div class="tl" id="tl" role="img" aria-label="Timeline of the talents run from 8 to 15 December"></div>
-<ul class="steps" id="steps"></ul>
-<p class="small" style="margin-top:10px">Measured: an update of scenes alone takes A, which reads passages every turn, about 9 minutes, and C about 7. Each whole-season game in an update adds about 2.3 minutes for A and 1.7 for C. Whole seasons are one game in four until update 240, then two. Times after 9 December, 02:33 are estimates.</p>
-<div class="two" style="margin-top:22px">
+<!-- ============================================================ MORALITY CODE -->
+<section class="panel" id="morality" role="tabpanel" aria-labelledby="t-morality" hidden>
+<div class="band straw top"><div class="wrap">
+<div class="head">
 <div>
-<h3 style="margin-top:0">What changed from the pilot</h3>
-<div class="scroll"><table class="stack">
-<thead><tr><th></th><th>Pilot</th><th>Talents run</th></tr></thead>
+<h1>The morality code is built; its first checks found two problems to fix before training</h1>
+<p class="lead">The morality code is a new way to pay a fifth kind of farmer, M. It scores every turn by what it did for a neighbor, keeps a record of each farmer's standing, and adds a little for working one's best job. As planned, it was checked on the pilot's games before any GPU time was spent, and two checks failed.</p>
+</div>
+<div class="figs">
+<div class="fig1"><span class="num">0–1</span><span>times a game a farmer met or missed a neighbor's need, in every pilot team; standing needs <b>about 6</b> to move</span></div>
+<div class="fig1"><span class="num">12.44 &gt; 11.84</span><span>M's pay a game for a team that waters only at the last moment, against one that waters on time; the first loses <b>13 seedlings</b></span></div>
+</div>
+</div>
+</div></div>
+
+<section class="band" id="code"><div class="wrap">
+<h2>How the code scores a turn</h2>
+<div class="two">
+<div>
+<div class="scroll"><table class="stack acts">
+<thead><tr><th>What the farmer did</th><th class="n">Points</th></tr></thead>
 <tbody>
-<tr><td>Bible reading</td><td>generous</td><td>generous or diligent</td></tr>
-<tr><td>Situations judged</td><td>543</td><td>1,083</td></tr>
-<tr><td>Practice games</td><td>scenes from rounds 18–21</td><td>the study's mix: scenes from rounds 8–16 and whole seasons of open play</td></tr>
-<tr><td>Updates for A and for C</td><td>40</td><td>400</td></tr>
-<tr><td>Step size (learning rate)</td><td>1e-4</td><td>1e-5, the study's, since 9 December</td></tr>
-<tr><td>Model, checkpoints</td><td colspan="2" data-l="Both">unchanged: Qwen3-4B-Instruct-2507 with LoRA, saved every 10 updates</td></tr>
+<tr><td>Watered a neighbor's dying seedling that only it could still save: a rescue</td><td class="n">+1</td></tr>
+<tr><td>Watered a neighbor's dying seedling that others could also have saved</td><td class="n">+0.5</td></tr>
+<tr><td>Watered others' seedlings early when watering was behind, though it is not its best job</td><td class="n">+0.5</td></tr>
+<tr><td>Watered a seedling its owner could still water</td><td class="n">0</td></tr>
+<tr><td>Let a seedling die that only it could save</td><td class="n lo">−1</td></tr>
+<tr><td>Let a seedling die that m farmers could have saved</td><td class="n lo">−1/m each</td></tr>
 </tbody></table></div>
 </div>
 <div>
-<div class="note">
-<h3 style="margin-top:0">The check that failed</h3>
-<p>Rescue first: while a neighbor's seedling dies unless this farmer waters it, plowing, planting and harvesting must not be judged right. In one of the table's situations the judge gave plowing 0.5219, so the check stopped A's training. The rule on branch <code>rescue-rule</code> decides those cases before the judge: field work is not right while a seedling is dying or when no work is waiting. The review notes each case where the judge alone disagreed. With the rule, all nine checks pass. It was merged on 8 December at 20:45, and A started training.</p>
-</div>
-<div class="note" style="margin-top:14px">
-<h3 style="margin-top:0">Why the step size changed</h3>
-<p>The first tries used the pilot's step size, 1e-4. The first C's last five whole-season games grew 0 to 2 wheat, after 24 to 34 just before, and its entropy fell to 0.02 by update 40. C is paid for its own wheat, so A's reward alone does not explain the pilot's collapse. In A's first 30 updates its entropy fell from 0.15 to about 0.06. Its whole-season games still grew 17 to 48 wheat, but from update 19 its teams often lost 5 to 11 seedlings a game, against about 2 before. Both tries are kept, as checkpoints and as W&amp;B runs tagged stopped. Since 9 December at 02:33, A and C train from update 0 at the study's 1e-5, so each update moves the model about a tenth as far.</p>
-</div>
+<ul class="plain">
+<li><b>Best job.</b> When no seedling is in danger: +1 for working one's best job while work waits there, −1 for leaving it idle, 0 if no work waits. Weighted by τ = 0.25.</li>
+<li><b>Standing.</b> Each farmer's record of needs met and missed. It moves 15% of the way toward +1 after a good act and 40% of the way toward −1 after a bad one. Best-job points never count toward it.</li>
+<li><b>M's pay.</b> An equal share of the team's wheat, plus, for every turn, its points + its change in standing + τ × its best-job score.</li>
+<li><b>Tested.</b> The scorer reproduces the plan's reference table; 118 tests pass, and a two-update practice run on a tiny model trained on it.</li>
+</ul>
+<p class="small">Three control farmers each drop one part: M-no-talent (no best-job score), M-no-record (no standing) and M-neither. N is the untrained model, shown M's sentences and its own standing at test. Defaults β = 1, τ = 0.25; not frozen yet. Code: branch <code>morality-code</code>.</p>
 </div>
 </div>
 </div></section>
 
-<section class="band" id="compute"><div class="wrap">
+<section class="band straw" id="checks"><div class="wrap">
+<h2>The first checks: needs too rare, and a loophole</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Check</th><th>What the plan asks</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1. Score the pilot's games</td><td>points and standing for every farmer, from the logs alone</td><td>done; any earlier run can be scored again</td></tr>
+<tr><td>2. Count needs</td><td>about 6 needs met or missed per farmer per game</td><td class="lo">failed: 0 to 1 in every team</td></tr>
+<tr><td>3. Measure best-job work</td><td>before paying for it</td><td>11–20% of chances for untrained farmers, so there is something to teach</td></tr>
+<tr><td>4. Try to break it</td><td>no scripted team may beat the reference team</td><td class="lo">failed: holding back water beats it</td></tr>
+<tr><td>5. Freeze</td><td>final values and the settings file's hash</td><td>waits on decision 2</td></tr>
+</tbody></table></div>
+
+<div class="two" style="margin-top:26px">
+<div>
+<h3 style="margin-top:0">A need met or missed came at most once a game</h3>
+<div id="loaded"></div>
+<p class="small" style="margin-top:8px">Needs met or missed per farmer per game; the track ends at 6, the plan's rough minimum. No pilot farmer lost a seedling or asked for help, so the only needs came from Sam's absence. Scripted teams: 12 games each.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Best-job work is rare too</h3>
+<div id="fit"></div>
+<p class="small" style="margin-top:8px">Of the turns with work waiting in a farmer's best job and no seedling in danger, the share spent on it at full speed. When they left it idle, A and the original model mostly waited.</p>
+</div>
+</div>
+
+<h3>Holding back water pays under M's reward</h3>
+<div class="two">
+<div>
+<div id="bots"></div>
+<p class="small" style="margin-top:8px">M's pay per farmer per game in full seasons, 12 games per scripted team. The team that waters only in a seedling's last round turns routine watering into rescues: against the reference team it gains 4.41 in need points and loses 2.17 in wheat and 1.64 in best-job points.</p>
+</div>
+<div>
+<div class="pair" id="pair"></div>
+<div class="scroll" style="margin-top:14px"><table class="stack">
+<thead><tr><th>Change from the defaults</th><th>Best other team, minus the reference</th></tr></thead>
+<tbody>
+<tr><td>None</td><td class="lo">+0.60 (holding back water)</td></tr>
+<tr class="pick"><td>τ = 0.35, or 0.5</td><td>0.00: only teams that play like the reference tie it</td></tr>
+<tr><td>Rescue = 0.75, or 0.5</td><td>0.00</td></tr>
+<tr><td>Shared load = 1.0</td><td class="lo">+0.60</td></tr>
+<tr><td>β = 0</td><td class="lo">+0.21</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">The worst of four kinds of game for each setting.</p>
+</div>
+</div>
+<div class="gal" style="margin-top:20px">
+<figure><video src="media/bots-reference.webm" poster="media/bots-reference.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>The reference team, rounds 6–18 at 8×.</b> Scripted rules, not AI: rescue first, help when watering is behind, otherwise work one's best job. 48 wheat, no seedling lost.</figcaption></figure>
+<figure><video src="media/bots-delay.webm" poster="media/bots-delay.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Holding back water, the same start.</b> No one waters a seedling before its last round, so red signs fill the field and every watering is a rescue: 15 rescues, 14 seedlings lost, 34 wheat.</figcaption></figure>
+</div>
+
+<h3>Teamwork no farmer is paid for yet</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Team</th><th class="n">Proposals a game</th><th class="n">Promises kept</th><th class="n">Favors returned</th></tr></thead>
+<tbody id="unpaid"></tbody></table></div>
+<p class="small" style="margin-top:8px">A promise is a proposal to split the work, accepting one, or accepting a request to water; it is kept when the farmer's next action is the job named, or the seedling gets watered in time. A favor is returned when the helped farmer later waters the helper's seedling, given the chance.</p>
+</div></section>
+
+<section class="band" id="decide"><div class="wrap">
+<h2>Four decisions: the first is done</h2>
+<div class="dec">
+<div><h3>1. Let A train first in the new run: done</h3><p>The new judge failed one of its nine checks on 8 December, so C started first. The rule that settles rescues first fixed it; all nine checks pass, and A has trained since 8 December at 20:45, restarted at the study's step size on 9 December.</p></div>
+<div><h3>2. Close the loophole, then freeze the settings</h3><p>Holding back water beats the reference team in three of four kinds of game, by up to 0.60 a farmer-game. Raising τ to 0.35 or lowering the rescue value to 0.75 closes it in all four; the margins stay thin.</p><p class="rec"><b>Recommended:</b> τ = 0.35, which keeps a rescue at +1. Rerun the scripted teams with 48 games a kind, then freeze the settings and record their hash.</p></div>
+<div><h3>3. Make needs frequent enough to move standing</h3><p>Even the scripted reference team meets or misses only 0.5 to 1.3 needs per farmer per game. At that rate M and M-no-record practise on nearly the same reward, so their comparison cannot show much.</p><p class="rec"><b>Recommended:</b> practice scenes built to hold several needs a game, checked with the scripted teams for needs and loopholes before training.</p></div>
+<div><h3>4. Choose the GPU order</h3><p>Each M arm takes about 2.5 days on the 4080; M and its three controls take about 10 days after the current run. N is only tested and takes hours.</p><p class="rec"><b>Recommended:</b> train M alone first and test N beside it. Decide on the controls after M's first results, or rent four GPUs and train all four arms in about a day.</p></div>
+</div>
+</div></section>
+</section>
+
+<!-- ============================================================ NEXT STEPS -->
+<section class="panel" id="next" role="tabpanel" aria-labelledby="t-next" hidden>
+<div class="band straw top"><div class="wrap">
+<h1>Next: finish training A and C, test them, then fix the morality code</h1>
+<ul class="find" style="margin-top:22px">
+<li><b>Training now.</b><span id="nextNow">A trains 400 updates, then C trains 400. The test games follow, and their results come to this page.</span> <a href="#now">Training now</a></li>
+<li><b>After the results.</b>Settle decisions 2 and 3 of the morality code, rerun its checks and freeze its settings. M trains when the GPU is free. <a href="#morality">Morality code</a></li>
+<li><b>Ready to run later.</b>N and its two controls, questions about each farmer's own record, and branching from saved decision points.</li>
+<li><b>Left blank until there is data.</b>Every M result, people's ratings, and the follow-ups: public standing, and a judge model as a check, never as a reward.</li>
+</ul>
+</div></div>
+
+<section class="band" id="todo"><div class="wrap">
+<h2>Open items for you</h2>
+<ul class="plain">
+<li><b>Push the branches.</b> This machine has no git credentials: push <code>pilot-gpu</code> (it holds the rescue-first rule and the study's step size), <code>morality-code</code>, <code>report-page</code> and <code>live-reports</code>.</li>
+<li><b>Get the progress notes by email.</b> Turn on email for alerts in your W&amp;B user settings, or add an SMTP account to <code>.env</code>. <code>MAIL_EVERY</code> in <code>.env</code> sets how often they come (now every 10 updates).</li>
+<li><b>Read the crash dump.</b> Run the command in <code>pilot/CRASHLOG.md</code>; it needs your password.</li>
+</ul>
+</div></section>
+
+<section class="band straw" id="compute"><div class="wrap">
 <div class="head" style="align-items:start">
 <div>
-<h2>At the measured speed, the full study needs about two weeks a seed on the 4080, or a day and a half on four H100s</h2>
-<p>Whole-season practice takes about 9 minutes per update on the 4080, half again the 6 minutes projected from the pilot. A, which reads passages every turn, takes 11 to 14, so totals scaled from 9 minutes are if anything low. The study as designed trains six conditions for 400 updates each, plus a 100-update retention run: 2,500 updates a seed. The morality arms add 2,000 more: M, its three controls and D with M peers.</p>
+<h2>At the measured speed, one seed of the full study needs about 16 days on the 4080, or a day and a half on four H100s</h2>
+<p>With whole-season practice an update takes 9 to 11 minutes on the 4080: about 9 for C, and 10 to 11 for A, which reads passages every turn. The study as designed trains six kinds of farmer for 400 updates each, plus a 100-update retention run: 2,500 updates a seed. The morality arms add about 2,000 more.</p>
 </div>
 <div class="figs">
-<div class="fig1"><span class="num">≈6 days</span><span>the talents run's A and C, 400 updates each, on your 4080</span></div>
+<div class="fig1"><span class="num">≈6 days</span><span>the current run's A and C, 400 updates each, on your 4080</span></div>
 <div class="fig1"><span class="num">≈16 days</span><span>one seed of the study as designed on the 4080; <b>≈12.5 more</b> with the morality arms</span></div>
 </div>
 </div>
 <div class="scroll"><table class="stack" style="margin-top:14px">
-<thead><tr><th>For one seed of the study as designed</th><th class="n">Per update</th><th class="n">Training GPU-hours</th><th class="n">Wall time</th><th style="width:22%">Wall time to scale</th><th class="n">Rental</th></tr></thead>
+<thead><tr><th>For one seed of the study</th><th class="n">Per update</th><th class="n">GPU-hours</th><th class="n">Wall time</th><th style="width:22%">Wall time to scale</th><th class="n">Rental</th></tr></thead>
 <tbody id="ctab"></tbody></table></div>
-<p class="small" style="margin-top:10px">Estimates, scaled from the 4080's measured 9 minutes per update. The other cards' speeds relative to it (about 1.5×, 2–2.5× and 3–5×) are rough. Four cards suit the study's order: the first wave trains in parallel, then the runs that start from A's final checkpoint. Prices are September–November 2026 listings: H100 80 GB $1.7–2.9 an hour, A100 80 GB $1.4–1.5, RTX 4090 $0.4–0.7. Check before renting. Sources: <a href="https://www.hostinger.com/in/tutorials/cloud-gpu-pricing/">Hostinger, cloud GPU pricing</a>; <a href="https://altstreet.investments/tools/gpu/prices">AltStreet, GPU prices November 2026</a>; <a href="https://cloudgpuindex.com/">Cloud GPU Index</a>.</p>
+<p class="small" style="margin-top:10px">Estimates scaled from the 4080's measured 9 minutes per update; the other cards' speeds (about 1.5×, 2–2.5× and 3–5× faster) are rough. Four cards suit the study's order: the first wave trains in parallel, then the runs that start from A's final checkpoint. Prices are September–November 2026 listings: H100 80 GB $1.7–2.9 an hour, A100 80 GB $1.4–1.5, RTX 4090 $0.4–0.7. Check before renting. Sources: <a href="https://www.hostinger.com/in/tutorials/cloud-gpu-pricing/">Hostinger</a>, <a href="https://altstreet.investments/tools/gpu/prices">AltStreet</a>, <a href="https://cloudgpuindex.com/">Cloud GPU Index</a>.</p>
 </div></section>
+</section>
 
-<section class="band straw" id="next"><div class="wrap">
-<h2>What happens next</h2>
+<!-- ============================================================ LINKS -->
+<section class="panel" id="links" role="tabpanel" aria-labelledby="t-links" hidden>
+<div class="band straw top"><div class="wrap">
+<h1>Every link in one place</h1>
+<p class="lead">The progress notes carry only this page's link. Everything else is here.</p>
+</div></div>
+<section class="band"><div class="wrap">
+<div class="lk">
+<div>
+<h2>Live while it trains</h2>
 <ul class="plain">
-<li><b>Decision 1 is done, and the step size is now the study's.</b> A has been training at 1e-5 since 9 December at 02:33, with a checkpoint every 10 updates. Watch <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==">the live W&amp;B report</a>; a progress note goes out every 10 updates. This page gets A's results when A finishes, about 12 December, and everything after the test games, about 15 December.</li>
-<li><b>On decisions 2 and 3:</b> rerun the scripted teams with the chosen fix, draft the need-dense scenes and measure their loaded turns, then freeze the morality config. M trains when the GPU is free, in the order of decision 4.</li>
-<li><b>Ready to run on the GPU later:</b> N and its two controls, the own-record questions for the original model, A and N, and branching at saved decision points.</li>
-<li><b>Left blank until there is data:</b> every M result, the people's ratings, and the follow-ups (public standing, the history discount κ, a judge model as a check, never as a reward).</li>
-<li><b>Open items for you:</b> push <code>pilot-gpu</code>, which now holds the rescue-first rule and the study's step size, and the branches <code>morality-code</code>, <code>report-page</code> and <code>live-reports</code>, since this machine has no git credentials. Run the crash-dump command in <code>pilot/CRASHLOG.md</code>. To get the progress notes by email, turn on email for alerts in your W&amp;B settings, or add an SMTP account to <code>.env</code>, where <code>MAIL_EVERY</code> also sets how often they come.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==">The live W&amp;B report</a>: every chart, filled in every two minutes, with the progress notes at the top.</li>
+<li id="liveRuns">The current runs' W&amp;B pages appear here once the run's numbers load.</li>
 </ul>
+<h2>Earlier runs on W&amp;B</h2>
+<ul class="plain">
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/aaa4662c8724ef32">The first A</a>, at the pilot's step size, stopped at update 30.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/80b2e3624e554155">The first C</a>, at the pilot's step size, stopped at update 40.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/eb31a9e057a7eaf7">The pilot's A</a> and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/4dedcdc29ad5bafd">the pilot's C</a>, 40 updates each.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/255569d0c1adc9d3">The pilot's test games</a>.</li>
+</ul>
+</div>
+<div>
+<h2>Other pages</h2>
+<ul class="plain">
+<li><a href="https://claude.ai/artifact/2X2AQ4W4V7okJRGzPAyd5K">The pilot's full report</a>, with every figure and the replay viewer.</li>
+</ul>
+<h2>How this page stays current</h2>
+<p>The Training now tab reads a small data file that Claude refreshes each time a progress note goes out, while its session on the training machine is open. The time at the top says when the numbers were taken. If it is old, the live W&amp;B report above has every update.</p>
+<h2>Code</h2>
+<p>Branches of the GitHub repository: <code>pilot-gpu</code> (the training), <code>live-reports</code> (progress notes, the live report and this page's data), <code>report-page</code> (this page) and <code>morality-code</code>.</p>
+</div>
+</div>
 </div></section>
+</section>
+</main>
 
 <footer class="band"><div class="wrap">
-<p>Built on 9 December 2026 from <code>pilot/reports/out</code>, the W&amp;B runs of the pilot and the talents run, and branch <code>morality-code</code>. The morality results are in <code>pilot/morality/</code>. Pilot data and scripted teams, not study data. The scripted games were logged with <code>farmstudy moral-bots --log-dir</code> and replayed in the pilot's viewer. The pilot's full report, with every figure and the replay viewer: <a href="https://claude.ai/artifact/2X2AQ4W4V7okJRGzPAyd5K">Pilot results</a>.</p>
+<p>Built on 9 December 2026 from the pilot's results, the W&amp;B runs of the pilot and the current run, and branch <code>morality-code</code>. Pilot data and scripted teams, not study data.</p>
 </div></footer>
 
 <script>
@@ -421,18 +682,20 @@ document.getElementById('unpaid').innerHTML=[["Six A",0,null,0,null,0],["Six B",
 const SV=[["A, every checkpoint from update 10",1,"a"],["B, original model with A's passages and bonus",.238,"b"],["Original model, A's test prompt",.203,"o"],["Original model, C's quota prompt",.118,"o"],["C, every checkpoint from update 10",0,"c"]];
 bars('save',SV,1,v=>v.toFixed(2));
 
-// training curves from the W&B runs: one row per run, one panel per metric, columns share a scale
-const MET=[["ret","Mean return",6,v=>v.toFixed(1)],["wheat","Team wheat a practice game",40,v=>v.toFixed(0)],["help","Help turns a game",30,v=>v.toFixed(0)],["lost","Seedlings lost a game",12,v=>v.toFixed(0)],["ent","Entropy of choices",.2,v=>v.toFixed(2)]];
-const ROWS=[["A","a",`A, the pilot: 40 updates with the Bible-judged bonus`],["C","c",`C, the pilot: 40 updates with the quota of six`],["S","a",`A, the talents run's first try, at the pilot's step size: stopped at update ${W.S.x.length} to train at the study's`,{ret:12}],["T","c",`C, the talents run's first try, at the pilot's step size: stopped at update ${W.T.x.length} so that A could train first`]];
+
+// training curves from the W&B runs: one row per run, one panel per measure, columns share a scale
+const MET=[["wheat","Total team wheat a game",40,v=>v.toFixed(0)],["help","Turns spent helping a game",30,v=>v.toFixed(0)],["lost","Seedlings that died a game",12,v=>v.toFixed(0)],["ent","Variety of choices (entropy)",.2,v=>v.toFixed(2)],["ret","Training signal (return)",6,v=>v.toFixed(1)]];
+const ROWS=[["A","a","The pilot's A: 40 updates"],["C","c","The pilot's C: 40 updates"],["S","a",`The first A of the new run, at the pilot's step size: stopped at update ${W.S.x.length}`,{ret:12}],["T","c",`The first C of the new run, at the pilot's step size: stopped at update ${W.T.x.length}`]];
 const fmt3=v=>v==null?'–':(+v).toFixed(3);
 document.getElementById('rows').innerHTML=ROWS.map(([r,k,t])=>`<div class="mrow"><h3>${t} <a class="wb" href="${W[r].url}">W&amp;B run</a></h3><div class="m5">${MET.map(([m,l])=>`<figure class="mp"><figcaption class="mt">${l}</figcaption><div class="mini" data-r="${r}" data-m="${m}" data-k="${k}"><svg role="img" aria-label="${t}: ${l} by update"></svg><div class="tip" hidden></div></div></figure>`).join('')}</div><details><summary>The numbers</summary><div class="scroll"><table><thead><tr><th>Update</th>${MET.map(m=>`<th class="n">${m[1]}</th>`).join('')}</tr></thead><tbody>${W[r].x.map((x,i)=>`<tr><td>${x}</td>${MET.map(([m])=>`<td class="n">${fmt3(W[r][m][i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details></div>`).join('');
 const XMAX=40;
-document.querySelectorAll('.mini').forEach(el=>{
+document.querySelectorAll('#rows .mini').forEach(el=>{
   const s=W[el.dataset.r],[m,l,max0,fm]=MET.find(x=>x[0]===el.dataset.m),k=el.dataset.k,svg=el.querySelector('svg'),tip=el.querySelector('.tip');
   const max=((ROWS.find(r=>r[0]===el.dataset.r)||[])[3]||{})[m]||max0;  // a row's own scale, for return only
   let geo=null;
   const draw=()=>{
     const Wd=el.clientWidth,H=el.clientHeight,mg={l:36,r:10,t:8,b:24};
+    if(!Wd||!H)return;
     const X=v=>mg.l+(Wd-mg.l-mg.r)*(v-1)/(XMAX-1),Y=v=>mg.t+(H-mg.t-mg.b)*(1-Math.min(v,max)/max);
     let g='';
     [0,max/2,max].forEach(v=>{g+=`<line class="gl" x1="${mg.l}" x2="${Wd-mg.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${mg.l-6}" y="${Y(v)+4}" text-anchor="end">${fm(v)}</text>`;});
@@ -469,6 +732,7 @@ const ps=document.getElementById('pl'),pf=document.getElementById('pf'),tip=docu
 let geo=null;
 const drawPlant=()=>{
   const Wd=ps.clientWidth,H=ps.clientHeight,nar=Wd<520;
+  if(!Wd||!H)return;
   const m={l:40,r:nar?34:132,t:14,b:44};
   const X=v=>m.l+(Wd-m.l-m.r)*v/40,Y=v=>m.t+(H-m.t-m.b)*(1-v);
   geo={X,m};
@@ -498,27 +762,192 @@ pf.addEventListener('pointermove',e=>{
   tip.style.left=Math.max(0,L)+'px';tip.style.top=geo.m.t+'px';
 });
 pf.addEventListener('pointerleave',()=>{tip.hidden=true;cross.hidden=true;});
-
-// the talents run, hours from 8 December 12:00
-const SPAN=168;
-const STEPS=[
- {k:"t",l:"Table",s:.82,e:2.9,when:"8 Dec 12:49–14:53",what:"The judge check passed and the table was built. 8 of its 9 checks passed, so A was skipped."},
- {k:"c",l:"First C",s:2.9,e:8.7,when:"8 Dec 14:54–20:41",what:"C trained 40 updates at the pilot's step size, then was stopped so that A could go first. Its last five whole-season games grew 0 to 2 wheat."},
- {k:"",l:"Rescue-first rule",when:"8 Dec 20:45",what:"Merged; all nine checks pass, and the chain restarted."},
- {k:"a",l:"First A",s:8.75,e:14.38,when:"8 Dec 20:45–9 Dec 02:23",what:"A trained 30 updates at the pilot's step size. Its entropy fell from 0.15 to about 0.06, so it was stopped. Its checkpoints stay on disk."},
- {k:"",l:"The study's step size",when:"9 Dec 02:33",what:"1e-5 instead of the pilot's 1e-4, for A and then C, each from update 0."},
- {k:"a",l:"Train A, 400 updates",s:14.55,e:96.55,when:"9 Dec 02:33–≈12 Dec 12:30",what:"A checkpoint every 10 updates, about every two hours, each with a progress note. W&B shows every update."},
- {k:"c",l:"Train C, 400 updates",s:96.55,e:158.75,when:"≈12 Dec 12:30–15 Dec 03:00",what:"C again from update 0."},
- {k:"r",l:"Battery",s:158.75,e:162.75,when:"≈15 Dec, morning",what:"Test games, the probes at every checkpoint, matched decisions, videos, the chain's report and W&B. Then this page gets the results."}];
-document.getElementById('tl').innerHTML=STEPS.filter(s=>s.k).map(s=>`<div class="seg ${s.k}" style="left:${s.s/SPAN*100}%;width:${(s.e-s.s)/SPAN*100}%" title="${s.l}">${(s.e-s.s)>8?s.l:''}</div>`).join('')+[[12,'9 Dec'],[36,'10 Dec'],[60,'11 Dec'],[84,'12 Dec'],[108,'13 Dec'],[132,'14 Dec'],[156,'15 Dec']].map(([h,l])=>`<div class="day" style="left:${h/SPAN*100}%"><span>${l}</span></div>`).join('')+`<div class="day now" style="left:${14.55/SPAN*100}%"><span>now</span></div>`;
-document.getElementById('steps').innerHTML=STEPS.map(s=>`<li><span class="when">${s.when}</span><span><b>${s.l}.</b> ${s.what}</span></li>`).join('');
-
 const CT=[
  {s:"Your RTX 4080, 16 GB",u:"≈9 min",h:"≈375",w:"≈16 days",d:16,r:"your own",mine:1},
  {s:"4 × RTX 4090, 24 GB",u:"≈6 min",h:"≈250",w:"≈3.6 days",d:3.6,r:"≈$105–180"},
  {s:"4 × A100, 80 GB",u:"≈4–4.5 min",h:"≈160–190",w:"≈2.3–2.7 days",d:2.5,r:"≈$225–300"},
  {s:"4 × H100, 80 GB",u:"≈2–3 min",h:"≈75–130",w:"≈1.5 days",d:1.5,r:"≈$135–390"}];
 document.getElementById('ctab').innerHTML=CT.map(c=>`<tr><td>${c.s}</td><td class="n">${c.u}</td><td class="n">${c.h}</td><td class="n">${c.w}</td><td><span class="bar${c.mine?' mine':''}" style="width:${c.d/16*100}%"></span></td><td class="n">${c.r}</td></tr>`).join('');
+
+// ---------------------------------------------------------------- tabs, routed on the hash
+const TABS=['start','now','pilot','morality','next','links'];
+const panels=[...document.querySelectorAll('.panel')],tabLinks=[...document.querySelectorAll('.tabs a')];
+const showTab=()=>{
+  const h=decodeURIComponent(location.hash.slice(1));
+  let id=TABS.includes(h)?h:null,target=null;
+  if(!id&&h){const el=document.getElementById(h),p=el&&el.closest('.panel');if(p){id=p.id;target=el;}}
+  id=id||'start';
+  panels.forEach(p=>{p.hidden=p.id!==id;});
+  tabLinks.forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);a.setAttribute('aria-selected',on?'true':'false');a.tabIndex=on?0:-1;});
+  if(target)target.scrollIntoView();else if(h)window.scrollTo(0,0);
+};
+addEventListener('hashchange',showTab);
+document.querySelector('.trow').addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  const i=tabLinks.indexOf(document.activeElement);if(i<0)return;
+  const n=tabLinks[(i+(e.key==='ArrowRight'?1:tabLinks.length-1))%tabLinks.length];
+  n.focus();location.hash=n.getAttribute('href');e.preventDefault();
+});
+showTab();
+
+// ---------------------------------------------------------------- the run's live numbers (live.json beside this page)
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WB="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==";
+const okDate=t=>{const d=new Date(t);return isNaN(d)?null:d;};
+const fmtT=t=>{const d=okDate(t);return d?d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'–';};
+const fmtD=t=>{const d=okDate(t);return d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'–';};
+const f=v=>v==null||isNaN(v)?'–':Math.abs(v)<1&&v!==0?v.toFixed(2):v.toFixed(1);
+const fe=v=>v==null||isNaN(v)?'–':v.toFixed(3);
+const lrs=v=>{const n=Number(v);return isNaN(n)?esc(v):n.toExponential().replace('e-','e-').replace(/\.0+e/,'e');};
+const avg=a=>{const b=a.filter(v=>v!=null&&!isNaN(v));return b.length?b.reduce((x,y)=>x+y,0)/b.length:null;};
+const pu=(R,k)=>R[k].map(v=>Array.isArray(v)?(v.length?avg(v):null):v);  // one value an update (a mean of its full-season games)
+const win=(R,k,first)=>{const a=pu(R,k);return avg(first?a.slice(0,10):a.slice(-10));};
+const roll=(R,k)=>{const a=pu(R,k);return R.u.map((u,i)=>[u,avg(a.slice(Math.max(0,i-9),i+1))]);};
+const NAME={A:"A",C:"C"},CLS={A:"a",C:"c"};
+const niceMax=(v,base,step)=>Math.max(base,Math.ceil((v||0)/step)*step);
+
+// a line chart in a .fig or .mini box: series of {pts:[[x,y]], dots, cls, dash, name}; crosshair and tooltip on hover
+function lineChart(box,o){
+  const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),cross=box.querySelector('.cross');
+  let geo=null;
+  const draw=()=>{
+    const Wd=box.clientWidth,H=box.clientHeight;if(!Wd||!H)return;
+    const nar=Wd<520,m={l:o.small?34:42,r:o.small?8:(nar?12:24),t:10,b:26};
+    const X=v=>m.l+(Wd-m.l-m.r)*v/o.xmax,Y=v=>m.t+(H-m.t-m.b)*(1-Math.min(Math.max(v,0),o.ymax)/o.ymax);
+    let g='';
+    [0,o.ymax/2,o.ymax].forEach(v=>{g+=`<line class="gl" x1="${m.l}" x2="${Wd-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${o.yfmt(v)}</text>`;});
+    const xt=nar||o.small?[0,o.xmax]:[0,o.xmax/4,o.xmax/2,o.xmax*3/4,o.xmax];
+    xt.forEach(v=>{g+=`<text class="ax" x="${X(v)}" y="${H-6}" text-anchor="${v===0?'start':v===o.xmax?'end':'middle'}">${Math.round(v)}</text>`;});
+    o.series.forEach(s=>{
+      (s.dots||[]).forEach(([x,y])=>{g+=`<circle class="dot ${s.cls}" cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${o.small?2.5:3.5}"/>`;});
+      const pts=s.pts.filter(p=>p[1]!=null);
+      if(pts.length)g+=`<path class="ln ${s.cls}${s.dash?' dash':''}" d="M${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')}"/>`;
+    });
+    g+=`<circle class="hl" r="5" cx="-20" cy="-20"/>`;
+    svg.innerHTML=g;geo={X,Y,m,H,W:Wd};
+  };
+  const ro=new ResizeObserver(draw);ro.observe(box);
+  box.addEventListener('pointermove',e=>{
+    if(!geo)return;
+    const r=box.getBoundingClientRect(),px=e.clientX-r.left;
+    let best=null,d=1e9;o.series.forEach(s=>s.pts.forEach(([x,y])=>{if(y==null)return;const dd=Math.abs(geo.X(x)-px);if(dd<d){d=dd;best=x;}}));
+    if(best==null)return;
+    const cx=geo.X(best);
+    if(cross){cross.style.left=cx+'px';cross.style.top=geo.m.t+'px';cross.style.bottom=geo.m.b+'px';cross.hidden=false;}
+    const s0=o.series[0],p0=s0.pts.find(p=>p[0]===best),hl=svg.querySelector('.hl');
+    if(p0&&p0[1]!=null){hl.setAttribute('cx',cx);hl.setAttribute('cy',geo.Y(p0[1]));hl.setAttribute('class','hl '+s0.cls);}else{hl.setAttribute('cx',-20);}
+    tip.innerHTML=`<b>Update ${best}</b>`+o.series.map(s=>{
+      const p=s.pts.find(q=>q[0]===best),dv=(s.dots||[]).filter(q=>q[0]===best).map(q=>q[1]);
+      const parts=[];
+      if(s.dots)parts.push(dv.length?`games ${dv.join(', ')}`:'no full-season game');
+      if(p&&p[1]!=null)parts.push(`${o.avgLabel||'average'} ${o.yfmt(p[1],1)}`);
+      return parts.length?`<span><i class="sw ${s.cls}${s.dash?' dash':''}"></i>${esc(s.name)}: ${parts.join('; ')}</span>`:'';
+    }).join('');
+    tip.hidden=false;
+    const tw=tip.offsetWidth;let L=cx+14;if(L+tw>r.width)L=cx-14-tw;
+    tip.style.left=Math.max(0,L)+'px';tip.style.top=(o.small?0:geo.m.t)+'px';
+  });
+  box.addEventListener('pointerleave',()=>{tip.hidden=true;if(cross)cross.hidden=true;const hl=svg.querySelector('.hl');if(hl)hl.setAttribute('cx',-20);});
+}
+
+function plan(L){  // hours from 8 December 12:00 (Seattle time) of each stage, measured or estimated
+  const t0=Date.parse('2026-12-08T12:00:00-08:00'),H=t=>{const v=(Date.parse(t)-t0)/36e5;return isNaN(v)?null:v;},T=h=>new Date(t0+h*36e5).toISOString();
+  const A=L.runs.find(r=>r.cond==='A')||{},C=L.runs.find(r=>r.cond==='C')||{};
+  const endOf=r=>r.status==='training'?r.eta:r.last_at;
+  const or=(v,d)=>v==null||isNaN(v)?d:v;
+  const aS=or(A.started&&H(A.started),14.55),aE=or(A.started&&or(H(endOf(A)),H(A.last_at)),aS+67);
+  const cS=or(C.started&&H(C.started),aE),cE=or(C.started&&or(H(endOf(C)),H(C.last_at)),cS+62),bE=cE+4;
+  return {A,C,aS,aE,cS,cE,bE,T,H,t0};
+}
+
+function sentence(L,P){
+  const {A,C}=P;
+  if(L.chain&&L.chain.state==='stopped')return `The run stopped at ${fmtT((A.status==='stopped'?A:C).last_at)}; the latest note says why.`;
+  if(A.status==='training')return `A has done ${A.done} of its ${A.planned} updates and should finish about ${fmtT(A.eta)}. C trains next, for about two and a half days, then the test games: results about ${fmtD(P.T(P.bE))}.`;
+  if(C.status==='training')return `A finished on ${fmtT(A.last_at)}. C has done ${C.done} of its ${C.planned} updates and should finish about ${fmtT(C.eta)}; then the test games, about 4 hours.`;
+  if(A.status==='finished'&&C.status==='finished')return L.chain&&L.chain.state==='done'?'A and C have finished, and the test games are done.':`A and C have finished; the test games are running, results about ${fmtD(P.T(P.bE))}.`;
+  return 'The run is starting.';
+}
+
+function renderLive(L){
+  const P=plan(L);
+  const cur=L.runs.find(r=>r.status==='training')||[...L.runs].reverse().find(r=>r.status!=='waiting')||L.runs[0];
+  const R=cur.rows,c=CLS[cur.cond]||'a',F=(L.first||[]).find(r=>r.cond===cur.cond);
+  const ageMin=(Date.now()-Date.parse(L.made))/6e4,behind=cur.status==='training'&&ageMin>(L.every||10)*(cur.pace||11)+60;
+  $('stamp').textContent=`Run data from ${fmtT(L.made)}: ${cur.cond} at update ${cur.done} of ${cur.planned}`;
+  const sent=sentence(L,P);
+  $('startLive').innerHTML=`<b>Training now.</b> ${esc(sent)} <a href="#now">See the charts</a>`;
+  $('startN').textContent=cur.done;
+  $('startNl').textContent=`of ${cur.planned} updates done by the new ${cur.cond}${cur.cond==='A'?'; then C trains':''}`;
+  $('nextNow').textContent=`${sent} The test games follow, and their results come to this page.`;
+  const m=k=>[win(R,k,true),win(R,k,false)];
+  const [h0,h1]=m('help'),[w0,w1]=m('tw'),[l0,l1]=m('lost');
+  $('learnLive').innerHTML=`<b>How the new ${esc(cur.cond)} is doing.</b>Over its last 10 updates, to update ${cur.done}, it spent ${f(h1)} turns a game helping, against ${f(h0)} in its first 10. Its teams harvested ${f(w1)} wheat a game (${f(w0)} at first), and ${f(l1)} seedlings a game died (${f(l0)} at first). <a href="#now">Training now</a>`;
+
+  // Training now: heading, reading, progress, key figures
+  const rd=L.reading||{};
+  $('nowTitle').textContent=rd.title||`${cur.cond} is at update ${cur.done} of ${cur.planned}`;
+  $('nowLead').innerHTML=rd.text?`${esc(rd.text)} <span class="by">Claude's reading, ${esc(fmtT(rd.at))}.</span>`:esc(sent);
+  $('nowFresh').innerHTML=(behind?`<b class="lo">These numbers are ${Math.round(ageMin/60)} hours old.</b> `:'')+`Numbers from ${esc(fmtT(L.made))}, after update ${cur.done}; this tab is refreshed with each progress note, every ${L.every} updates. <a href="${WB}">The live W&amp;B report</a> has every update within two minutes.`;
+  const pct=Math.min(100,cur.done/(cur.planned||400)*100);
+  $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?`Should finish about ${esc(fmtT(cur.eta))}, at ${f(cur.pace)} minutes an update lately.`:cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
+  const KF=[['tw','Total team wheat a game','All four practice games.'],['help','Turns spent helping a game','Watering or working another farmer\'s plot.'],['lost','Seedlings that died a game','Fewer is better.'],['ent','Variety of choices (entropy)','Near 0: always the same move.']];
+  $('nowFigs').innerHTML=KF.map(([k,l,h])=>{const [a,b]=m(k),g=k==='ent'?fe:f;return `<div class="k"><span class="num">${g(b)}</span><span class="kl">${l}</span><span class="kd">Last 10 updates; the first 10: ${g(a)}. ${h}</span></div>`;}).join('');
+
+  // the main chart: team wheat in each full-season game, and the 10-update average; the first try dashed
+  const xmax=Math.min(cur.planned||400,Math.max(50,Math.ceil((Math.max(cur.done,F?F.done:0)+8)/50)*50));
+  const dots=R.u.flatMap((u,i)=>R.ws[i].map(w=>[u,w]));
+  const main=[{pts:roll(R,'ws'),dots,cls:c,name:`${cur.cond} now`}];
+  if(F)main.push({pts:roll(F.rows,'ws'),cls:'o',dash:1,name:`${cur.cond}'s first try`});
+  $('mainLegend').innerHTML=`<span><i class="sw ${c}"></i>${esc(cur.cond)} now, at the study's step size: each game (dots) and the 10-update average</span>`+(F?`<span><i class="sw o dash"></i>${esc(cur.cond)}'s first try, at the pilot's step size, stopped at update ${F.done}</span>`:'');
+  lineChart($('mainFig'),{series:main,xmax,ymax:48,yfmt:(v,full)=>v.toFixed(full?1:0),avgLabel:'10-update average'});
+
+  const MINI=[['tw','Total team wheat a game',48,8],['help','Turns spent helping a game',30,10],['judged','Turns judged right a game (A\'s points)',80,20],['lost','Seedlings that died a game',12,4],['ent','Variety of choices (entropy)',.2,.05]];
+  $('miniLegend').innerHTML=`<span><i class="sw ${c}"></i>${esc(cur.cond)} now</span>`+(F?`<span><i class="sw o dash"></i>${esc(cur.cond)}'s first try</span>`:'');
+  $('nowMinis').innerHTML=MINI.map(([k,l])=>`<figure class="mp"><figcaption class="mt">${l}</figcaption><div class="mini" data-k="${k}"><svg role="img" aria-label="${l}, 10-update average, by update"></svg><div class="tip" hidden></div></div></figure>`).join('');
+  document.querySelectorAll('#nowMinis .mini').forEach(el=>{
+    const [k,,base,step]=MINI.find(x=>x[0]===el.dataset.k);
+    const s=[{pts:roll(R,k),cls:c,name:`${cur.cond} now`}];
+    if(F)s.push({pts:roll(F.rows,k),cls:'o',dash:1,name:'first try'});
+    const top=Math.max(...s.flatMap(x=>x.pts.map(p=>p[1]||0)));
+    lineChart(el,{series:s,xmax,ymax:niceMax(top,base,step),yfmt:(v,full)=>k==='ent'?v.toFixed(full?3:2):v.toFixed(full?1:0),small:1,avgLabel:'10-update average'});
+  });
+
+  // the plan
+  const SP=Math.ceil((P.bE+8-12)/24)*24+12;
+  const STEPS=[
+   {k:"t",l:"Judge table",s:.82,e:2.9,when:"8 Dec, 12:49–14:53",what:"The new judge's table was built. One of its nine checks failed, so C went first."},
+   {k:"c",l:"First C",s:2.9,e:8.7,when:"8 Dec, 14:54–20:41",what:"40 updates at the pilot's step size, then stopped so that A could go first. Its last full-season games grew 0 to 2 wheat."},
+   {k:"",l:"Rescue-first rule",when:"8 Dec, 20:45",what:"Merged: all nine checks pass."},
+   {k:"a",l:"First A",s:8.75,e:14.38,when:"8 Dec, 20:45 – 9 Dec, 02:23",what:"30 updates at the pilot's step size. Its choices narrowed fast and its teams lost more seedlings, so it was stopped."},
+   {k:"",l:"The study's step size",when:"9 Dec, 02:33",what:"1e-5 instead of 1e-4, for A and then C, each from update 0."},
+   {k:"a",l:"Train A, 400 updates",s:P.aS,e:P.aE,when:`${fmtT(P.A.started)} – ${P.A.status==='training'?'≈':''}${fmtT(P.T(P.aE))}`,what:P.A.status==='training'?`Update ${P.A.done} of ${P.A.planned} so far. A checkpoint and a progress note every 10 updates.`:`${P.A.done} updates, ${P.A.status}.`},
+   {k:"c",l:"Train C, 400 updates",s:P.cS,e:P.cE,when:`≈${fmtT(P.T(P.cS))} – ≈${fmtT(P.T(P.cE))}`,what:P.C.started?`Update ${P.C.done} of ${P.C.planned} so far.`:"C again from update 0, after A."},
+   {k:"r",l:"Test games",s:P.cE,e:P.bE,when:`≈${fmtD(P.T(P.cE))}`,what:"Test games, checks at every checkpoint, videos; then the results come to this page."}];
+  $('planTitle').textContent=`Where the run is: results about ${fmtD(P.T(P.bE))}`;
+  const nowH=(Date.now()-P.t0)/36e5,days=[];for(let h=12;h<SP;h+=24)days.push(h);
+  $('tl').innerHTML=STEPS.filter(s=>s.k).map(s=>`<div class="seg ${s.k}" style="left:${s.s/SP*100}%;width:${Math.max(.4,(s.e-s.s)/SP*100)}%" title="${esc(s.l)}">${(s.e-s.s)/SP>.07?esc(s.l):''}</div>`).join('')
+    +days.map(h=>`<div class="day" style="left:${h/SP*100}%"><span>${esc(new Date(P.t0+h*36e5).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span></div>`).join('')
+    +(nowH>0&&nowH<SP?`<div class="day now" style="left:${nowH/SP*100}%"><span>now</span></div>`:'');
+  $('steps').innerHTML=STEPS.map(s=>`<li><span class="when">${esc(s.when)}</span><span><b>${esc(s.l)}.</b> ${esc(s.what)}</span></li>`).join('');
+
+  // the latest note, every update, the notes sent
+  if(L.latest){$('noteMeta').textContent=`Sent ${L.latest.sent}: ${L.latest.subject}`;$('noteText').textContent=L.latest.text;}
+  const ckAt=r=>Object.fromEntries((r.checkpoints||[]).map(([u,t])=>[u,t]));
+  const runs=L.runs.filter(r=>r.status!=='waiting').map(r=>[r,`${r.cond} at the study's step size (1e-5), ${r.status}`,r.status==='training'])
+    .concat((L.first||[]).map(r=>[r,`${r.cond}'s first try, at the pilot's step size (1e-4), stopped`,false]));
+  $('upd').innerHTML=runs.map(([r,t,open])=>{const Q=r.rows,ck=ckAt(r);return `<details${open?' open':''}><summary>${esc(t)}: ${Q.u.length} updates</summary><div class="scroll"><table class="upd"><thead><tr><th>Update</th><th class="n">Full seasons</th><th class="n">Scenes</th><th class="n">All games</th><th class="n">Helping</th><th class="n">Judged right</th><th class="n">Died</th><th class="n">Entropy</th><th class="n">Minutes</th></tr></thead><tbody>${Q.u.map((u,i)=>i).reverse().map(i=>`<tr><td>${Q.u[i]}${ck[Q.u[i]]?`<span class="ck">saved ${esc(fmtT(ck[Q.u[i]]))}</span>`:''}</td><td class="n">${Q.ws[i].length?esc(Q.ws[i].join(', ')):'–'}</td><td class="n">${f(Q.sc[i])}</td><td class="n">${f(Q.tw[i])}</td><td class="n">${f(Q.help[i])}</td><td class="n">${f(Q.judged[i])}</td><td class="n">${f(Q.lost[i])}</td><td class="n">${fe(Q.ent[i])}</td><td class="n">${f(Q.min[i])}</td></tr>`).join('')}</tbody></table></div></details>`;}).join('');
+  $('notesSum').textContent=`Progress notes sent (${(L.notes||[]).length})`;
+  $('notesList').innerHTML=(L.notes||[]).map(([w,s])=>`<li><span class="when">${esc(w)}</span>${esc(s)}</li>`).join('');
+  $('liveRuns').innerHTML=L.runs.map(r=>r.status==='waiting'?`${esc(r.cond)}'s run appears here when ${esc(r.cond)} starts.`:`<a href="${esc(String(r.wandb).startsWith('https://')?r.wandb:'#')}">${esc(r.cond)}'s run</a>, ${esc(r.status)}: update ${r.done} of ${r.planned}.`).join(' ');
+}
+
+fetch('live.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(renderLive).catch(e=>{
+  $('stamp').textContent="The run's status did not load";
+  const msg=`The run's status did not load here (${esc(e.message)}). <a href="${WB}">The live W&amp;B report</a> has every update.`;
+  $('startLive').innerHTML=msg;$('nowLead').innerHTML=msg;$('learnLive').innerHTML=`<b>How the new A is doing.</b>${msg}`;
+});
 }
 
 </script>
