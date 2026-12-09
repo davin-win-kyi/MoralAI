@@ -11,6 +11,22 @@ what was lost and what to do.
 
 <!-- new entries go below this line -->
 
+## 2026-12-09 02:29 · run_pilot · stopped: /home/davin123/GenerousAI/pilot/out-talents/checkpoints/A-seed1 changed 382 s ag
+
+**What happened.** `run_pilot` stopped between stages: /home/davin123/GenerousAI/pilot/out-talents/checkpoints/A-seed1 changed 382 s ago: is it still training? Not moving it.
+
+| | |
+| --- | --- |
+| Job | `run_pilot`, pid 185487 on davin123, started 2026-12-09 02:29:48 |
+| Command | `/home/davin123/GenerousAI/.venv/bin/python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-talents.toml --training pilot/training-talents.toml --out pilot/out-talents --stages train --conditions A --restart-unfinished` |
+| Stage | between stages |
+| Last heartbeat | 2026-12-09 02:29:50 (one every 15 s) |
+| Health at the last beat | GPU 32 °C, 4 W, 0.4 of 16.0 GB, 1% busy; RAM 23.8 of 32.7 GB free, swap 5.1 GB used, load 0.19 |
+| Just before | GPU up to 32 °C and 4 W, memory up to 0.4 GB, free RAM down to 23.8 GB (2 readings in the last 5 minutes) |
+| Code | `f5a83e49d93e` on branch `pilot-gpu` |
+
+**What to do.** Fix what the message says, then: run the same command again (or `bash pilot/finish_pilot.sh`): finished stages are skipped. A training run cut off part way starts again from update 0; `--restart-unfinished` keeps the partial run beside it.
+
 ## 2026-12-08 14:53 · table-checks · failed (exit code 1)
 
 **What happened.** `table-checks` stopped with exit code 1.
