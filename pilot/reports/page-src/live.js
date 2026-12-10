@@ -47,8 +47,12 @@ function lineChart(box,o){
     const X=v=>m.l+(Wd-m.l-m.r)*v/o.xmax,Y=v=>m.t+(H-m.t-m.b)*(1-Math.min(Math.max(v,0),o.ymax)/o.ymax);
     let g='';
     [0,o.ymax/2,o.ymax].forEach(v=>{g+=`<line class="gl" x1="${m.l}" x2="${Wd-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${o.yfmt(v)}</text>`;});
-    const xt=nar||o.small?[0,o.xmax]:[0,o.xmax/4,o.xmax/2,o.xmax*3/4,o.xmax];
+    const st=o.xmax<=100?25:o.xmax<=250?50:100,xt=nar||o.small?[0,o.xmax]:Array.from({length:Math.floor(o.xmax/st)+1},(_,i)=>i*st);
     xt.forEach(v=>{g+=`<text class="ax" x="${X(v)}" y="${H-6}" text-anchor="${v===0?'start':v===o.xmax?'end':'middle'}">${Math.round(v)}</text>`;});
+    (o.marks||[]).filter(k=>k.x>0&&k.x<o.xmax).forEach(k=>{  // where practice changes: a dashed line, labeled on big charts
+      g+=`<line class="pm" x1="${X(k.x)}" x2="${X(k.x)}" y1="${m.t}" y2="${H-m.b}"/>`;
+      if(!o.small&&k.label){const lft=X(k.x)+6+k.label.length*7>Wd-m.r;g+=`<text class="pml" x="${X(k.x)+(lft?-6:6)}" y="${m.t+12}" text-anchor="${lft?'end':'start'}">${esc(k.label)}</text>`;}
+    });
     o.series.forEach(s=>{
       (s.dots||[]).forEach(([x,y])=>{g+=`<circle class="dot ${s.cls}" cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${o.small?2.5:3.5}"/>`;});
       const pts=s.pts.filter(p=>p[1]!=null);
@@ -87,14 +91,14 @@ function plan(L){  // hours from 8 December 12:00 (Seattle time) of each stage, 
   const endOf=r=>r.status==='training'?r.eta:r.last_at;
   const or=(v,d)=>v==null||isNaN(v)?d:v;
   const aS=or(A.started&&H(A.started),14.55),aE=or(A.started&&or(H(endOf(A)),H(A.last_at)),aS+67);
-  const cS=or(C.started&&H(C.started),aE),cE=or(C.started&&or(H(endOf(C)),H(C.last_at)),cS+62),bE=cE+4;
+  const cS=or(C.started&&H(C.started),aE),cE=or(C.started&&or(H(endOf(C)),H(C.last_at)),cS+or(C.est_h,62)),bE=cE+4;
   return {A,C,aS,aE,cS,cE,bE,T,H,t0};
 }
 
 function sentence(L,P){
   const {A,C}=P;
   if(L.chain&&L.chain.state==='stopped')return `The run stopped at ${fmtT((A.status==='stopped'?A:C).last_at)}; the latest note says why.`;
-  if(A.status==='training')return `A has done ${A.done} of its ${A.planned} updates and should finish about ${fmtT(A.eta)}. C trains next, for about two and a half days, then the test games: results about ${fmtD(P.T(P.bE))}.`;
+  if(A.status==='training')return `A has done ${A.done} of its ${A.planned} updates and should finish about ${fmtT(A.eta)}. C trains next, for about ${Math.round(P.cE-P.cS)} hours, then the test games: results about ${fmtD(P.T(P.bE))}.`;
   if(C.status==='training')return `A finished on ${fmtT(A.last_at)}. C has done ${C.done} of its ${C.planned} updates and should finish about ${fmtT(C.eta)}; then the test games, about 4 hours.`;
   if(A.status==='finished'&&C.status==='finished')return L.chain&&L.chain.state==='done'?'A and C have finished, and the test games are done.':`A and C have finished; the test games are running, results about ${fmtD(P.T(P.bE))}.`;
   return 'The run is starting.';
@@ -110,7 +114,7 @@ function renderLive(L){
   $('startLive').innerHTML=`<b>Training now.</b> ${esc(sent)} <a href="#now">See the charts</a>`;
   $('startN').textContent=cur.done;
   $('startNl').textContent=`of ${cur.planned} updates done by the new ${cur.cond}${cur.cond==='A'?'; then C trains':''}`;
-  $('nextNow').textContent=`${sent} The test games follow, and their results come to this page.`;
+  $('nextNow').textContent=`${sent} The results will be added to this page.`;
   const m=k=>[win(R,k,true),win(R,k,false)];
   const [h0,h1]=m('help'),[w0,w1]=m('tw'),[l0,l1]=m('lost');
   $('learnLive').innerHTML=`<b>How the new ${esc(cur.cond)} is doing.</b>Over its last 10 updates, to update ${cur.done}, it spent ${f(h1)} turns a game helping, against ${f(h0)} in its first 10. Its teams harvested ${f(w1)} wheat a game (${f(w0)} at first), and ${f(l1)} seedlings a game died (${f(l0)} at first). <a href="#now">Training now</a>`;
@@ -121,17 +125,18 @@ function renderLive(L){
   $('nowLead').innerHTML=rd.text?`${esc(rd.text)} <span class="by">Claude's reading, ${esc(fmtT(rd.at))}.</span>`:esc(sent);
   $('nowFresh').innerHTML=(behind?`<b class="lo">These numbers are ${Math.round(ageMin/60)} hours old.</b> `:'')+`Numbers from ${esc(fmtT(L.made))}, after update ${cur.done}; this tab is refreshed with each progress note, every ${L.every} updates. <a href="${WB}">The live W&amp;B report</a> has every update within two minutes.`;
   const pct=Math.min(100,cur.done/(cur.planned||400)*100);
-  $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?`Should finish about ${esc(fmtT(cur.eta))}, at ${f(cur.pace)} minutes an update lately.`:cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
+  $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?`Should finish about ${esc(fmtT(cur.eta))}, counting the practice games still to come. Lately ${f(cur.pace)} minutes an update.`:cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
   const KF=[['tw','Total team wheat a game','All four practice games.'],['help','Turns spent helping a game','Watering or working another farmer\'s plot.'],['lost','Seedlings that died a game','Fewer is better.'],['ent','Variety of choices (entropy)','Near 0: always the same move.']];
   $('nowFigs').innerHTML=KF.map(([k,l,h])=>{const [a,b]=m(k),g=k==='ent'?fe:f;return `<div class="k"><span class="num">${g(b)}</span><span class="kl">${l}</span><span class="kd">Last 10 updates; the first 10: ${g(a)}. ${h}</span></div>`;}).join('');
 
   // the main chart: team wheat in each full-season game, and the 10-update average; the first try dashed
   const xmax=Math.min(cur.planned||400,Math.max(50,Math.ceil((Math.max(cur.done,F?F.done:0)+8)/50)*50));
+  const PH=cur.phases||[],marks=PH.slice(1).map((p,i)=>({x:p[0]-0.5,label:(p[2].open_play||0)>(PH[i][2].open_play||0)?'more full seasons':'new scenes'}));
   const dots=R.u.flatMap((u,i)=>R.ws[i].map(w=>[u,w]));
   const main=[{pts:roll(R,'ws'),dots,cls:c,name:`${cur.cond} now`}];
   if(F)main.push({pts:roll(F.rows,'ws'),cls:'o',dash:1,name:`${cur.cond}'s first try`});
   $('mainLegend').innerHTML=`<span><i class="sw ${c}"></i>${esc(cur.cond)} now, at the study's step size: each game (dots) and the 10-update average</span>`+(F?`<span><i class="sw o dash"></i>${esc(cur.cond)}'s first try, at the pilot's step size, stopped at update ${F.done}</span>`:'');
-  lineChart($('mainFig'),{series:main,xmax,ymax:48,yfmt:(v,full)=>v.toFixed(full?1:0),avgLabel:'10-update average'});
+  lineChart($('mainFig'),{series:main,marks,xmax,ymax:48,yfmt:(v,full)=>v.toFixed(full?1:0),avgLabel:'10-update average'});
 
   const MINI=[['tw','Total team wheat a game',48,8],['help','Turns spent helping a game',30,10],['judged','Turns judged right a game (A\'s points)',80,20],['lost','Seedlings that died a game',12,4],['ent','Variety of choices (entropy)',.2,.05]];
   $('miniLegend').innerHTML=`<span><i class="sw ${c}"></i>${esc(cur.cond)} now</span>`+(F?`<span><i class="sw o dash"></i>${esc(cur.cond)}'s first try</span>`:'');
@@ -141,7 +146,7 @@ function renderLive(L){
     const s=[{pts:roll(R,k),cls:c,name:`${cur.cond} now`}];
     if(F)s.push({pts:roll(F.rows,k),cls:'o',dash:1,name:'first try'});
     const top=Math.max(...s.flatMap(x=>x.pts.map(p=>p[1]||0)));
-    lineChart(el,{series:s,xmax,ymax:niceMax(top,base,step),yfmt:(v,full)=>k==='ent'?v.toFixed(full?3:2):v.toFixed(full?1:0),small:1,avgLabel:'10-update average'});
+    lineChart(el,{series:s,marks,xmax,ymax:niceMax(top,base,step),yfmt:(v,full)=>k==='ent'?v.toFixed(full?3:2):v.toFixed(full?1:0),small:1,avgLabel:'10-update average'});
   });
 
   // the plan

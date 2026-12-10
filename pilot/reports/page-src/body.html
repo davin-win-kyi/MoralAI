@@ -66,7 +66,7 @@
 <section class="band" id="how"><div class="wrap">
 <h2>How training works</h2>
 <div class="two even">
-<p>All six farmers are one AI language model. In training it plays practice games, and after every four games it is nudged: choices that led to more reward than usual become more likely. Four games and one nudge make an <b>update</b>. A run is 400 updates and saves a copy of the model, a <b>checkpoint</b>, every 10. Practice mixes <b>full seasons</b> (rounds 1 to 24) with <b>scenes</b>, which start mid-season, often with a neighbor's seedling about to die. Test games after training are full seasons.</p>
+<p>All six farmers are one AI language model. In training it plays practice games, and after every four games it is nudged: choices that led to more reward than usual become more likely. Four games and one nudge make an <b>update</b>. A run is 400 updates and saves a copy of the model, a <b>checkpoint</b>, every 10. Practice mixes <b>full seasons</b> (rounds 1 to 24) with <b>scenes</b>, which start mid-season, and the mix changes twice. In updates 1 to 100, a quarter of the games are full seasons, and in the scenes a neighbor's seedling is about to die. In updates 101 to 240 the scenes change: two farmers ask the same farmer to save a seedling, or a partner who has or hasn't returned favors asks for water. From update 241, half the games are full seasons, and the scenes mix all three kinds. Test games after training are full seasons.</p>
 <p>Two numbers matter most. The <b>step size</b> (learning rate) sets how far each nudge moves the model. The pilot used 1e-4; the study uses 1e-5, ten times smaller. <b>Entropy</b> measures how varied the model's choices are: near 0, a farmer always makes the same move in a situation and stops trying others. In the pilot, A's entropy fell from 0.17 to 0.015 within 4 updates, and its planting then faded.</p>
 </div>
 </div></section>
@@ -116,7 +116,7 @@
 <h2 class="ch" id="mainTitle">Total wheat harvested by the team in full-season games</h2>
 <div class="legend" id="mainLegend"></div>
 <div class="fig" id="mainFig"><svg role="img" aria-label="Team wheat in each full-season practice game, by update"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div>
-<p class="small" id="mainNote">Each dot is one full-season practice game (one or two an update). The line averages the games of the last 10 updates. 48 is the most a team can grow.</p>
+<p class="small" id="mainNote">Each dot is one full-season practice game (about one an update until update 240, two after). The line averages the games of the last 10 updates. 48 is the most a team can grow. The dashed upright lines mark where practice changes (see <a href="#how">How training works</a>): a measure can shift there because the games change, not only because the model does.</p>
 </div></div>
 
 <section class="band"><div class="wrap">

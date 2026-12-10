@@ -74,3 +74,5 @@ ul.find li a{display:inline-block;margin-top:4px;font-weight:600}
 @media(max-width:600px){.cycle{grid-template-columns:repeat(3,minmax(0,1fr))}.site{font-size:18px}.m5 .mini{height:130px}}
 .m5 .mp{display:flex;flex-direction:column;justify-content:flex-end}
 @media(max-width:600px){.trow{flex-wrap:wrap;gap:0 20px}.tabs{overflow-x:visible}}
+svg .pm{stroke:var(--mut);stroke-width:1;stroke-dasharray:4 4}
+svg text.pml{font-size:12px;fill:var(--mut)}
