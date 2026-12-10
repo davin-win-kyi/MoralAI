@@ -104,11 +104,20 @@ class Run:
         return sum(s) / len(s) / 60 if s else None
 
     def eta(self) -> dt.datetime | None:
-        p = self.pace()
-        if p is None or not self.planned:
+        """From the games still to come in the run's practice schedule and the minutes each kind has taken
+        (eta.py), or, if the schedule can't be rebuilt, from the pace of the last 20 updates."""
+        if not self.planned or not self.updates:
+            return None
+        from eta import Estimate
+        est = Estimate.load(self.dir)
+        mins = est.fit(self.updates).minutes(self.done + 1, self.planned) if est else None
+        if mins is None:
+            p = self.pace()
+            mins = p * (self.planned - self.done) if p else None
+        if mins is None:
             return None
         last = os.path.getmtime(os.path.join(self.dir, "reward_history.jsonl"))
-        return dt.datetime.fromtimestamp(last) + dt.timedelta(minutes=p * (self.planned - self.done))
+        return dt.datetime.fromtimestamp(last) + dt.timedelta(minutes=mins)
 
     def collapsing(self) -> str | None:
         """A warning when whole-season games stop producing: the last three each under 5 wheat, or the last 10
@@ -147,7 +156,8 @@ class Run:
         eta = self.eta()
         head = (f"{self.cond}: update {self.done} of {self.planned or '?'}"
                 + (f", {self.pace():.1f} min per update lately" if self.pace() else "")
-                + (f", done about {eta:%a %d %b %H:%M}" if eta and not self.finished else "")
+                + (f", done about {eta:%a %d %b %H:%M} (counting the practice games still to come)"
+                   if eta and not self.finished else "")
                 + (" (finished)" if self.finished else "") + ".")
         if len(self.updates) < 2:
             return head

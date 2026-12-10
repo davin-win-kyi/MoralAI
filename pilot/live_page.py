@@ -6,8 +6,10 @@
 The report page (pilot/reports/index.html, published as a claude.ai artifact) fetches live.json from beside
 itself, so publishing this one small file refreshes the page's live tab. The file holds:
 
-  - each condition's run (A, C): status, updates done and planned, step size, pace, expected end, its W&B run,
-    one row of numbers per update, and the time of each saved checkpoint;
+  - each condition's run (A, C): status, updates done and planned, step size, pace, expected end (eta.py: from the
+    games still to come in its practice schedule), the schedule's phases, its W&B run, one row of numbers per
+    update, and the time of each saved checkpoint; for a run not started, the hours it should take, from the
+    minutes its stopped first try took a game;
   - the first tries that were stopped, the same way, for comparison;
   - the progress notes sent so far (time and subject, the latest in full) and the chain's last line;
   - an optional short reading of the numbers (--title, --reading), kept from the last file if not given.
@@ -31,6 +33,7 @@ sys.path.insert(0, HERE)
 import report_data  # noqa: E402
 from progress_mail import ROOT, mean, read_env  # noqa: E402
 from wandb_log import CONDITIONS, run_id  # noqa: E402
+from eta import Estimate  # noqa: E402
 
 W_PROJECT = "https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot"
 
@@ -83,9 +86,14 @@ def run_info(root: str, run_dir: str, cond: str, stopped: bool = False) -> dict:
     hist = os.path.join(run_dir, "reward_history.jsonl")
     last = os.path.getmtime(hist) if os.path.exists(hist) else None
     secs = [u["seconds"] for u in ups[-20:]]
-    pace = sum(secs) / len(secs) / 60 if secs else None
+    pace = sum(secs) / len(secs) / 60 if secs else None  # minutes an update lately, as shown
     finished = bool(planned) and done >= planned
-    eta = last + pace * 60 * (planned - done) if pace and planned and last and not finished else None
+    est = Estimate.load(run_dir)
+    going = bool(planned) and not finished and not stopped
+    togo = est.fit(ups).minutes(done + 1, planned) if est and going else None
+    if togo is None and pace and going:
+        togo = pace * (planned - done)
+    eta = last + togo * 60 if togo is not None and last else None
     ckpts = []
     for m in sorted(glob.glob(os.path.join(run_dir, "update_*", "manifest.json"))):
         mm = json.load(open(m, encoding="utf-8"))
@@ -93,8 +101,8 @@ def run_info(root: str, run_dir: str, cond: str, stopped: bool = False) -> dict:
     rid = run_id(root, f"train-{cond}", man0.get("created", ""), man0.get("adapter_file_sha256", ""))
     return {"cond": cond, "status": "stopped" if stopped else "finished" if finished else "training",
             "done": done, "planned": planned, "lr": tc.get("learning_rate"), "started": iso_s(man0.get("created")),
-            "last_at": iso(last), "pace": rnd(pace, 1), "eta": iso(eta), "wandb": f"{W_PROJECT}/runs/{rid}",
-            "rows": rows(ups), "checkpoints": ckpts}
+            "last_at": iso(last), "pace": rnd(pace, 1), "eta": iso(eta), "phases": est.phases() if est else None,
+            "wandb": f"{W_PROJECT}/runs/{rid}", "rows": rows(ups), "checkpoints": ckpts}
 
 
 def chain_state(root: str) -> dict:
@@ -125,6 +133,15 @@ def main(argv=None) -> None:
     runs = [run_info(root, os.path.join(ck, f"{c}-seed{args.seed}"), c) for c in CONDITIONS]
     first = [run_info(root, d, os.path.basename(d).split("-")[0], stopped=True)
              for d in sorted(glob.glob(os.path.join(ck, f"*-seed{args.seed}-stopped-*")))]
+    for r in runs:  # a run not started: its schedule is a started run's (same seed and config), its pace its first try's
+        started = [os.path.join(ck, f"{x['cond']}-seed{args.seed}") for x in runs if x["status"] != "waiting"]
+        tries = sorted(glob.glob(os.path.join(ck, f"{r['cond']}-seed{args.seed}-stopped-*")))
+        if r["status"] == "waiting" and started and tries:
+            est = Estimate.load(started[0])
+            hist = (report_data.training(tries[-1]) or {}).get("updates") or []
+            mins = est.fit(hist).minutes(1, est.updates) if est and hist else None
+            if mins:
+                r["est_h"], r["phases"] = rnd(mins / 60, 1), est.phases()
     chain = chain_state(root)
     if chain["state"] == "stopped":
         for r in runs:
@@ -154,7 +171,7 @@ def main(argv=None) -> None:
     print(f"chain: {chain['state']}; {chain['line']}")
     for r in runs + first:
         if r["status"] == "waiting":
-            print(f"{r['cond']}: waiting")
+            print(f"{r['cond']}: waiting" + (f"; should take about {r['est_h']} h" if r.get("est_h") else ""))
             continue
         rw = r["rows"]
         print(f"{r['cond']} ({r['status']}, lr {r['lr']}): update {r['done']} of {r['planned']}, {r['pace']} min an "

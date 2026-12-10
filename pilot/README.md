@@ -37,6 +37,7 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `wandb_live_report.py` | Makes a live W&B Report while a run trains: A's curves first, then C's, then the probe and battery as they come |
 | `progress_mail.py` | Sends progress reports while a run trains, as W&B alerts and optionally by email |
 | `live_page.py` | Writes `live.json`, the data behind the report page's live tab, from a run's files alone |
+| `eta.py` | When a run should end: the games still to come in its practice schedule, timed by kind from its updates so far |
 | `report_figures.py`, `build_report.py` | The report's figures, and its page with videos and the A-moral and C-quota checkpoint folders |
 
 ## Set up on the Linux PC (RTX 4080)
@@ -365,6 +366,14 @@ second.
 per update (with the stopped first tries for comparison), the notes sent and the latest in full, and, with
 `--title` and `--reading`, a short reading of the numbers. The page fetches it from beside itself, so publishing
 this one file refreshes the page's Training now tab.
+
+Both `live_page.py` and `progress_mail.py` take a run's expected end from `eta.py`. A full-season game takes about
+twice as long as a scene, and the practice mix changes during the run (in the talents run, a quarter of the games
+are full seasons until update 240 and half after), so the last few updates' pace misjudges the rest by hours.
+`eta.py` rebuilds the run's schedule with the study's own `build_schedule` (checked against the schedule hash in
+the run's first checkpoint), fits the minutes a game of each kind takes, weighted toward recent updates, and adds
+up the games still to come. For a run not started yet, `live_page.py` times the whole schedule from the minutes its
+stopped first try took a game. `live.json` also carries the schedule's phases, which the page marks on its charts.
 
 It sends them as W&B alerts. W&B emails those to the address on your W&B account if email alerts are on in your
 W&B user settings. It also emails `MAIL_TO` directly once `.env` has an SMTP account: `SMTP_HOST`, `SMTP_PORT`,
