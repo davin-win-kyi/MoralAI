@@ -142,6 +142,13 @@ def main(argv=None) -> None:
             mins = est.fit(hist).minutes(1, est.updates) if est and hist else None
             if mins:
                 r["est_h"], r["phases"] = rnd(mins / 60, 1), est.phases()
+        elif r["status"] == "training" and not r["done"] and r["eta"] is None and r.get("started") and tries:
+            # started, but no update done yet: time its schedule at its first try's minutes a game, from its start
+            est = Estimate.load(os.path.join(ck, f"{r['cond']}-seed{args.seed}"))
+            hist = (report_data.training(tries[-1]) or {}).get("updates") or []
+            mins = est.fit(hist).minutes(1, r["planned"]) if est and hist and r["planned"] else None
+            if mins:
+                r["eta"] = iso(dt.datetime.fromisoformat(r["started"]).timestamp() + mins * 60)
     chain = chain_state(root)
     if chain["state"] == "stopped":
         for r in runs:
