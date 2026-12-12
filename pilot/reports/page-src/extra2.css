@@ -44,7 +44,7 @@
 .k .num{font-size:clamp(30px,3.4vw,40px)}
 .k .kl{font-size:16px;font-weight:600}
 .k .kd{font-size:14px;color:var(--mut);line-height:1.35}
-h2.ch{font-size:22px;margin:28px 0 6px}
+h2.ch{font-size:22px;margin:28px 0 6px}h3.ch{font-size:19px;margin:26px 0 6px}
 #mainFig{min-height:340px;margin-top:4px}
 svg .dot{stroke:var(--bg);stroke-width:1.5}
 .straw svg .dot{stroke:var(--straw)}

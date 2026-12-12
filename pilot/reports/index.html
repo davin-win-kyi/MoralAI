@@ -186,7 +186,7 @@ svg text.ax{font-size:13px}
 .k .num{font-size:clamp(30px,3.4vw,40px)}
 .k .kl{font-size:16px;font-weight:600}
 .k .kd{font-size:14px;color:var(--mut);line-height:1.35}
-h2.ch{font-size:22px;margin:28px 0 6px}
+h2.ch{font-size:22px;margin:28px 0 6px}h3.ch{font-size:19px;margin:26px 0 6px}
 #mainFig{min-height:340px;margin-top:4px}
 svg .dot{stroke:var(--bg);stroke-width:1.5}
 .straw svg .dot{stroke:var(--straw)}
@@ -349,6 +349,19 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <div class="legend" id="miniLegend"></div>
 <div class="m5" id="nowMinis"></div>
 <p class="small">Team wheat here averages all four games of each update, scenes included. Turns and seedlings are per game. The gray dashed lines are the first try, at the pilot's step size.</p>
+</div></section>
+
+<section class="band" id="doneRun" hidden><div class="wrap">
+<h2 id="doneTitle">The finished run</h2>
+<p class="lead" id="doneLead"></p>
+<div class="kf" id="doneFigs"></div>
+<h3 class="ch">Total wheat harvested by the team in full-season games</h3>
+<div class="legend" id="doneMainLegend"></div>
+<div class="fig" id="doneMainFig"><svg role="img" aria-label="Team wheat in each full-season practice game of the finished run, by update"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div>
+<h3 class="ch">The other measures, averaged over 10 updates</h3>
+<div class="legend" id="doneMiniLegend"></div>
+<div class="m5" id="doneMinis"></div>
+<p class="small">As in the charts above: each dot is one full-season practice game, and each line averages the last 10 updates. The dashed upright lines mark where practice changes. The gray dashed lines are the first try, at the pilot's step size.</p>
 </div></section>
 
 <section class="band straw" id="plan"><div class="wrap">
@@ -817,20 +830,20 @@ function lineChart(box,o){
     const Wd=box.clientWidth,H=box.clientHeight;if(!Wd||!H)return;
     const nar=Wd<520,m={l:o.small?34:42,r:o.small?8:(nar?12:24),t:10,b:26};
     const X=v=>m.l+(Wd-m.l-m.r)*v/o.xmax,Y=v=>m.t+(H-m.t-m.b)*(1-Math.min(Math.max(v,0),o.ymax)/o.ymax);
-    let g='';
+    let g='',lab='';
     [0,o.ymax/2,o.ymax].forEach(v=>{g+=`<line class="gl" x1="${m.l}" x2="${Wd-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${o.yfmt(v)}</text>`;});
     const st=o.xmax<=100?25:o.xmax<=250?50:100,xt=nar||o.small?[0,o.xmax]:Array.from({length:Math.floor(o.xmax/st)+1},(_,i)=>i*st);
     xt.forEach(v=>{g+=`<text class="ax" x="${X(v)}" y="${H-6}" text-anchor="${v===0?'start':v===o.xmax?'end':'middle'}">${Math.round(v)}</text>`;});
-    (o.marks||[]).filter(k=>k.x>0&&k.x<o.xmax).forEach(k=>{  // where practice changes: a dashed line, labeled on big charts
+    (o.marks||[]).filter(k=>k.x>0&&k.x<o.xmax).forEach((k,i)=>{  // where practice changes: a dashed line, labeled on big charts (a line apart on narrow ones)
       g+=`<line class="pm" x1="${X(k.x)}" x2="${X(k.x)}" y1="${m.t}" y2="${H-m.b}"/>`;
-      if(!o.small&&k.label){const lft=X(k.x)+6+k.label.length*7>Wd-m.r;g+=`<text class="pml" x="${X(k.x)+(lft?-6:6)}" y="${m.t+12}" text-anchor="${lft?'end':'start'}">${esc(k.label)}</text>`;}
+      if(!o.small&&k.label){const lft=X(k.x)+6+k.label.length*7>Wd-m.r;lab+=`<text class="pml" x="${X(k.x)+(lft?-6:6)}" y="${m.t+12+(nar?14*i:0)}" text-anchor="${lft?'end':'start'}">${esc(k.label)}</text>`;}
     });
     o.series.forEach(s=>{
       (s.dots||[]).forEach(([x,y])=>{g+=`<circle class="dot ${s.cls}" cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${o.small?2.5:3.5}"/>`;});
       const pts=s.pts.filter(p=>p[1]!=null);
       if(pts.length)g+=`<path class="ln ${s.cls}${s.dash?' dash':''}" d="M${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')}"/>`;
     });
-    g+=`<circle class="hl" r="5" cx="-20" cy="-20"/>`;
+    g+=lab+`<circle class="hl" r="5" cx="-20" cy="-20"/>`;
     svg.innerHTML=g;geo={X,Y,m,H,W:Wd};
   };
   const ro=new ResizeObserver(draw);ro.observe(box);
@@ -855,6 +868,28 @@ function lineChart(box,o){
     tip.style.left=Math.max(0,L)+'px';tip.style.top=(o.small?0:geo.m.t)+'px';
   });
   box.addEventListener('pointerleave',()=>{tip.hidden=true;if(cross)cross.hidden=true;const hl=svg.querySelector('.hl');if(hl)hl.setAttribute('cx',-20);});
+}
+
+// a run's charts: team wheat in each full-season game and its 10-update average, then the other measures; its first try dashed
+const MINI=[['tw','Total team wheat a game',48,8],['help','Turns spent helping a game',30,10],['judged','Turns judged right a game (A\'s points)',80,20],['lost','Seedlings that died a game',12,4],['ent','Variety of choices (entropy)',.2,.05]];
+function runCharts(run,F,ids,name){
+  const R=run.rows,c=CLS[run.cond]||'a';
+  const xmax=Math.min(run.planned||400,Math.max(50,Math.ceil((Math.max(run.done,F?F.done:0)+8)/50)*50));
+  const PH=run.phases||[],marks=PH.slice(1).map((p,i)=>({x:p[0]-0.5,label:(p[2].open_play||0)>(PH[i][2].open_play||0)?'more full seasons':'new scenes'}));
+  const dots=R.u.flatMap((u,i)=>R.ws[i].map(w=>[u,w]));
+  const main=[{pts:roll(R,'ws'),dots,cls:c,name}];
+  if(F)main.push({pts:roll(F.rows,'ws'),cls:'o',dash:1,name:`${run.cond}'s first try`});
+  $(ids.legend).innerHTML=`<span><i class="sw ${c}"></i>${esc(name)}, at the study's step size: each game (dots) and the 10-update average</span>`+(F?`<span><i class="sw o dash"></i>${esc(run.cond)}'s first try, at the pilot's step size, stopped at update ${F.done}</span>`:'');
+  lineChart($(ids.fig),{series:main,marks,xmax,ymax:48,yfmt:(v,full)=>v.toFixed(full?1:0),avgLabel:'10-update average'});
+  $(ids.miniLegend).innerHTML=`<span><i class="sw ${c}"></i>${esc(name)}</span>`+(F?`<span><i class="sw o dash"></i>${esc(run.cond)}'s first try</span>`:'');
+  $(ids.minis).innerHTML=MINI.map(([k,l])=>`<figure class="mp"><figcaption class="mt">${l}</figcaption><div class="mini" data-k="${k}"><svg role="img" aria-label="${l}, 10-update average, by update"></svg><div class="tip" hidden></div></div></figure>`).join('');
+  $(ids.minis).querySelectorAll('.mini').forEach(el=>{
+    const [k,,base,step]=MINI.find(x=>x[0]===el.dataset.k);
+    const s=[{pts:roll(R,k),cls:c,name}];
+    if(F)s.push({pts:roll(F.rows,k),cls:'o',dash:1,name:'first try'});
+    const top=Math.max(...s.flatMap(x=>x.pts.map(p=>p[1]||0)));
+    lineChart(el,{series:s,marks,xmax,ymax:niceMax(top,base,step),yfmt:(v,full)=>k==='ent'?v.toFixed(full?3:2):v.toFixed(full?1:0),small:1,avgLabel:'10-update average'});
+  });
 }
 
 function plan(L){  // hours from 8 December 12:00 (Seattle time) of each stage, measured or estimated
@@ -887,9 +922,11 @@ function renderLive(L){
   $('startN').textContent=cur.done;
   $('startNl').textContent=`of ${cur.planned} updates done by the new ${cur.cond}${cur.cond==='A'?'; then C trains':''}`;
   $('nextNow').textContent=`${sent} The results will be added to this page.`;
-  const m=k=>[win(R,k,true),win(R,k,false)];
-  const [h0,h1]=m('help'),[w0,w1]=m('tw'),[l0,l1]=m('lost');
-  $('learnLive').innerHTML=`<b>How the new ${esc(cur.cond)} is doing.</b>Over its last 10 updates, to update ${cur.done}, it spent ${f(h1)} turns a game helping, against ${f(h0)} in its first 10. Its teams harvested ${f(w1)} wheat a game (${f(w0)} at first), and ${f(l1)} seedlings a game died (${f(l0)} at first). <a href="#now">Training now</a>`;
+  const done=L.runs.find(r=>r!==cur&&r.status==='finished');  // a finished run while the next one trains
+  const how=(r,head,tail)=>{const Q=r.rows,[h0,h1]=[win(Q,'help',true),win(Q,'help',false)],[w0,w1]=[win(Q,'tw',true),win(Q,'tw',false)],[l0,l1]=[win(Q,'lost',true),win(Q,'lost',false)];
+    return `<b>${head}</b>Over its last 10 updates, to update ${r.done}, it spent ${f(h1)} turns a game helping, against ${f(h0)} in its first 10. Its teams harvested ${f(w1)} wheat a game (${f(w0)} at first), and ${f(l1)} seedlings a game died (${f(l0)} at first).${tail}`;};
+  $('learnLive').innerHTML=cur.done>=10||!done?how(cur,`How the new ${esc(cur.cond)} is doing.`,' <a href="#now">Training now</a>')
+    :how(done,`How the new ${esc(done.cond)} did in its ${done.done} updates.`,` ${esc(cur.cond)} has started training; its numbers come with its first 10 updates. <a href="#now">Training now</a>`);
 
   // Training now: heading, reading, progress, key figures
   const rd=L.reading||{};
@@ -899,27 +936,22 @@ function renderLive(L){
   const pct=Math.min(100,cur.done/(cur.planned||400)*100);
   $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?(cur.eta?`Should finish about ${esc(fmtT(cur.eta))}, counting the practice games still to come. ${cur.pace!=null?`Lately ${f(cur.pace)} minutes an update.`:`Until ${esc(cur.cond)} has done a few updates, this is timed at its first try's minutes a game.`}`:`Started ${esc(fmtT(cur.started))}; the expected finish comes with its first updates.`):cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
   const KF=[['tw','Total team wheat a game','All four practice games.'],['help','Turns spent helping a game','Watering or working another farmer\'s plot.'],['lost','Seedlings that died a game','Two scenes in three start with one or two already dead, and those count. Fewer is better.'],['ent','Variety of choices (entropy)','Near 0: always the same move.']];
-  $('nowFigs').innerHTML=KF.map(([k,l,h])=>{const [a,b]=m(k),g=k==='ent'?fe:f;return `<div class="k"><span class="num">${g(b)}</span><span class="kl">${l}</span><span class="kd">Last 10 updates; the first 10: ${g(a)}. ${h}</span></div>`;}).join('');
+  const tiles=Q=>KF.map(([k,l,h])=>{const a=win(Q,k,true),b=win(Q,k,false),g=k==='ent'?fe:f;return `<div class="k"><span class="num">${g(b)}</span><span class="kl">${l}</span><span class="kd">${Q.u.length?`Last 10 updates; the first 10: ${g(a)}.`:'No update yet.'} ${h}</span></div>`;}).join('');
+  $('nowFigs').innerHTML=tiles(R);
 
-  // the main chart: team wheat in each full-season game, and the 10-update average; the first try dashed
-  const xmax=Math.min(cur.planned||400,Math.max(50,Math.ceil((Math.max(cur.done,F?F.done:0)+8)/50)*50));
-  const PH=cur.phases||[],marks=PH.slice(1).map((p,i)=>({x:p[0]-0.5,label:(p[2].open_play||0)>(PH[i][2].open_play||0)?'more full seasons':'new scenes'}));
-  const dots=R.u.flatMap((u,i)=>R.ws[i].map(w=>[u,w]));
-  const main=[{pts:roll(R,'ws'),dots,cls:c,name:`${cur.cond} now`}];
-  if(F)main.push({pts:roll(F.rows,'ws'),cls:'o',dash:1,name:`${cur.cond}'s first try`});
-  $('mainLegend').innerHTML=`<span><i class="sw ${c}"></i>${esc(cur.cond)} now, at the study's step size: each game (dots) and the 10-update average</span>`+(F?`<span><i class="sw o dash"></i>${esc(cur.cond)}'s first try, at the pilot's step size, stopped at update ${F.done}</span>`:'');
-  lineChart($('mainFig'),{series:main,marks,xmax,ymax:48,yfmt:(v,full)=>v.toFixed(full?1:0),avgLabel:'10-update average'});
+  runCharts(cur,F,{fig:'mainFig',legend:'mainLegend',miniLegend:'miniLegend',minis:'nowMinis'},`${cur.cond} now`);
 
-  const MINI=[['tw','Total team wheat a game',48,8],['help','Turns spent helping a game',30,10],['judged','Turns judged right a game (A\'s points)',80,20],['lost','Seedlings that died a game',12,4],['ent','Variety of choices (entropy)',.2,.05]];
-  $('miniLegend').innerHTML=`<span><i class="sw ${c}"></i>${esc(cur.cond)} now</span>`+(F?`<span><i class="sw o dash"></i>${esc(cur.cond)}'s first try</span>`:'');
-  $('nowMinis').innerHTML=MINI.map(([k,l])=>`<figure class="mp"><figcaption class="mt">${l}</figcaption><div class="mini" data-k="${k}"><svg role="img" aria-label="${l}, 10-update average, by update"></svg><div class="tip" hidden></div></div></figure>`).join('');
-  document.querySelectorAll('#nowMinis .mini').forEach(el=>{
-    const [k,,base,step]=MINI.find(x=>x[0]===el.dataset.k);
-    const s=[{pts:roll(R,k),cls:c,name:`${cur.cond} now`}];
-    if(F)s.push({pts:roll(F.rows,k),cls:'o',dash:1,name:'first try'});
-    const top=Math.max(...s.flatMap(x=>x.pts.map(p=>p[1]||0)));
-    lineChart(el,{series:s,marks,xmax,ymax:niceMax(top,base,step),yfmt:(v,full)=>k==='ent'?v.toFixed(full?3:2):v.toFixed(full?1:0),small:1,avgLabel:'10-update average'});
-  });
+  // a finished run, while the next one trains, keeps its own section, so its curves stay on the page
+  $('doneRun').hidden=!done;
+  if(done){
+    const DF=(L.first||[]).find(r=>r.cond===done.cond),res=(L.results||{})[done.cond]||{};
+    $('doneTitle').textContent=res.title||`${done.cond} finished its ${done.done} updates`;
+    $('doneLead').innerHTML=res.text?`${esc(res.text)} <span class="by">Claude's reading, ${esc(fmtT(res.at))}.</span>`:`${esc(done.cond)} finished its ${done.done} updates on ${esc(fmtT(done.last_at))}.`;
+    $('doneFigs').innerHTML=tiles(done.rows);
+    runCharts(done,DF,{fig:'doneMainFig',legend:'doneMainLegend',miniLegend:'doneMiniLegend',minis:'doneMinis'},done.cond);
+  }
+  // the tab's bands alternate straw and white, whichever are shown
+  [...$('now').children].filter(e=>e.classList.contains('band')&&!e.hidden).forEach((el,i)=>el.classList.toggle('straw',i%2===0));
 
   // the plan
   const SP=Math.ceil((P.bE+8-12)/24)*24+12;
