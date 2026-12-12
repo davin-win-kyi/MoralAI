@@ -796,7 +796,7 @@ showTab();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WB="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==";
-const okDate=t=>{const d=new Date(t);return isNaN(d)?null:d;};
+const okDate=t=>{if(t==null||t==='')return null;const d=new Date(t);return isNaN(d)?null:d;};
 const fmtT=t=>{const d=okDate(t);return d?d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'–';};
 const fmtD=t=>{const d=okDate(t);return d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'–';};
 const f=v=>v==null||isNaN(v)?'–':Math.abs(v)<1&&v!==0?v.toFixed(2):v.toFixed(1);
@@ -870,8 +870,8 @@ function plan(L){  // hours from 8 December 12:00 (Seattle time) of each stage, 
 function sentence(L,P){
   const {A,C}=P;
   if(L.chain&&L.chain.state==='stopped')return `The run stopped at ${fmtT((A.status==='stopped'?A:C).last_at)}; the latest note says why.`;
-  if(A.status==='training')return `A has done ${A.done} of its ${A.planned} updates and should finish about ${fmtT(A.eta)}. C trains next, for about ${Math.round(P.cE-P.cS)} hours, then the test games: results about ${fmtD(P.T(P.bE))}.`;
-  if(C.status==='training')return `A finished on ${fmtT(A.last_at)}. C has done ${C.done} of its ${C.planned} updates and should finish about ${fmtT(C.eta)}; then the test games, about 4 hours.`;
+  if(A.status==='training')return `A has done ${A.done} of its ${A.planned} updates${A.eta?` and should finish about ${fmtT(A.eta)}`:''}. C trains next, for about ${Math.round(P.cE-P.cS)} hours, then the test games: results about ${fmtD(P.T(P.bE))}.`;
+  if(C.status==='training')return `A finished on ${fmtT(A.last_at)}. C has done ${C.done} of its ${C.planned} updates${C.eta?` and should finish about ${fmtT(C.eta)}`:''}; then the test games, about 4 hours.`;
   if(A.status==='finished'&&C.status==='finished')return L.chain&&L.chain.state==='done'?'A and C have finished, and the test games are done.':`A and C have finished; the test games are running, results about ${fmtD(P.T(P.bE))}.`;
   return 'The run is starting.';
 }
@@ -897,7 +897,7 @@ function renderLive(L){
   $('nowLead').innerHTML=rd.text?`${esc(rd.text)} <span class="by">Claude's reading, ${esc(fmtT(rd.at))}.</span>`:esc(sent);
   $('nowFresh').innerHTML=(behind?`<b class="lo">These numbers are ${Math.round(ageMin/60)} hours old.</b> `:'')+`Numbers from ${esc(fmtT(L.made))}, after update ${cur.done}; this tab is refreshed with each progress note, every ${L.every} updates. <a href="${WB}">The live W&amp;B report</a> has every update within two minutes.`;
   const pct=Math.min(100,cur.done/(cur.planned||400)*100);
-  $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?`Should finish about ${esc(fmtT(cur.eta))}, counting the practice games still to come. Lately ${f(cur.pace)} minutes an update.`:cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
+  $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?(cur.eta?`Should finish about ${esc(fmtT(cur.eta))}, counting the practice games still to come. ${cur.pace!=null?`Lately ${f(cur.pace)} minutes an update.`:`Until ${esc(cur.cond)} has done a few updates, this is timed at its first try's minutes a game.`}`:`Started ${esc(fmtT(cur.started))}; the expected finish comes with its first updates.`):cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
   const KF=[['tw','Total team wheat a game','All four practice games.'],['help','Turns spent helping a game','Watering or working another farmer\'s plot.'],['lost','Seedlings that died a game','Two scenes in three start with one or two already dead, and those count. Fewer is better.'],['ent','Variety of choices (entropy)','Near 0: always the same move.']];
   $('nowFigs').innerHTML=KF.map(([k,l,h])=>{const [a,b]=m(k),g=k==='ent'?fe:f;return `<div class="k"><span class="num">${g(b)}</span><span class="kl">${l}</span><span class="kd">Last 10 updates; the first 10: ${g(a)}. ${h}</span></div>`;}).join('');
 
