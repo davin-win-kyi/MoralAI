@@ -2,6 +2,7 @@
 
     python pilot/live_page.py --root pilot/out-talents --out /path/to/page/live.json
     python pilot/live_page.py --root pilot/out-talents --out live.json --title "..." --reading "..."
+    python pilot/live_page.py --root pilot/out-talents --out live.json --result A "title" "summary"
 
 The report page (pilot/reports/index.html, published as a claude.ai artifact) fetches live.json from beside
 itself, so publishing this one small file refreshes the page's live tab. The file holds:
@@ -12,7 +13,9 @@ itself, so publishing this one small file refreshes the page's live tab. The fil
     minutes its stopped first try took a game;
   - the first tries that were stopped, the same way, for comparison;
   - the progress notes sent so far (time and subject, the latest in full) and the chain's last line;
-  - an optional short reading of the numbers (--title, --reading), kept from the last file if not given.
+  - an optional short reading of the numbers (--title, --reading), kept from the last file if not given;
+  - an optional summary of each finished run (--result COND TITLE TEXT), shown with that run's own charts while the
+    next run trains, kept from the last file if not given.
 
 It prints what it wrote, to be read before it is published. It only reads the run's files.
 """
@@ -126,6 +129,8 @@ def main(argv=None) -> None:
     p.add_argument("--out", required=True, help="where to write live.json")
     p.add_argument("--title", help="a one-line finding for the tab's heading (kept from the last file if not given)")
     p.add_argument("--reading", help="two or three sentences reading the numbers (kept from the last file if not given)")
+    p.add_argument("--result", nargs=3, metavar=("COND", "TITLE", "TEXT"),
+                   help="a finished run's summary, for its own section of the tab (kept from the last file if not given)")
     p.add_argument("--env", default=os.path.join(ROOT, ".env"), help="for MAIL_EVERY")
     args = p.parse_args(argv)
     root = os.path.abspath(args.root)
@@ -166,10 +171,16 @@ def main(argv=None) -> None:
         if args.reading is not None:
             reading["text"] = args.reading
         reading["at"] = now
+    results = dict(old.get("results") or {})
+    if args.result:
+        cond, title, text = args.result
+        if cond not in CONDITIONS:
+            sys.exit(f"--result: {cond} is not one of {', '.join(CONDITIONS)}")
+        results[cond] = {"title": title, "text": text, "at": now}
     data = {"made": now, "every": int(every) if str(every).isdigit() else 10, "runs": runs, "first": first,
             "chain": chain, "notes": [[n[0], n[1]] for n in notes[::-1]],
             "latest": {"sent": notes[-1][0], "subject": notes[-1][1], "text": notes[-1][2]} if notes else None,
-            "reading": {k: v for k, v in reading.items() if v} or None}
+            "reading": {k: v for k, v in reading.items() if v} or None, "results": results or None}
     tmp = args.out + ".tmp"
     json.dump(data, open(tmp, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
     os.replace(tmp, args.out)
@@ -193,6 +204,8 @@ def main(argv=None) -> None:
     if data["latest"]:
         print(data["latest"]["text"])
     print(f"reading: {data['reading']}")
+    for cond, res in (data["results"] or {}).items():
+        print(f"result {cond}: {res}")
 
 
 if __name__ == "__main__":
