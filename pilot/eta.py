@@ -6,8 +6,11 @@ the games are full seasons until update 240 and half after), so the pace of the 
 the rest. This rebuilds the run's schedule with the study's own build_schedule, from the train_config its first
 checkpoint records, and checks it against the schedule hash recorded there. It fits the minutes a game of each kind
 takes to the updates so far: least squares weighted toward recent updates, one coefficient a kind and no intercept,
-since every update plays the same number of games. Then it adds up the games still to come. A kind not played yet
-gets the mean of the scene kinds that have been.
+since every update plays the same number of games. A kind played in fewer than MIN_UPDATES updates, or a set of
+kinds the updates so far can't tell apart (as when a new phase of the curriculum starts), is not given a time of its
+own: then the fit has two times, one for a full season and one for any scene, and only if even those can't be told
+apart one time for every game. Then it adds up the games still to come. A kind not played yet gets the mean of the
+scene kinds that have been.
 
     est = Estimate.load(run_dir)        # None if the schedule can't be rebuilt or doesn't match the run's
     est.fit(history)                    # rows of reward_history.jsonl: update, episodes (with kind), seconds
@@ -23,6 +26,8 @@ import json
 import os
 
 HALF_LIFE = 30  # updates: an update's weight in the fit halves for every 30 updates it lies back
+MIN_UPDATES = 5  # a kind gets a time of its own once this many updates have played it
+FULL = "open_play"  # the full-season kind; every other kind is a mid-season scene
 
 
 class Estimate:
@@ -55,16 +60,31 @@ class Estimate:
         if not rows:
             return self
         kinds = sorted({k for _, ks, _ in rows for k in ks})
-        X = np.array([[ks.count(k) for k in kinds] for _, ks, _ in rows], float)
         y = np.array([s / 60 for _, _, s in rows])
         w2 = 0.5 ** ((rows[-1][0] - np.array([u for u, _, _ in rows], float)) / HALF_LIFE)
         w = np.sqrt(w2)[:, None]
-        coef, _, rank, _ = np.linalg.lstsq(X * w, y * w[:, 0], rcond=None)
-        if rank < len(kinds) or (coef <= 0).any():  # too little variety to tell the kinds apart
-            per = float((w2 * y).sum() / (w2 * X.sum(1)).sum())
-            self.per_game = {k: per for k in kinds}
-        else:
-            self.per_game = {k: float(c) for k, c in zip(kinds, coef)}
+
+        def solve(group: dict[str, str]) -> dict[str, float] | None:
+            """Minutes a game for each kind, with the kinds in one group sharing a time; None if the updates so far
+            can't tell the groups apart."""
+            cols = sorted(set(group.values()))
+            X = np.array([[sum(1 for k in ks if group[k] == c) for c in cols] for _, ks, _ in rows], float)
+            coef, _, rank, _ = np.linalg.lstsq(X * w, y * w[:, 0], rcond=None)
+            if rank < len(cols) or (coef <= 0).any():
+                return None
+            return {k: float(coef[cols.index(group[k])]) for k in kinds}
+
+        played = {k: sum(1 for _, ks, _ in rows if k in ks) for k in kinds}
+        per = None
+        if min(played.values()) >= MIN_UPDATES:
+            per = solve({k: k for k in kinds})  # a time for each kind
+        if per is None:
+            per = solve({k: k if k == FULL else "scene" for k in kinds})  # a full season, and any scene
+        if per is None:  # too little variety to tell even those apart: one time for every game
+            games = np.array([len(ks) for _, ks, _ in rows], float)
+            one = float((w2 * y).sum() / (w2 * games).sum())
+            per = {k: one for k in kinds}
+        self.per_game = per
         return self
 
     def game(self, kind: str) -> float | None:
