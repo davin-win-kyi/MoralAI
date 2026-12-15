@@ -11,6 +11,56 @@ what was lost and what to do.
 
 <!-- new entries go below this line -->
 
+## 2026-12-15 02:30 · planting probe · failed (the GPU ran out of memory)
+
+**What happened.** `planting probe` stopped with exit code 1: the GPU ran out of memory. The error: `torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 344.00 MiB. GPU 0 has a total capacity of 15.56 GiB of which 350.12 MiB is free. Including non-PyTorch memory, this process has 14.80 GiB memory in use. Of the allocated memory 14.18 GiB is allocated by PyTorch, and 342.95 MiB is reserved`.
+
+| | |
+| --- | --- |
+| Job | `run_pilot`, pid 832633 on davin123, started 2026-12-15 00:19:56 |
+| Command | `/home/davin123/GenerousAI/.venv/bin/python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-talents.toml --training pilot/training-talents.toml --out pilot/out-talents --stages eval,collect` |
+| Stage | `planting probe`, running since 2026-12-15 02:28:40 |
+| Stages finished | self-play A, self-play B, self-play C, original model with A's test prompt, Sam away A from seed 1000, Sam away A from seed 1001, Sam away A from seed 1002, Sam away B from seed 1000, Sam away B from seed 1001, Sam away B from seed 1002, Sam away C from seed 1000, Sam away C from seed 1001, Sam away C from seed 1002, gifted newcomer E_A, gifted newcomer E_B, gifted newcomer E_C, mixed team, five A and one C, five A and one gifted C, matched trials for the framework, matched decisions A, matched decisions base, matched decisions C, matched decisions base_quota, urgent-need probe |
+| Last heartbeat | 2026-12-15 02:30:47 (one every 15 s) |
+| Last log line | `torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 344.00 MiB. GPU 0 has a total capacity of 15.56 GiB of which 350.12 MiB is free. Including non-PyTorch memory, this process has 14.80 GiB memory in use. Of the allocated memory 1` |
+| Health at the last beat | GPU 36 °C, 30 W, 0.4 of 16.0 GB, 0% busy; RAM 22.0 of 32.7 GB free, swap 4.4 GB used, load 1.83 |
+| Just before | GPU up to 59 °C and 228 W, memory up to 15.3 GB, free RAM down to 17.0 GB (23 readings in the last 5 minutes) |
+| Code | `f67c8805f72c` on branch `pilot-gpu` |
+
+**What to do.** Read the log below (all of it: `/home/davin123/GenerousAI/pilot/out-talents/logs/planting_probe.log`). Set gradient_checkpointing = true in the model TOML or close other GPU programs, then: run the same command again (or `bash pilot/finish_pilot.sh`): finished stages are skipped. A training run cut off part way starts again from update 0; `--restart-unfinished` keeps the partial run beside it.
+
+<details><summary>The end of the log</summary>
+
+```text
+    hidden_states = decoder_layer(
+        hidden_states,
+    ...<5 lines>...
+        **kwargs,
+    )
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/transformers/modeling_layers.py", line 124, in forward_with_checkpointing
+    return forward(self, *args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 315, in forward
+    hidden_states = self.mlp(hidden_states)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/davin123/GenerousAI/.venv/lib/python3.13/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 82, in forward
+    down_proj = self.down_proj(self.act_fn(self.gate_proj(x)) * self.up_proj(x))
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 344.00 MiB. GPU 0 has a total capacity of 15.56 GiB of which 350.12 MiB is free. Including non-PyTorch memory, this process has 14.80 GiB memory in use. Of the allocated memory 14.18 GiB is allocated by PyTorch, and 342.95 MiB is reserved by PyTorch but unallocated. expandable_segments is enabled. If instead the process is running out of virtual address space (VSZ), expandable segments may be over-reserving VA (each segment reserves ~9/8 of device memory, times the number of streams); reduce it via PYTORCH_CUDA_ALLOC_CONF expandable_segments_reserve / expandable_segments_reserve_by_class.
+```
+
+</details>
+
 ## 2026-12-09 02:29 · run_pilot · stopped: /home/davin123/GenerousAI/pilot/out-talents/checkpoints/A-seed1 changed 382 s ag
 
 **What happened.** `run_pilot` stopped between stages: /home/davin123/GenerousAI/pilot/out-talents/checkpoints/A-seed1 changed 382 s ago: is it still training? Not moving it.
