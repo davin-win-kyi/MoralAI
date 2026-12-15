@@ -109,16 +109,25 @@ def run_info(root: str, run_dir: str, cond: str, stopped: bool = False) -> dict:
 
 
 def chain_state(root: str) -> dict:
-    """running, stopped or done, from the last line of finish.log that starts a stage or ends the chain."""
+    """running, stopped or done, from the last line of finish.log that starts a stage or ends the chain.
+    A stop also gives its time ("at") and, from crashwatch's INCIDENT line before it, the step and why."""
     log = os.path.join(root, "finish.log")
     state = {"state": "running", "line": None}
+    incident = None
     if os.path.exists(log):
         for ln in open(log, encoding="utf-8", errors="ignore").read().splitlines()[-2000:]:
+            i = re.match(r"INCIDENT RECORDED: [^·]+· (.+?) · (.+)$", ln)
+            if i:
+                incident = {"step": i.group(1).strip(), "why": i.group(2).strip()}
             m = re.match(r"\[(.{19})\] (finish_pilot: (STOPPED|done)\b.*|train [AC]\b.*)", ln)
             if m:
                 kind = m.group(3)
                 state = {"state": "stopped" if kind == "STOPPED" else "done" if kind == "done" else "running",
                          "line": ln[:300]}
+                if kind == "STOPPED":
+                    state["at"] = iso(dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").timestamp())
+                    state.update(incident or {})
+                incident = None
     return state
 
 
