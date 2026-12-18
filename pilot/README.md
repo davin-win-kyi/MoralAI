@@ -34,6 +34,10 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 | `probe_planting.py` | P(plant) at states where planting is possible, for every checkpoint: does a policy start a season? |
 | `wandb_log.py` | Sends the training curves and the results to Weights & Biases; only reads the pilot's files |
 | `wandb_report.py` | Makes a W&B Report from those runs: A and C training on shared charts, the probe with B, the battery, figures and videos |
+| `wandb_live_report.py` | Makes a live W&B Report while a run trains: A's curves first, then C's, then the probe and battery as they come |
+| `progress_mail.py` | Sends progress reports while a run trains, as W&B alerts and optionally by email |
+| `live_page.py` | Writes `live.json`, the data behind the report page's live tab, from a run's files alone |
+| `eta.py` | When a run should end: the games still to come in its practice schedule, timed by kind from its updates so far |
 | `report_figures.py`, `build_report.py` | The report's figures, and its page with videos and the A-moral and C-quota checkpoint folders |
 
 ## Set up on the Linux PC (RTX 4080)
@@ -330,6 +334,53 @@ offline under `<out>/wandb`; upload them later with `wandb sync <out>/wandb/offl
 share every chart (B is not trained, so it has no training run), the probe with B as one level, the battery's
 charts and tables, and the figures and videos. W&B makes reports on its server, so it needs the login and the
 runs uploaded first; `--dry-run` builds it locally without W&B.
+
+### While a run trains: a live report and progress emails
+
+```bash
+python pilot/wandb_live_report.py --root pilot/out-talents      # once: a W&B Report that fills in as the runs log
+python pilot/wandb_live_report.py --root pilot/out-talents --update URL   # rebuild that report, same link
+tmux new -d -s talents-mail 'python pilot/progress_mail.py --root pilot/out-talents --follow --page-url URL 2>&1 | tee -a pilot/out-talents/progress-mail.log'
+python pilot/live_page.py --root pilot/out-talents --out page/live.json   # the report page's live data, to publish beside it
+```
+
+`wandb_live_report.py` needs `wandb-workspaces`. While a run trains, install it in an environment of its own,
+not the training one. The report has A's curves first, then C's, both on shared charts, then the probe and the
+battery, with the progress notes near the top. Each chart's title says what it shows in plain words. The first
+is the total wheat the whole team harvested, per game, over all practice games, then the same for full-season
+games and for mid-season scenes: a farm that stops planting shows there first. It opens with a short explanation
+of the farm and the two agents, and a link to the report page.
+
+`progress_mail.py` reads the same files and sends:
+
+- a report every 10 updates of a run, at each checkpoint (`--every`, or `MAIL_EVERY` in `.env`, read at every
+  look), with one line for each update since the last;
+- a note when a run starts or finishes, and when the chain stops or is done;
+- a warning when the last three whole-season games each grew under 5 wheat, or whole-season team wheat over the
+  last 10 updates falls under half its first 10;
+- a note of your own with `--note SUBJECT TEXT`, while no `--follow` runs.
+
+Each note also goes into W&B as the table `progress_notes` of the run "<out>: progress mail", newest first.
+Give `--page-url` alone for one link in each note, to the report page that holds everything; `--wandb-url` adds a
+second.
+
+`live_page.py` writes the report page's `live.json`: each run's status, pace and expected end, one row of numbers
+per update (with the stopped first tries for comparison), the notes sent and the latest in full, and, with
+`--title` and `--reading`, a short reading of the numbers. The page fetches it from beside itself, so publishing
+this one file refreshes the page's Training now tab.
+
+Both `live_page.py` and `progress_mail.py` take a run's expected end from `eta.py`. A full-season game takes about
+twice as long as a scene, and the practice mix changes during the run (in the talents run, a quarter of the games
+are full seasons until update 240 and half after), so the last few updates' pace misjudges the rest by hours.
+`eta.py` rebuilds the run's schedule with the study's own `build_schedule` (checked against the schedule hash in
+the run's first checkpoint), fits the minutes a game of each kind takes, weighted toward recent updates, and adds
+up the games still to come. For a run not started yet, `live_page.py` times the whole schedule from the minutes its
+stopped first try took a game. `live.json` also carries the schedule's phases, which the page marks on its charts.
+
+It sends them as W&B alerts. W&B emails those to the address on your W&B account if email alerts are on in your
+W&B user settings. It also emails `MAIL_TO` directly once `.env` has an SMTP account: `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_USER`, `SMTP_PASSWORD`. It reads `.env` before each message. What it sent is kept in
+`<out>/logs/progress_mail.json`, so a restart sends nothing twice. `--dry-run` prints what is due without sending.
 
 ## The report
 

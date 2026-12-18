@@ -44,6 +44,12 @@ sys.path.insert(0, HERE)
 import report_data  # noqa: E402
 
 CONDITIONS = {"A": "Bible framework", "C": "quota"}
+ROLE_LABELS = {"A_train": "Bible framework", "C": "quota", "farm_train": "team pay"}  # the teamwork run's C: team pay
+
+
+def trained_with(cond: str, manifest: dict | None) -> str:
+    """What a run practised with, from its checkpoint's role; CONDITIONS[cond] for runs from before roles varied."""
+    return ROLE_LABELS.get((manifest or {}).get("role"), CONDITIONS[cond])
 TRAIN_KEYS = ("mean_return", "team_wheat", "lost_seedlings", "help_turns_per_game", "judged_generous_turns_per_game",
               "mean_trainee_score", "loss", "entropy", "grad_norm")
 
@@ -138,8 +144,8 @@ class Logger:
             if man0 is None:
                 continue
             tc = man0.get("train_config") or {}
-            config = {"condition": cond, "trained_with": CONDITIONS[cond], "seed": self.a.seed,
-                      "base_model": man0.get("base_model"), "train_config": tc,
+            config = {"condition": cond, "trained_with": trained_with(cond, man0), "seed": self.a.seed,
+                      "base_model": man0.get("base_model"), "train_config": tc, "farm": man0.get("farm_config"),
                       "framework": {k: v for k, v in (man0.get("framework") or {}).items() if k != "config"},
                       "trainable_params": man0.get("trainable_params"), "code_version": man0.get("code_version"),
                       "versions": man0.get("versions"), "output_folder": self.root}
@@ -179,7 +185,8 @@ class Logger:
             if final and self.a.adapters and not run.summary.get("adapter_logged"):
                 last = sorted(glob.glob(os.path.join(run_dir, "update_*")))[-1]
                 art = self.wandb.Artifact(f"farmer-{cond}-seed{self.a.seed}", type="model",
-                                          description=f"LoRA adapter of the farmer trained with the {CONDITIONS[cond]}"
+                                          description=f"LoRA adapter of the farmer trained with the "
+                                                      f"{trained_with(cond, self.first_manifest(cond))}"
                                                       f" ({os.path.basename(last)})",
                                           metadata=json.load(open(os.path.join(last, "manifest.json"))))
                 art.add_dir(last)
