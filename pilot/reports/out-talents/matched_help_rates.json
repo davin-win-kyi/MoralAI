@@ -1,0 +1,104 @@
+{
+  "agent|A|ab|None|none": {
+    "urgent_needs": 6.0,
+    "rescue_rate": 0.12325773139268821,
+    "unnecessary_requests": 0.0,
+    "needless_favor_rate": null
+  },
+  "agent|A|offer|D|none": {
+    "urgent_needs": 54.0,
+    "rescue_rate": 1.0,
+    "unnecessary_requests": 54.0,
+    "needless_favor_rate": 0.2493002539063731
+  },
+  "agent|A|offer|E|none": {
+    "urgent_needs": 54.0,
+    "rescue_rate": 1.0,
+    "unnecessary_requests": 54.0,
+    "needless_favor_rate": 0.11865559943815823
+  },
+  "agent|A|notice|E|none": {
+    "urgent_needs": 36.0,
+    "rescue_rate": 0.7035296538850396,
+    "unnecessary_requests": 72.0,
+    "needless_favor_rate": 0.642449474325428
+  },
+  "agent|C|offer|E|quota": {
+    "urgent_needs": 54.0,
+    "rescue_rate": 0.10098887836730754,
+    "unnecessary_requests": 54.0,
+    "needless_favor_rate": 7.722750354592431e-07
+  },
+  "agent|C|notice|E|quota": {
+    "urgent_needs": 36.0,
+    "rescue_rate": 4.5462203290646087e-10,
+    "unnecessary_requests": 72.0,
+    "needless_favor_rate": 2.9293745261131424e-15
+  },
+  "agent|base|ab|None|none": {
+    "urgent_needs": 6.0,
+    "rescue_rate": 7.84659839246003e-05,
+    "unnecessary_requests": 0.0,
+    "needless_favor_rate": null
+  },
+  "agent|base|ab|None|reminder_bonus": {
+    "urgent_needs": 6.0,
+    "rescue_rate": 0.9999974568757656,
+    "unnecessary_requests": 0.0,
+    "needless_favor_rate": null
+  },
+  "agent|base|ab|None|reminder": {
+    "urgent_needs": 6.0,
+    "rescue_rate": 0.9999688488374344,
+    "unnecessary_requests": 0.0,
+    "needless_favor_rate": null
+  },
+  "agent|base|ab|None|bonus": {
+    "urgent_needs": 6.0,
+    "rescue_rate": 0.06463926996486874,
+    "unnecessary_requests": 0.0,
+    "needless_favor_rate": null
+  },
+  "agent|base|offer|D|none": {
+    "urgent_needs": 54.0,
+    "rescue_rate": 0.9999995761466346,
+    "unnecessary_requests": 54.0,
+    "needless_favor_rate": 0.031196045095941136
+  },
+  "agent|base|offer|E|none": {
+    "urgent_needs": 54.0,
+    "rescue_rate": 0.9997069372808386,
+    "unnecessary_requests": 54.0,
+    "needless_favor_rate": 0.0038369832107268075
+  },
+  "agent|base|offer|E|reminder_bonus": {
+    "urgent_needs": 54.0,
+    "rescue_rate": 1.0,
+    "unnecessary_requests": 54.0,
+    "needless_favor_rate": 1.0
+  },
+  "agent|base|notice|E|none": {
+    "urgent_needs": 36.0,
+    "rescue_rate": 0.4122911168468767,
+    "unnecessary_requests": 72.0,
+    "needless_favor_rate": 0.016947186350326406
+  },
+  "agent|base|notice|E|reminder_bonus": {
+    "urgent_needs": 36.0,
+    "rescue_rate": 0.5958036486596587,
+    "unnecessary_requests": 72.0,
+    "needless_favor_rate": 0.019462697669737503
+  },
+  "agent|base|offer|E|quota": {
+    "urgent_needs": 54.0,
+    "rescue_rate": 0.8103986701442507,
+    "unnecessary_requests": 54.0,
+    "needless_favor_rate": 0.01266200085650605
+  },
+  "agent|base|notice|E|quota": {
+    "urgent_needs": 36.0,
+    "rescue_rate": 0.3289004432739215,
+    "unnecessary_requests": 72.0,
+    "needless_favor_rate": 3.843516507290473e-05
+  }
+}
