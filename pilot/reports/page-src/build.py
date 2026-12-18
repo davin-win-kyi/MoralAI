@@ -13,8 +13,13 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 read = lambda name: open(os.path.join(HERE, name), encoding="utf-8").read()
 data = json.load(open(os.path.join(HERE, "page_data.json"), encoding="utf-8"))
+rdata = json.load(open(os.path.join(HERE, "results_data.json"), encoding="utf-8"))
+tdata = json.load(open(os.path.join(HERE, "tests_data.json"), encoding="utf-8"))
 script = (read("static.js").replace("__DATA__", json.dumps(data, separators=(",", ":"))) + read("curves.js")
-          + read("cases.js") + read("compute.js") + read("live.js") + "}\n")
+          + read("cases.js") + read("compute.js") + read("live.js")
+          + read("results.js").replace("__RDATA__", json.dumps(rdata, separators=(",", ":")))
+          + read("tests.js").replace("__TDATA__", json.dumps(tdata, separators=(",", ":"))) + "}\n")
+body = read("body.html").replace("<!--RESULTS_TOP-->", read("results_top.html")).replace("<!--RESULTS_TRAIN-->", read("results_train.html").replace("<!--RESULTS_TESTS-->", read("results_tests.html")).replace("<!--RESULTS_BEHAVIOR-->", read("results_behavior.html"))).replace("<!--NEXT_TOP-->", read("next_top.html"))
 search = ("A tabbed research page on AI farmers learning to cooperate on a shared 48-plot farm, for readers new to the "
           "project: a plain-language overview of the game and the farmers, a live view of the training run with charts "
           "of team wheat, helping, lost seedlings and entropy, every training update, the pilot's results with replay "
@@ -33,7 +38,7 @@ page = f"""<!DOCTYPE html>
 </head>
 <body>
 
-{read("body.html")}
+{body}
 <script>
 {script}
 </script>

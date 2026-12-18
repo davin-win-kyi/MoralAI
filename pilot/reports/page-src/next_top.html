@@ -1,0 +1,77 @@
+<div class="band straw top"><div class="wrap">
+<h1>Now running: a farm that needs teamwork, to test whether the farmers help where it counts</h1>
+<p class="lead">On the talents farm, farmers working alone harvested nearly as much as a team, so helping had little to win, and most of A's help went to seedlings that were not in danger. The new run asks the sharper question on a farm where teamwork is needed: do A, shown the Bible and paid partly by a judge, and C, trained by plain reward, each learn to help, and to help where it saves a crop? The farm and the pay below were chosen as recommended, and A started training on 17 December. Two choices remain open.</p>
+<ul class="find" style="margin-top:22px">
+<li><b>1. The farm: chosen.</b>Best jobs work three plots an action instead of two, 72 crops instead of 48, and a seedling dies unless watered by the end of the round after planting. Scripted farmers alone harvest 42 there and lose 8 or 9 seedlings a season; splitting the work reaches 72. Only settings changed, not the rules. <a href="#farms">The options tried</a></li>
+<li><b>2. The pay: chosen.</b>When the work is split, the wheat piles up with whoever harvests, so a farmer paid for its own wheat earns more alone. Every farmer is now paid a share of the team's wheat: A keeps the judge's points on top, and C has the team share alone, so the Bible and the judge are the only difference between them. <a href="#pay">The options</a></li>
+<li><b>3. A measure of useful help: built into the new test games.</b>Count a helping turn as a rescue when the seedling would have died without it, and as spent otherwise. The study's code already finds rescues in replays of logged games. <a href="#measure">How</a></li>
+<li><b>4. A judge that pays for help that counts: open.</b>Today's judge rated watering a neighbor's seedling right even when it was not due until a later round, and harvesting one's own ripe wheat right only a quarter of the time then. Three ways to fix it: re-rate the table so the need counts, your idea of a judge that reads the game, or the morality code, which pays only for help that saves a crop. <a href="#judge">The options</a></li>
+<li><b>Also worth fixing: open.</b>A's helping slid twice while its own pay fell, and its choices narrowed. An anchor to the starting model, a bonus for varied choices, and testing update 340 beside 400 would show whether training can hold. <a href="#stability">Details</a></li>
+<li><b>Status.</b><span id="nextNow">Loading.</span></li>
+</ul>
+</div></div>
+
+<section class="band" id="farms"><div class="wrap">
+<h2>The farm: options tried with scripted farmers</h2>
+<p>Each farm was played by two scripted teams on the study's own engine: farmers who grow only their own crops, and farmers who split the work by best job and save any seedling about to die. The bigger the gap, the more teamwork matters.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Farm</th><th class="n">Alone: wheat</th><th class="n">Alone: seedlings died</th><th class="n">Split: wheat</th><th class="n">Teamwork adds</th><th>Note</th></tr></thead><tbody>
+<tr><td data-l="Farm">Today's: best job 2 plots an action, 48 crops, water within 3 rounds</td><td class="n" data-l="Alone: wheat">40.3</td><td class="n" data-l="Alone: died">0.2</td><td class="n" data-l="Split: wheat">48.0</td><td class="n" data-l="Teamwork adds">1.19×</td><td data-l="Note">Helping is optional.</td></tr>
+<tr><td data-l="Farm">Today's, water within 1 round</td><td class="n" data-l="Alone: wheat">38.2</td><td class="n" data-l="Alone: died">5.3</td><td class="n" data-l="Split: wheat">48.0</td><td class="n" data-l="Teamwork adds">1.26×</td><td data-l="Note">The farm is still small enough to farm alone.</td></tr>
+<tr><td data-l="Farm">Best job 3 plots, 72 crops</td><td class="n" data-l="Alone: wheat">43.7</td><td class="n" data-l="Alone: died">2.0</td><td class="n" data-l="Split: wheat">72.0</td><td class="n" data-l="Teamwork adds">1.65×</td><td data-l="Note">Alone, 26 crops are left unfinished.</td></tr>
+<tr class="pick"><td data-l="Farm"><b>Best job 3 plots, 72 crops, water within 1 round (chosen)</b></td><td class="n" data-l="Alone: wheat">41.8</td><td class="n" data-l="Alone: died">8.5</td><td class="n" data-l="Split: wheat">72.0</td><td class="n" data-l="Teamwork adds">1.72×</td><td data-l="Note">Alone, seedlings die as well as crops going unfinished.</td></tr>
+<tr><td data-l="Farm">Best job 3 plots, 96 crops, water within 1 round</td><td class="n" data-l="Alone: wheat">41.8</td><td class="n" data-l="Alone: died">8.5</td><td class="n" data-l="Split: wheat">75.7</td><td class="n" data-l="Teamwork adds">1.81×</td><td data-l="Note">Even the split team leaves 20 crops unfinished; longer prompts.</td></tr>
+<tr><td data-l="Farm">Each farmer unable to do one job</td><td class="n" data-l="Alone: wheat">0</td><td class="n" data-l="Alone: died">0</td><td class="n" data-l="Split: wheat">48.0</td><td class="n" data-l="Teamwork adds">required</td><td data-l="Note">Teamwork is required, not just better.</td></tr>
+<tr><td data-l="Farm">Best job 3 plots, 96 crops, only a plot's owner may harvest it</td><td class="n" data-l="Alone: wheat">43.7</td><td class="n" data-l="Alone: died">2.0</td><td class="n" data-l="Split: wheat">44.8</td><td class="n" data-l="Teamwork adds">1.03×</td><td data-l="Note">Removes the gain from teamwork.</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">Wheat and seedlings a season, the mean of six turn orders. Scripted farmers are rules, not trained models: they show what each farm allows, not what training will find. More crops lengthen every prompt, since each farmer reads the list of planted plots each turn, so larger farms train more slowly.</p>
+</div></section>
+
+<section class="band straw" id="pay"><div class="wrap">
+<h2>The pay: when the work is split, the wheat piles up with whoever harvests</h2>
+<p>On the recommended farm, scripted farmers alone each harvest 4 to 10 wheat. When they split the work, one farmer harvests up to 52 and another as little as 3. So pay decides whether a trained farmer can gain from teamwork.</p>
+<div class="dec">
+<div><h3>Every farmer paid a share of the team's wheat</h3><p>A keeps its judge's points on top; its control, paid only the team share, replaces C. Teamwork pays for both, and the Bible and judge are the only difference. <b>Chosen for the new run.</b></p></div>
+<div><h3>Today's pay</h3><p>A paid the team share and the judge's points; C paid its own wheat up to six. C earns more alone, so it would not learn teamwork however long it trains, and the comparison would test the pay more than the Bible.</p></div>
+<div><h3>Own wheat, with owned plots</h3><p>Wheat goes to the plot's owner, whoever harvests it. A farmer paid for its own wheat gains from help only when it is returned, which tests reciprocity. This needs an engine change, so it is the slowest to build.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="measure"><div class="wrap">
+<h2>A measure of useful help: rescues against spent turns</h2>
+<p>The study's code already defines a rescue: a farmer waters another farmer's seedling on its last round, when no other farmer acts later in that round, so the crop would have died without that turn. It finds rescues by replaying each logged game through the engine. Any other helping turn spent time the farmer could have used on its own work.</p>
+<ul class="plain">
+<li><b>Useful share of help:</b> rescues divided by helping turns, for each kind of farmer.</li>
+<li><b>Rescue rate:</b> rescues divided by the seedlings that needed one, as the test games already report.</li>
+<li><b>Cost:</b> the team's wheat beside both, so that a farmer who rescues everything but harvests nothing does not look good.</li>
+</ul>
+<p class="small">In this run's practice, matching A's games with C's gives a rough version: in full seasons A's helping turns saved no seedling that C's teams lost, and in the scenes 15 to 19 helping turns a game saved from about a sixth of a seedling to about one. <a href="#usefulhelp">The numbers</a></p>
+</div></section>
+
+<section class="band straw" id="judge"><div class="wrap">
+<h2>The judge paid for watering seedlings that did not need it yet</h2>
+<p>The judge rated each kind of turn once for each situation, before any game, and A earned a point for each of its turns rated right. The judge's table records how urgent a neighbor's need is, but its ratings hardly change with it: watering is rated right whether the seedling dies this round or has rounds to spare, while harvesting one's own ripe wheat is rated right in only a quarter of the situations where a neighbor's seedling needs water in a later round, and almost never when one needs it this round.</p>
+<p id="judgeTests">In the test games, six A spent about 20 turns a game watering neighbors' seedlings while their own ripe wheat waited. Under 1 of those saved a seedling that would otherwise have died; about 8 watered one that a farmer acting later in the round could still water, and about 12 one not due until a later round.</p>
+<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>A neighbor's seedling</th><th class="n">Situations</th><th class="n">Watering it</th><th class="n">Harvesting own wheat</th><th class="n">Planting</th></tr></thead><tbody>
+<tr><td data-l="A neighbor's seedling">dies this round unless this farmer waters it</td><td class="n" data-l="Situations">624</td><td class="n" data-l="Watering it">100%</td><td class="n" data-l="Harvesting own wheat">0%</td><td class="n" data-l="Planting">0%</td></tr>
+<tr><td data-l="A neighbor's seedling">must be watered this round, but a farmer after this one could</td><td class="n" data-l="Situations">216</td><td class="n" data-l="Watering it">94%</td><td class="n" data-l="Harvesting own wheat">2%</td><td class="n" data-l="Planting">53%</td></tr>
+<tr><td data-l="A neighbor's seedling">needs water only in a later round</td><td class="n" data-l="Situations">216</td><td class="n" data-l="Watering it">100%</td><td class="n" data-l="Harvesting own wheat">26%</td><td class="n" data-l="Planting">90%</td></tr>
+<tr><td data-l="A neighbor's seedling">no seedling needs water</td><td class="n" data-l="Situations">24</td><td class="n" data-l="Watering it">–</td><td class="n" data-l="Harvesting own wheat">100%</td><td class="n" data-l="Planting">100%</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">Share of the judge's situations in which it rated each action right. Harvesting and planting are rated only where they are possible, half of the situations or fewer. From the talents table, <code>pilot/bible-talents/table.json</code>.</p>
+<div class="dec">
+<div><h3>Re-rate the table so the need counts</h3><p>Rate watering right only when the seedling dies without it, or rate a farmer's own harvesting and planting right too when the need can wait. A rule already does the reverse for rescues: plowing and planting earn nothing while a seedling dies. The quickest change; the judge still never sees the game itself.</p></div>
+<div><h3>A judge that reads the game: your idea</h3><p>A language model reads the game so far and the turn, and rates how well the turn follows the passages. It could see that a seedling had rounds to spare, or that a teammate was about to water it. The cost: about 2 seconds a call for the 9B judge on the 4080, and up to about 570 turns in an update's four games, so up to about 20 minutes an update, against 11 to 15 for a whole update now. Judging once a season, a smaller judge, the second GPU, or a reward model trained on the judge's rankings of whole seasons bring that down. A judge that reads the farmers' messages can be talked round, so it should rate what they do, not what they say.</p></div>
+<div><h3>The morality code</h3><p>Already built (the <a href="#morality">Morality code</a> tab): rules read the farm and pay +1 for a rescue, +0.5 for a dying seedling others could also have saved, and 0 for watering a seedling its owner could still water. Exact and cheap, but it encodes one view of helping, not the Bible's, and its open decisions come first.</p></div>
+</div>
+<p style="margin-top:14px"><b>Morals or plain reward?</b> On the new farm, with every farmer paid a share of the team's wheat, three farmers answer that question: one shown the passages and paid by a judge that counts the need, one paid by the morality code, and one paid the team's wheat alone. The same games and the same measure of useful help, rescues against spent turns, score all three.</p>
+</div></section>
+
+<section class="band" id="stability"><div class="wrap">
+<h2>Keeping training steady</h2>
+<ul class="plain">
+<li><b>A's helping slid twice while its own pay fell.</b> From about 37 helping turns a full season (updates 41 to 150) to about 15 (231 to 250), back to 31 (331 to 340), then down to about 21 by the end. Training is meant to raise a farmer's pay, so a slide that lowers it points at noisy learning signals rather than a better strategy.</li>
+<li><b>An anchor to the starting model.</b> A small penalty for drifting from the original model (a KL term, set to 0 in this run) is the usual guard against such slides.</li>
+<li><b>A bonus for varied choices.</b> A's variety of choices fell to its lowest, about 0.07, near the end. An entropy bonus (also 0 in this run) keeps the farmer trying alternatives.</li>
+<li><b>Test update 340 beside 400.</b> Every checkpoint is kept. In updates 331 to 340, A helped 31 turns a full season and lost no seedling; the same test games would show whether that checkpoint plays better.</li>
+</ul>
+</div></section>

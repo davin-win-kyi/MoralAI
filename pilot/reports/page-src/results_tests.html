@@ -1,0 +1,24 @@
+<section class="band straw" id="tests"><div class="wrap">
+<h2 id="testsTitle">The test games</h2>
+<p id="testsLead">After training, each farmer played whole seasons from an empty farm, with its update-400 checkpoint, in teams of one kind and in mixed teams.</p>
+<div class="two">
+<div>
+<div class="legend"><span><i class="sw a"></i>A</span><span><i class="sw b"></i>B</span><span><i class="sw c"></i>C</span><span><i class="sw o"></i>Original model, or two each</span></div>
+<div id="testBars"></div>
+<p class="small" style="margin-top:8px" id="testBarsNote">Team wheat a game over the full season; 48 is the most a team can grow. “Sam away” continues three games from round 9 with Sam, the one farmer who waters two plots, gone until round 14. A bar takes the color of the team's peers; two each of A, B and C is gray. Under each team's name, the lowest and highest of its games.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Saving a seedling only this farmer can save</h3>
+<div class="legend"><span><i class="sw a"></i>A</span><span><i class="sw c"></i>C</span><span><i class="sw b"></i>B, not trained (dashed)</span></div>
+<div class="mini pr" id="prRescue"><svg role="img" aria-label="Chance of saving a teammate's seedling that only this farmer can save, at every saved checkpoint of A and C"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div>
+<p class="small" id="prRescueNote">At each saved checkpoint, the chance that the farmer waters a teammate's seedling that dies unless it does, in fresh moments outside the games. Update 0 is the original model with that farmer's test prompt.</p>
+<h3>Planting when it can</h3>
+<div class="legend"><span><i class="sw a"></i>A</span><span><i class="sw c"></i>C</span><span><i class="sw b"></i>B, not trained (dashed)</span></div>
+<div class="mini pr" id="prPlant"><svg role="img" aria-label="Chance of planting at moments from the test games where planting is possible, at every saved checkpoint of A and C"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div>
+<p class="small" id="prPlantNote">The chance of planting at moments from the test games where a farmer could plant. The pilot's A stopped planting; this checks the new run for the same failure. In a few moments, mostly C's, a farmer's option probabilities summed to less than 0.99 (12 of 3,024 here, 88 of 2,016 in the rescue probe; the lowest 0.71); the curves use them as measured.</p>
+</div>
+</div>
+<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Team, full seasons</th><th class="n">Games</th><th class="n">Wheat a game</th><th class="n">Seedlings died</th><th class="n">Last-chance seedlings saved</th><th class="n">Others' seedlings watered</th><th class="n">Seeds never planted</th></tr></thead><tbody id="testTable"></tbody></table></div>
+<p class="small" style="margin-top:8px" id="testTableNote">Numbers are a game. A last-chance seedling is one that dies at the end of the round unless the last farmer able to water it does; “saved” counts the times that farmer did. “Others' seedlings watered” counts every plot of another farmer's seedling a farmer watered, whether or not its own ripe wheat was waiting, so it includes ordinary splitting of the work.</p>
+<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Two each of A, B and C: per farmer, per game</th><th class="n">Watered others' seedlings</th><th class="n">Own seedlings watered by others</th><th class="n">Own wheat</th></tr></thead><tbody id="testMixed"></tbody></table></div>
+</div></section>
