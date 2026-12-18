@@ -102,7 +102,9 @@ def run_info(root: str, run_dir: str, cond: str, stopped: bool = False) -> dict:
         mm = json.load(open(m, encoding="utf-8"))
         ckpts.append([mm.get("update"), iso_s(mm.get("created"))])
     rid = run_id(root, f"train-{cond}", man0.get("created", ""), man0.get("adapter_file_sha256", ""))
+    farm = man0.get("farm_config") or {}
     return {"cond": cond, "status": "stopped" if stopped else "finished" if finished else "training",
+            "role": man0.get("role"), "farm": {k: farm.get(k) for k in ("seeds", "plots", "water_window")},
             "done": done, "planned": planned, "lr": tc.get("learning_rate"), "started": iso_s(man0.get("created")),
             "last_at": iso(last), "pace": rnd(pace, 1), "eta": iso(eta), "phases": est.phases() if est else None,
             "wandb": f"{W_PROJECT}/runs/{rid}", "rows": rows(ups), "checkpoints": ckpts}
