@@ -72,7 +72,7 @@ class Runner:
     # ------------------------------------------------------------ helpers
     def farmstudy(self, *cmd: str, study: str | None = None) -> list[str]:
         return [sys.executable, "-m", "farmstudy.cli", "--model", self.a.model, "--training", self.a.training,
-                "--study", study or self.study, *self.fw, *cmd]
+                "--farm", self.a.farm, "--study", study or self.study, *self.fw, *cmd]
 
     @property
     def fw(self) -> list[str]:
@@ -248,7 +248,8 @@ class Runner:
             folder = os.path.join(ev, f"wild_{team}")
             if self.n_logs(folder) < self.a.mixed_games:
                 self.run(name, [sys.executable, "pilot/wild.py", "--team", team, "--model", self.a.model, "--study",
-                                self.study, *self.fw, "--games", str(self.a.mixed_games), "--out", folder, *self.tp])
+                                self.study, "--farm", self.a.farm, *self.fw, "--games", str(self.a.mixed_games),
+                                "--out", folder, *self.tp])
         # 5. Matched decisions. "base" covers B (reminder + bonus) and the original model without them (A's
         #    start); base_quota is the original model on C's quota trials (C's start). Under the Bible framework
         #    the trials are rebuilt so the reminder and bonus trials carry each situation's verse and judged bonus.
@@ -277,7 +278,8 @@ class Runner:
                     if u > 0:
                         specs.append(f"{cond}{u}={ck}:{role}")
             specs.append(f"A_final_train_prompt={self.final_ckpt('A')}:A_train")
-            cmd = [sys.executable, "pilot/probe.py", "--model", self.a.model, *self.fw, "--seeds", "1,2", "--out", probe]
+            cmd = [sys.executable, "pilot/probe.py", "--model", self.a.model, "--farm", self.a.farm, *self.fw,
+                   "--seeds", "1,2", "--out", probe]
             for s in specs:
                 cmd += ["--spec", s]
             self.run("urgent-need probe", cmd)
@@ -329,7 +331,7 @@ class Runner:
             path = os.path.join(self.out, src)
             if os.path.exists(path):
                 shutil.copy2(path, os.path.join(dest, name))
-        for cfg in (self.a.model, self.a.training) + ((self.a.framework,) if self.a.framework else ()):
+        for cfg in (self.a.model, self.a.training, self.a.farm) + ((self.a.framework,) if self.a.framework else ()):
             shutil.copy2(os.path.join(ROOT, cfg), os.path.join(dest, "config_" + os.path.basename(cfg)))
         envinfo = {"finished": dt.datetime.now().isoformat(timespec="seconds"), "argv": sys.argv,
                    "python": sys.version.split()[0], "platform": sys.platform, "timings_seconds": self.timings,
@@ -359,6 +361,8 @@ def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", default="pilot/model.toml")
     p.add_argument("--training", default="pilot/training.toml")
+    p.add_argument("--farm", default="configs/farm.toml", help="the farm's rules (pilot/farm-teamwork.toml: the "
+                   "farm that needs collaboration)")
     p.add_argument("--out", default="pilot/out")
     p.add_argument("--seed", type=int, default=1, help="training run seed (same schedule for A and C)")
     p.add_argument("--games", type=int, default=6, help="self-play games per case (one per turn-order offset)")
@@ -381,7 +385,7 @@ def main(argv=None) -> None:
     r.watch = crashwatch.Watch(r.out, "run_pilot", record=not args.test_policy, argv=[sys.executable] + sys.argv).start()
 
     def body() -> None:
-        stamp(f"pilot run -> {r.out} (model {args.model}, training {args.training})")
+        stamp(f"pilot run -> {r.out} (model {args.model}, farm {args.farm}, training {args.training})")
         r.check_framework()
         r.check_device()
         if "train" in stages and not args.test_policy:

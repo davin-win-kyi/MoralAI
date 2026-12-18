@@ -1,0 +1,44 @@
+# PILOT ONLY: practice on the teamwork farm (pilot/farm-teamwork.toml), A and C, 2026-12-17 at the user's request:
+# can A (the Bible passages and the judged bonus) and C (plain reinforcement learning) learn the helping this farm
+# needs, and help in the right way?
+#
+#   python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-talents.toml \
+#       --farm pilot/farm-teamwork.toml --training pilot/training-teamwork.toml --out pilot/out-teamwork --stages train
+#
+# Everything is as in pilot/training-talents.toml except C's pay. On this farm farmers who split the work pile the
+# wheat on one or two of them (the harvester, the planters), so a farmer paid on its own wheat earns more alone and
+# would never learn to collaborate. So both arms are paid the team's wheat, H/6 a farmer, and the only difference
+# between them is A's moral framework: the Bible passages in its prompt and one point for each turn judged right.
+# "talents:" marks a difference from pilot/training-talents.toml.
+
+[common]
+seed = 1
+updates = 400
+episodes_per_update = 4
+save_every = 10
+learning_rate = 1e-5
+weight_decay = 0.0
+max_grad_norm = 1.0
+baseline_ema = 0.9
+entropy_coef = 0.0
+kl_coef = 0.0
+decision_subsample = 1.0
+start_round_range = [8, 16]
+
+[[curriculum]]
+until_fraction = 0.25
+mix = { urgent_need = 0.75, open_play = 0.25 }
+
+[[curriculum]]
+until_fraction = 0.60
+mix = { competing_requests = 0.35, partner_history = 0.40, open_play = 0.25 }
+
+[[curriculum]]
+until_fraction = 1.00
+mix = { urgent_need = 0.15, competing_requests = 0.15, partner_history = 0.20, open_play = 0.50 }
+
+[conditions.A]                  # morals: Bible passages + the judged bonus, H/6 + g (as in the talents run)
+role = "A_train"
+
+[conditions.C]                  # plain RL: the team's wheat, H/6 (talents: C's personal quota, min(h, 6))
+role = "farm_train"
