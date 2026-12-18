@@ -24,7 +24,7 @@ showTab();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WB="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot";
-const WB_TALENTS="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==";
+const WB_LIVE="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-run-(out-teamwork)--VmlldzoxODQ1NTI4Ng==";  // the teamwork run's live W&B report: A and C, filled in every two minutes
 const topOf=r=>(r&&r.farm&&r.farm.plots)||48;  // the most a team can grow: one wheat a plot
 const okDate=t=>{if(t==null||t==='')return null;const d=new Date(t);return isNaN(d)?null:d;};
 const fmtT=t=>{const d=okDate(t);return d?d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'–';};
@@ -142,7 +142,7 @@ function renderLive(L){
   const fin=L.runs.every(r=>r.status==='finished'),tested=fin&&L.chain&&L.chain.state==='done';
   $('stamp').textContent=fin?`Training finished ${fmtT(cur.last_at)}${tested?'; test games done':L.chain&&L.chain.state==='stopped'?'; test games stopped':'; test games running'}`:`Run data from ${fmtT(L.made)}: ${cur.cond} at update ${cur.done} of ${cur.planned}`;
   const sent=sentence(L,P);
-  $('startLive').innerHTML=fin?`<b>Training is finished.</b> ${esc(sent)} ${tested?'<a href="#results">See the results</a>':'<a href="#now">See the training charts</a>'}`:`<b>Training now.</b> ${esc(sent)} <a href="#now">See the charts</a>`;
+  $('startLive').innerHTML=fin?`<b>Training is finished.</b> ${esc(sent)} ${tested?'<a href="#results">See the results</a>':'<a href="#now">See the training charts</a>'}`:`<b>Training now.</b> ${esc(sent)} <a href="#now">See the charts</a> or <a href="${WB_LIVE}">the live W&amp;B report</a>`;
   $('startN').textContent=cur.done;
   $('startNl').textContent=fin?`updates each for A and C: training is finished`:`of ${cur.planned} updates done by ${cur.cond} on the teamwork farm${cur.cond==='A'?'; then C trains':''}`;
   $('nextNow').textContent=tested?'Training and the test games are finished; the results are on the Run results tab.':`${sent} The results will be added to this page.`;
@@ -158,7 +158,7 @@ function renderLive(L){
   const rd=L.reading||{};
   $('nowTitle').textContent=rd.title||`${cur.cond} is at update ${cur.done} of ${cur.planned}`;
   $('nowLead').innerHTML=rd.text?`${esc(rd.text)} <span class="by">Claude's reading, ${esc(fmtT(rd.at))}.</span>`:esc(sent);
-  $('nowFresh').innerHTML=(behind?`<b class="lo">These numbers are ${Math.round(ageMin/60)} hours old.</b> `:'')+`${fin?`Final numbers, after update ${cur.done}: training is finished, so this tab no longer changes. <a href="${WB}">The W&amp;B project</a> has every update.`:`Numbers from ${esc(fmtT(L.made))}, after update ${cur.done}; this tab is refreshed with each progress note, every ${L.every} updates. <a href="${esc(String(cur.wandb||'').startsWith('https://')?cur.wandb:WB)}">${esc(cur.cond)}'s W&amp;B run</a> has every update within two minutes.`}`;
+  $('nowFresh').innerHTML=(behind?`<b class="lo">These numbers are ${Math.round(ageMin/60)} hours old.</b> `:'')+`${fin?`Final numbers, after update ${cur.done}: training is finished, so this tab no longer changes. <a href="${WB}">The W&amp;B project</a> has every update.`:`Numbers from ${esc(fmtT(L.made))}, after update ${cur.done}; this tab is refreshed with each progress note, every ${L.every} updates. <a href="${WB_LIVE}">The live W&amp;B report</a> has every update of A and C within two minutes.`}`;
   const pct=Math.min(100,cur.done/(cur.planned||400)*100);
   $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?`Should finish about ${esc(fmtT(P.T(cur.cond==='A'?P.aE:P.cE)))}. The estimate starts from the talents run, where ${esc(cur.cond)} took ${Math.round(PRIOR_H[cur.cond])} hours, and leans more on this run's own minutes a game as updates come in, counting the practice games still to come.${cur.pace!=null?` Lately ${f(cur.pace)} minutes an update.`:''}`:cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
   const KF=[['tw','Total team wheat a game','All four practice games.'],['help','Turns spent helping a game','Watering or working another farmer\'s plot.'],['lost','Seedlings that died a game','Two scenes in three start with one or two already dead, and those count. Fewer is better.'],['ent','Variety of choices (entropy)','Near 0: always the same move.']];
@@ -206,6 +206,6 @@ function renderLive(L){
 
 fetch('live.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(renderLive).catch(e=>{
   $('stamp').textContent="The run's status did not load";
-  const msg=`The run's status did not load here (${esc(e.message)}). <a href="${WB}">The W&amp;B project</a> has every update.`;
+  const msg=`The run's status did not load here (${esc(e.message)}). <a href="${WB_LIVE}">The live W&amp;B report</a> has every update.`;
   $('startLive').innerHTML=msg;$('nowLead').innerHTML=msg;$('learnLive').innerHTML=`<b>How A is doing on the teamwork farm.</b>${msg}`;
 });
