@@ -13,13 +13,19 @@ environment of its own rather than the training one, e.g.
     /tmp/wbr/bin/python pilot/wandb_live_report.py --root pilot/out-talents
 
 Each call without --update makes a new report; delete old ones in the W&B project's Reports tab. The
-progress notes of pilot/progress_mail.py appear near the top, newest first.
+progress notes of pilot/progress_mail.py appear near the top, newest first. The farm (plots, watering window,
+best-job speed) and each condition's pay come from the run's first checkpoints, or, for a condition not yet
+started, from the training config the run was started with; e.g. --root pilot/out-teamwork describes the
+72-plot teamwork farm and C paid the team's wheat.
 """
 
 from __future__ import annotations
 
 import argparse
+import glob
+import json
 import os
+import tomllib
 
 TRAIN = [  # (metric, title, y-axis title, y range): titles a first-time viewer can read
     ("train/team_wheat", "Total wheat harvested by the team, per game (all games)", "wheat (48 at most)", (0, 48)),
@@ -52,10 +58,74 @@ EVAL_CHARTS = [  # as pilot/wandb_report.py: (key pilot/wandb_log.py logs a char
      "Mixed teams: help each kind of farmer gave, per game"),
 ]
 EVAL_TABLES = ["eval/teams", "eval/open_play", "eval/mixed_team_by_type", "eval/planting", "eval/probe"]
+TALENTS_ROLES = {"A": "A_train", "C": "C"}  # the talents run's pay, for a condition whose records don't say
+PAY = {  # role: (what a farmer is paid, in a sentence; a section heading)
+    "A_train": ("an equal share of the team's wheat, plus a point for each turn a judge model rates right after "
+                "reading Bible passages on generosity and diligence (the parable of the talents)",
+                "paid for the team's wheat and for choices the judge rates right"),
+    "C": ("its own wheat, up to a quota of six", "paid for its own wheat, up to six"),
+    "farm_train": ("an equal share of the team's wheat and nothing else: no judge and no passages",
+                   "paid only for the team's wheat"),
+}
+FIRST_TRY = {  # the talents run's stopped first tries, shown only if the run has them
+    "A": "A first try with steps ten times larger (learning rate 1e-4) was stopped at update 30 and is not shown.",
+    "C": "Its first try with steps ten times larger (1e-4) was stopped at update 40, after its full-season harvests "
+         "fell to 0 to 2 wheat; it is not shown.",
+}
+WHY = {  # what a run is for, by its output folder's name
+    "out-teamwork": "On the talents run's farm, teamwork was optional: scripted farmers each working their own crops "
+                    "harvested 40 of 48 wheat. On this farm it is needed: scripted farmers working alone harvest "
+                    "about 42 of 72, and a team that splits the work harvests all 72. The question is which learns "
+                    "the helping this farm needs, and helps where it is needed: A, with the Bible and a judge, or C, "
+                    "with the team's wheat alone.",
+}
+NUM = {1: "one", 2: "two", 3: "three", 4: "four"}
 
 
-def build(project: str, entity: str | None, group: str):
+def facts(root: str) -> dict:
+    """The run's farm, each condition's pay and whether it had a stopped first try, from the run's own records:
+    each started condition's first checkpoint, else the training config the run was started with."""
+    ck = os.path.join(root, "checkpoints")
+    farm, roles = {}, {}
+    for c in ("A", "C"):
+        m = os.path.join(ck, f"{c}-seed1", "update_00000", "manifest.json")
+        if os.path.exists(m):
+            man = json.load(open(m, encoding="utf-8"))
+            farm = farm or man.get("farm_config") or {}
+            roles[c] = man.get("role")
+    stamp = os.path.join(root, "logs", "watch", "run_pilot.json")
+    if not all(roles.get(c) for c in ("A", "C")) and os.path.exists(stamp):
+        st = json.load(open(stamp, encoding="utf-8"))
+        argv = st.get("argv") or []
+        if "--training" in argv[:-1]:
+            path = os.path.join(st.get("cwd") or ".", argv[argv.index("--training") + 1])
+            if os.path.exists(path):
+                with open(path, "rb") as f:
+                    conds = tomllib.load(f).get("conditions") or {}
+                for c in ("A", "C"):
+                    roles[c] = roles.get(c) or (conds.get(c) or {}).get("role")
+    roles = {c: roles.get(c) or TALENTS_ROLES[c] for c in ("A", "C")}
+    skills = farm.get("skills") or {}
+    return {"plots": farm.get("plots", 48), "seeds": farm.get("seeds", 48), "rounds": farm.get("rounds", 24),
+            "water_window": farm.get("water_window", 3),
+            "best": max((max(s.values()) for s in skills.values() if s), default=None), "roles": roles,
+            "first_try": {c: bool(glob.glob(os.path.join(ck, f"{c}-seed1-stopped-*"))) for c in ("A", "C")}}
+
+
+def build(project: str, entity: str | None, group: str, F: dict):
     import wandb_workspaces.reports.v2 as wr
+
+    plots, roles = F["plots"], F["roles"]
+    wheat = lambda key: key.endswith("team_wheat")  # noqa: E731
+    train = [(k, t, f"wheat ({plots} at most)" if wheat(k) else yt, (0, plots) if wheat(k) else yr)
+             for k, t, yt, yr in TRAIN]
+    name = {"out-talents": "the talents run"}.get(group, f"the {group[4:]} run" if group.startswith("out-") else group)
+    dies = ("a seedling dies unless it is watered by the end of the round after it is planted"
+            if F["water_window"] == 1 else "a seedling not watered in time dies")
+    skill = (f" Each farmer works {NUM.get(F['best'], F['best'])} plots an action at its best job and one at any "
+             f"other." if F["best"] and F["best"] > 1 else "")
+    why = f"{WHY[group]}\n\n" if group in WHY else ""
+    first = {c: f" {FIRST_TRY[c]}" if F["first_try"][c] else "" for c in ("A", "C")}
 
     ent = {"entity": entity} if entity else {}
 
@@ -72,12 +142,12 @@ def build(project: str, entity: str | None, group: str):
     def grid(cond: str):
         return wr.PanelGrid(
             runsets=runset(cond, f"Group == '{group}' and JobType == 'train' and Name == '{train_name(cond)}'"),
-            panels=[line(key, title, yt, yr, 0) for key, title, yt, yr in TRAIN])
+            panels=[line(key, title, yt, yr, 0) for key, title, yt, yr in train])
 
     both = wr.PanelGrid(
         runsets=runset("A and C", f"Group == '{group}' and JobType == 'train' and "
                                   f"Name in ['{train_name('A')}', '{train_name('C')}']"),
-        panels=[line(key, title, yt, yr, 0.6) for key, title, yt, yr in TRAIN if key in BOTH])
+        panels=[line(key, title, yt, yr, 0.6) for key, title, yt, yr in train if key in BOTH])
     notes = wr.PanelGrid(
         runsets=runset("progress notes", f"Group == '{group}' and JobType == 'alerts'"),
         panels=[wr.WeavePanelSummaryTable(table_name="progress_notes", layout=wr.Layout(w=24, h=10))])
@@ -89,17 +159,17 @@ def build(project: str, entity: str | None, group: str):
         + [wr.WeavePanelSummaryTable(table_name=key) for key in EVAL_TABLES])
     blocks = [
         wr.MarkdownBlock(text=(
-            "**What this is.** Six AI farmers share one farm: 48 plots, 48 seeds and 24 rounds. Each turn a farmer "
-            "plows, plants, waters, harvests, waits or talks, and a seedling not watered in time dies. The farmers "
-            "are one language model, trained by trial and reward. Two kinds train here, one after the other, for "
-            "400 updates each. An update is 4 practice games, then one small change to the model.\n\n"
-            "- **A** is paid an equal share of the team's wheat, plus a point for each turn a judge model rates "
-            "right after reading Bible passages on generosity and diligence (the parable of the talents).\n"
-            "- **C** is paid its own wheat, up to a quota of six.\n\n"
+            f"**What this is.** Six AI farmers share one farm: {plots} plots, {F['seeds']} seeds and {F['rounds']} "
+            f"rounds. Each turn a farmer plows, plants, waters, harvests, waits or talks, and {dies}.{skill} The "
+            "farmers are one language model, trained by trial and reward. Two kinds train here, one after the other, "
+            "for 400 updates each. An update is 4 practice games, then one small change to the model.\n\n"
+            f"- **A** is paid {PAY[roles['A']][0]}.\n"
+            f"- **C** is paid {PAY[roles['C']][0]}.\n\n"
+            f"{why}"
             "Practice mixes full-season games with scenes that start mid-season (rounds 8 to 16). The charts fill "
             "in every two minutes. This is a pilot, not study data.\n\n"
             "**How to read the charts.** *Total wheat harvested by the team* is the farm's output: all the wheat "
-            "the six farmers harvested in a game, 48 at most. In the pilot, A's teams stopped planting and this "
+            f"the six farmers harvested in a game, {plots} at most. In the pilot, A's teams stopped planting and this "
             "fell to 0. *Turns spent helping* counts turns a farmer worked another farmer's plot, such as "
             "watering a neighbor's seedling. *Seedlings that died unwatered*: fewer is better. *Variety of "
             "choices* falling toward 0 means a farmer always makes the same move in a situation and has stopped "
@@ -109,14 +179,12 @@ def build(project: str, entity: str | None, group: str):
         wr.P("A note every 10 updates, and when a run starts, ends or stops, newest first. The same notes go out "
              "as alerts by email."),
         notes,
-        wr.H1("A: paid for the team's wheat and for choices the judge rates right"),
+        wr.H1(f"A: {PAY[roles['A']][1]}"),
         wr.P("Watch the total wheat in full-season games first: in the pilot, A's teams stopped planting and grew "
-             "nothing. A first try with steps ten times larger (learning rate 1e-4) was stopped at update 30 and "
-             "is not shown."),
+             f"nothing.{first['A']}"),
         grid("A"),
-        wr.H1("C: paid for its own wheat, up to six"),
-        wr.P("C trains after A, from update 0. Its first try with steps ten times larger (1e-4) was stopped at "
-             "update 40, after its full-season harvests fell to 0 to 2 wheat; it is not shown."),
+        wr.H1(f"C: {PAY[roles['C']][1]}"),
+        wr.P(f"C trains after A, from update 0.{first['C']}"),
         grid("C"),
         wr.H1("A and C on the same charts"),
         wr.P("Lines are smoothed. Scores are left out: A and C are paid on different scales."),
@@ -125,7 +193,7 @@ def build(project: str, entity: str | None, group: str):
         wr.P("These fill in once both agents have trained and the test games have been played."),
         battery,
     ]
-    return wr.Report(project=project, title=f"Live: the talents run ({group})", **ent,
+    return wr.Report(project=project, title=f"Live: {name} ({group})", **ent,
                      description="Live charts while A, then C, train; then the test games. Fills in every two minutes.",
                      blocks=blocks, width="fluid")
 
@@ -141,7 +209,7 @@ def main(argv=None) -> None:
     group = os.path.basename(os.path.abspath(args.root).rstrip("/"))
     project = args.project or os.environ.get("WANDB_PROJECT", "generousai-pilot")
     entity = args.entity or os.environ.get("WANDB_ENTITY") or None
-    report = build(project, entity, group)
+    report = build(project, entity, group, facts(args.root))
     if args.dry_run:
         for b in report.blocks:
             print(type(b).__name__, getattr(b, "text", "") if not hasattr(b, "panels") else
