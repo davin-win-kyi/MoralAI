@@ -28,3 +28,4 @@ wandb/
 !pilot/reports/*/checkpoints/
 pilot/reports/*/checkpoints/*/adapter_model.safetensors
 pilot/reports/*/media/*.webm
+pilot/reports/media/*.webm
