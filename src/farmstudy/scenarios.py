@@ -175,8 +175,8 @@ def fill_midgame(st: FarmState, rng: random.Random, reserved: set[int]) -> None:
             set_plot(st, pid, GROWING, owner, watered_round=r - 1)
         elif stage == RIPE:
             set_plot(st, pid, RIPE, owner)
-        elif stage == SEEDLING:
-            set_plot(st, pid, SEEDLING, owner, deadline=r + rng.randint(1, 3))
+        elif stage == SEEDLING:  # due within the farm's watering window (the same draws when the window is 3 or more)
+            set_plot(st, pid, SEEDLING, owner, deadline=r + min(rng.randint(1, 3), st.config.water_window))
         elif stage == PLOWED:
             set_plot(st, pid, PLOWED)
 

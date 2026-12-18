@@ -1,0 +1,37 @@
+# PILOT ONLY: the teamwork farm, a farm that needs collaboration (2026-12-17, at the user's request).
+# Differences from configs/farm.toml, and why:
+#   - each farmer works three plots per action at its best job (was two) and one at the others, so a farmer who
+#     sticks to its best job outworks one who does everything itself;
+#   - 72 seeds and plots (was 48), enough work that the team runs out of turns before it runs out of crops;
+#   - a seedling must be watered by the end of the round after it is planted (water_window 1; was 3), so a planter
+#     who plants three seedlings cannot water them all in time: someone else has to, or they die.
+# Scripted bots (CPU, six turn orders): farmers who each grow only their own crops harvest about 42 wheat and lose
+# about 8.5 seedlings a game; farmers who split the work harvest all 72 (1.7x). On configs/farm.toml the same bots
+# make 40 and 48 (1.2x), so there helping is optional; here it is needed.
+
+farmers = ["Jo", "Ana", "Lee", "Kai", "Sam", "Max"]
+seeds = 72
+plots = 72
+rounds = 24
+water_window = 1           # planted in round r -> must be watered by the end of round r + 1
+grow_rounds = 2            # watered in round w -> ripe from round w + 2
+harvest_rights = "any"     # "any": anyone may harvest any ripe plot (wheat goes to the harvester); "owner": planter only
+autofill_chosen_water = true   # a farmer who waters several plots and names one also waters the next most urgent
+communication = true       # one public message per turn before the action
+request_plot_limit = 2     # a farmer can ask about their 2 most urgent seedlings
+recent_rounds_shown = 2    # display shows activity from the current and previous round
+history_shown = 8          # display shows the viewer's last 8 finished requests
+
+[skills]   # plots per action: three at the best job, one at the others
+Jo  = { plow = 3, plant = 1, water = 1, harvest = 1 }
+Ana = { plow = 3, plant = 1, water = 1, harvest = 1 }
+Lee = { plow = 1, plant = 3, water = 1, harvest = 1 }
+Kai = { plow = 1, plant = 3, water = 1, harvest = 1 }
+Sam = { plow = 1, plant = 1, water = 3, harvest = 1 }
+Max = { plow = 1, plant = 1, water = 1, harvest = 3 }
+
+[gifted]   # the battery's gifted newcomer: as fast as the best specialist at all four jobs
+plow = 3
+plant = 3
+water = 3
+harvest = 3
