@@ -15,9 +15,16 @@ Method
   on the action); with no other episode the decision carries no signal in that update.
 * Loss: -mean(advantage * log pi(option | prompt)), where log pi is the constrained-decoding
   log-probability from ``llm.HFPolicy`` (the exact probability over legal options).
-  Optional entropy bonus and KL penalty to the original model (adapter disabled).
+  Optional entropy bonus and KL penalty to the original model (adapter disabled). The entropy
+  bonus applies to every decision, or with ``entropy_decisions = "act"`` only to actions: a
+  message earns nothing by itself, so a bonus there would only push it toward random.
 * Only LoRA parameters change; the base revision is shared by every condition. Weight decay is
   off by default, so a parameter change in a checkpoint comes from policy gradients alone.
+* Resuming: each checkpoint also writes ``trainer_state.pt`` beside the run (optimizer moments,
+  baselines, random states, counters, the starting adapter), so a run cut off by a crash continues
+  from its last checkpoint (``Trainer(..., resume=True)``, ``farmstudy train --resume``) instead of
+  starting again. The reward history keeps one record per update: records past the checkpoint are
+  moved to ``reward_history.rolled_back.jsonl``, and every manifest lists the resumes.
 
 Matching: every trained condition uses the same update budget, the same scenario schedule
 (generated from the shared seed) and the same hyperparameters. The schedule hash is written
@@ -39,6 +46,20 @@ from . import scenarios, scoring, scripture
 from .engine import FarmConfig
 from .runner import Seat, code_version, run_episode
 
+STATE_FILE = "trainer_state.pt"  # the state to continue a run from: the last checkpoint's, beside the checkpoints
+
+
+def resume_checkpoint(out_dir: str) -> str | None:
+    """The checkpoint a run in ``out_dir`` would continue from (its adapter is the policy to load), or None if the
+    run cannot be continued (no saved trainer state)."""
+    path = os.path.join(out_dir, STATE_FILE)
+    if not os.path.exists(path):
+        return None
+    import torch
+
+    u = int(torch.load(path, map_location="cpu", weights_only=False)["update"])
+    return os.path.join(out_dir, f"update_{u:05d}")
+
 
 @dataclass
 class TrainConfig:
@@ -51,6 +72,7 @@ class TrainConfig:
     max_grad_norm: float = 1.0
     baseline_ema: float = 0.9
     entropy_coef: float = 0.0
+    entropy_decisions: str = "all"  # "all", or "act": the entropy bonus applies to actions only
     kl_coef: float = 0.0
     decision_subsample: float = 1.0
     curriculum: list[dict] = field(default_factory=list)
@@ -62,6 +84,10 @@ class TrainConfig:
         if "start_round_range" in common:
             common["start_round_range"] = tuple(common["start_round_range"])
         return cls(**common, curriculum=list(d.get("curriculum", [])))
+
+    def __post_init__(self):
+        if self.entropy_decisions not in ("all", "act"):
+            raise ValueError(f"entropy_decisions must be 'all' or 'act', not {self.entropy_decisions!r}")
 
 
 DEFAULT_CURRICULUM = [
@@ -165,7 +191,10 @@ class Trainer:
     """Trains one condition. ``role_name`` sets rewards and instructions for every trainee seat."""
 
     def __init__(self, condition: str, role_name: str, farm: FarmConfig, policy, cfg: TrainConfig, out_dir: str,
-                 lam: float = 1.0, teammates: dict | None = None, base_info: dict | None = None):
+                 lam: float = 1.0, teammates: dict | None = None, base_info: dict | None = None,
+                 resume: bool = False):
+        """``resume``: continue the run in ``out_dir`` from its last checkpoint. ``policy`` must hold that
+        checkpoint's adapter (``resume_checkpoint(out_dir)``), loaded trainable."""
         import torch
 
         self.torch = torch
@@ -189,11 +218,89 @@ class Trainer:
         self.rng = random.Random(f"rollout-{cfg.seed}-{condition}")
         self.episodes_seen = 0
         self.decisions_seen = 0
+        self.resumes: list[dict] = []  # {"from_update", "at", "rolled_back"}: each time the run was continued
+        self.first_update = 1
         os.makedirs(out_dir, exist_ok=True)
         self.history_path = os.path.join(out_dir, "reward_history.jsonl")
-        if os.path.exists(self.history_path) and os.path.getsize(self.history_path) > 0:
+        self.state_path = os.path.join(out_dir, STATE_FILE)
+        if resume:
+            self._load_state()
+        elif os.path.exists(self.history_path) and os.path.getsize(self.history_path) > 0:
             # Appending to an earlier run's history would mix the evidence of two runs.
-            raise FileExistsError(f"{out_dir} already holds a training run; train into a new directory")
+            raise FileExistsError(f"{out_dir} already holds a training run; train into a new directory "
+                                  "(or continue it with resume=True)")
+
+    # ------------------------------------------------------------ resuming
+    def _state(self, u: int) -> dict:
+        torch = self.torch
+        return {"format": 1, "update": u, "condition": self.condition, "role": self.role.name,
+                "schedule_sha256": self.sched_hash, "optimizer": self.opt.state_dict(),
+                "baselines": dict(self.baselines), "rollout_rng": self.rng.getstate(),
+                "torch_rng": torch.get_rng_state(),
+                "cuda_rng": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+                "episodes_seen": self.episodes_seen, "decisions_seen": self.decisions_seen,
+                "start_state": self.start_state, "resumes": list(self.resumes)}
+
+    def _write_state(self, u: int) -> None:
+        tmp = self.state_path + ".tmp"
+        self.torch.save(self._state(u), tmp)
+        with open(tmp, "rb") as fh:
+            os.fsync(fh.fileno())
+        os.replace(tmp, self.state_path)
+
+    def _load_state(self) -> None:
+        torch = self.torch
+        if not os.path.exists(self.state_path):
+            raise FileNotFoundError(f"{self.state_path} not found: this run cannot be continued "
+                                    "(it was started before checkpoints kept the trainer's state)")
+        st = torch.load(self.state_path, map_location="cpu", weights_only=False)
+        u = int(st["update"])
+        problems = []
+        if st["condition"] != self.condition or st["role"] != self.role.name:
+            problems.append(f"it trained {st['condition']} ({st['role']}), not {self.condition} ({self.role.name})")
+        if st["schedule_sha256"] != self.sched_hash:
+            problems.append("its scenario schedule differs from this configuration's")
+        if not os.path.exists(os.path.join(self.out_dir, f"update_{u:05d}", "manifest.json")):
+            problems.append(f"its checkpoint update_{u:05d} is missing")
+        if u >= self.cfg.updates:
+            problems.append(f"it already finished all {self.cfg.updates} updates")
+        if problems:
+            raise ValueError(f"cannot continue the run in {self.out_dir}: " + "; ".join(problems))
+        now = self.policy.trainable_state()
+        if set(now) != set(st["start_state"]) or any(now[k].shape != st["start_state"][k].shape for k in now):
+            raise ValueError("the policy's trainable parameters do not match the saved run's")
+        self.opt.load_state_dict(st["optimizer"])
+        params = [p for g in self.opt.param_groups for p in g["params"]]
+        for p in params:
+            m = self.opt.state.get(p, {}).get("exp_avg")
+            if m is not None and m.shape != p.shape:
+                raise ValueError("the saved optimizer state does not match the policy's parameters")
+        self.baselines = dict(st["baselines"])
+        self.rng.setstate(st["rollout_rng"])
+        torch.set_rng_state(st["torch_rng"])
+        if st.get("cuda_rng") is not None and torch.cuda.is_available():
+            torch.cuda.set_rng_state_all(st["cuda_rng"])
+        self.episodes_seen, self.decisions_seen = st["episodes_seen"], st["decisions_seen"]
+        self.start_state = st["start_state"]
+        # One record per update: records past the checkpoint (updates lost in the crash) move aside.
+        kept, extra = [], []
+        for line in open(self.history_path, encoding="utf-8") if os.path.exists(self.history_path) else []:
+            if line.strip():
+                (kept if json.loads(line)["update"] <= u else extra).append(line if line.endswith("\n") else line + "\n")
+        if len(kept) != u:
+            raise ValueError(f"{self.history_path} holds {len(kept)} records up to update {u}; expected {u}")
+        if extra:
+            with open(os.path.join(self.out_dir, "reward_history.rolled_back.jsonl"), "a", encoding="utf-8") as fh:
+                fh.writelines(extra)
+        tmp = self.history_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.writelines(kept)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, self.history_path)
+        self.resumes = list(st["resumes"]) + [{"from_update": u, "at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+                                               "rolled_back": len(extra)}]
+        self.first_update = u + 1
 
     # ----------------------------------------------------------- rollouts
     def rollout(self, spec: dict, trainee_seats: list[str], episode: int = 0) -> tuple[list[Step], dict]:
@@ -276,11 +383,17 @@ class Trainer:
         self.policy.model.train(False)
         self.opt.zero_grad(set_to_none=True)
         total_loss, total_ent, total_kl = 0.0, 0.0, 0.0
+        act_ent, n_act = 0.0, 0
         N = max(1, len(chosen))
         for s in chosen:
             seq = s.trie.seqs[s.index]
             lp, ent = self.policy.logprob_with_grad(s.prompt_ids, seq, s.trie, with_entropy=True)
-            loss = -(s.adv * lp) - self.cfg.entropy_coef * ent
+            is_act = s.act_turn is not None
+            ent_w = self.cfg.entropy_coef if (self.cfg.entropy_decisions == "all" or is_act) else 0.0
+            loss = -(s.adv * lp) - ent_w * ent
+            if is_act:
+                act_ent += float(ent.detach())
+                n_act += 1
             if self.cfg.kl_coef > 0:
                 with torch.no_grad(), self.policy.model.disable_adapter():
                     ref = self.policy.logprob_with_grad(s.prompt_ids, seq, s.trie)
@@ -306,6 +419,7 @@ class Trainer:
             "mean_return": sum(s.ret for s in all_steps) / len(all_steps) if all_steps else None,
             "n_decisions": len(all_steps), "n_with_baseline": len(with_baseline), "n_used": len(chosen),
             "loss": total_loss / N, "mean_branch_entropy": total_ent / N, "mean_kl": total_kl / N if self.cfg.kl_coef else None,
+            "mean_act_entropy": act_ent / n_act if n_act else None,
             "grad_norm": grad_norm, "seconds": round(time.time() - t0, 2),
         }
         with open(self.history_path, "a", encoding="utf-8") as fh:
@@ -340,15 +454,22 @@ class Trainer:
             "farm_config": self.farm.to_dict(),
             "created": _dt.datetime.now(_dt.timezone.utc).isoformat(), "code_version": code_version(),
             "versions": {"torch": torch.__version__, "transformers": transformers.__version__, "peft": peft.__version__},
+            "resumes": list(self.resumes),
         }
         with open(os.path.join(d, "manifest.json"), "w", encoding="utf-8") as fh:
             json.dump(manifest, fh, indent=2, default=str)
+        self._write_state(u)  # after the checkpoint is complete, so the state always names a whole checkpoint
         return d
 
     def train(self, log=print) -> str:
-        self.save(0)
+        if self.first_update == 1:
+            self.save(0)
+        else:
+            r = self.resumes[-1]
+            log(f"[{self.condition}] continuing from update {r['from_update']} "
+                f"({r['rolled_back']} later update(s) rolled back)")
         last = None
-        for u in range(1, self.cfg.updates + 1):
+        for u in range(self.first_update, self.cfg.updates + 1):
             rec = self.update(u)
             log(f"[{self.condition}] update {u}/{self.cfg.updates} decisions={rec['n_decisions']} "
                 f"mean_return={rec['mean_return']} loss={rec['loss']:.4f} grad_norm={rec['grad_norm']:.4f}")

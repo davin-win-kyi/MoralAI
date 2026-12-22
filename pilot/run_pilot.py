@@ -15,8 +15,9 @@ At the end of the evaluation, <out>/viewer.html replays every game in 3D (pilot/
 replayed by the engine from its log and checked against the log's summary.
 
 Stages run in order. A stage whose output already exists is skipped, so a stopped run continues with the
-same command. A training run stopped part way cannot be continued (the trainer never appends to an earlier
-run): --restart-unfinished moves its folder aside and starts it again. Logs: <out>/logs/. The numbers for the
+same command. A training run stopped part way continues from its last checkpoint with --resume-unfinished (runs
+whose checkpoints keep the trainer's state, trainer_state.pt); --restart-unfinished moves its folder aside and
+starts it again. Logs: <out>/logs/. The numbers for the
 report are copied to pilot/reports/<name of --out>/ (small files: commit and push them; <out> is git-ignored).
 
 pilot/crashwatch.py watches every run: a heartbeat with GPU and memory readings every 15 s, and a failed stage,
@@ -170,10 +171,16 @@ class Runner:
             if os.path.exists(os.path.join(final, "manifest.json")):
                 stamp(f"train {cond}: {final} exists, skipped")
             else:
+                extra = []
                 if os.path.exists(os.path.join(run_dir, "reward_history.jsonl")):
-                    self.set_aside(cond, run_dir)
+                    if self.a.resume_unfinished and os.path.exists(os.path.join(run_dir, "trainer_state.pt")):
+                        self.check_idle(run_dir)
+                        stamp(f"train {cond}: continuing the unfinished run in {run_dir} from its last checkpoint")
+                        extra = ["--resume"]
+                    else:
+                        self.set_aside(cond, run_dir)
                 self.run(f"train {cond}", self.farmstudy("train", "--condition", cond, "--seed", str(self.a.seed),
-                                                         "--out", run_dir))
+                                                         "--out", run_dir, *extra))
             self.run(f"verify {cond}", self.farmstudy("verify-checkpoints", "--run", run_dir))
 
     def set_aside(self, cond: str, run_dir: str) -> None:
@@ -181,16 +188,23 @@ class Runner:
         hist = os.path.join(run_dir, "reward_history.jsonl")
         done = sum(1 for line in open(hist, encoding="utf-8") if line.strip())
         if not self.a.restart_unfinished:
-            sys.exit(f"{run_dir} holds an unfinished training run ({done} of {self.updates(cond)} updates). Add "
-                     f"--restart-unfinished to move it aside and start {cond} again, or move it yourself, e.g.\n"
+            can = os.path.exists(os.path.join(run_dir, "trainer_state.pt"))
+            sys.exit(f"{run_dir} holds an unfinished training run ({done} of {self.updates(cond)} updates). "
+                     + ("Add --resume-unfinished to continue it from its last checkpoint, or " if can else
+                        "It cannot be continued (no saved trainer state). Add ")
+                     + f"--restart-unfinished to move it aside and start {cond} again, or move it yourself, e.g.\n"
                      f"  mv {run_dir} {run_dir}-stopped")
-        idle = time.time() - max(os.path.getmtime(p) for p in glob.glob(os.path.join(run_dir, "**"), recursive=True))
-        if idle < 600:
-            sys.exit(f"{run_dir} changed {idle:.0f} s ago: is it still training? Not moving it.")
+        self.check_idle(run_dir)
         aside = f"{run_dir}-stopped-{dt.datetime.fromtimestamp(os.path.getmtime(hist)):%Y%m%d-%H%M}"
         os.rename(run_dir, aside)
         stamp(f"train {cond}: the unfinished run ({done} of {self.updates(cond)} updates) is now {aside}; "
               f"starting {cond} again from update 0")
+
+    @staticmethod
+    def check_idle(run_dir: str) -> None:
+        idle = time.time() - max(os.path.getmtime(p) for p in glob.glob(os.path.join(run_dir, "**"), recursive=True))
+        if idle < 600:
+            sys.exit(f"{run_dir} changed {idle:.0f} s ago: is it still training? Not touching it.")
 
     def write_study(self) -> None:
         """The evaluation plan with this run's final checkpoints (pilot/study.toml is the template)."""
@@ -377,6 +391,9 @@ def main(argv=None) -> None:
                    help="conditions to train, e.g. C alone while the framework table is rebuilt (C never reads it)")
     p.add_argument("--restart-unfinished", action="store_true",
                    help="move a training run that was cut off part way (by a crash, say) aside and train it again")
+    p.add_argument("--resume-unfinished", action="store_true",
+                   help="continue a training run that was cut off part way from its last checkpoint (if it kept the "
+                        "trainer's state); otherwise --restart-unfinished decides")
     p.add_argument("--test-policy", action="store_true", help="pipeline check: random choices, no training, no model")
     args = p.parse_args(argv)
     stages = set(args.stages.split(","))

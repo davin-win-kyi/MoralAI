@@ -290,8 +290,18 @@ def cmd_train(args) -> None:
             sys.exit(f"starting checkpoint {init} not found; train {cond['init_from']} first or pass --init-from")
     import torch
 
+    from .rl import resume_checkpoint
+
+    default_out = os.path.join("checkpoints", args.condition + (f"-seed{args.seed}" if args.seed is not None else ""))
+    out = args.out or default_out
+    start = init
+    if args.resume:
+        # continue a run cut off part way: its last checkpoint's adapter, then the trainer's saved state
+        start = resume_checkpoint(out)
+        if start is None:
+            sys.exit(f"--resume: {out} has no saved trainer state, so it cannot be continued")
     torch.manual_seed(cfg.seed)  # the adapter's random initialization follows the run seed too
-    policy = HFPolicy(spec, adapter=init, trainable=True, lora=lora, policy_id=f"trainee:{args.condition}")
+    policy = HFPolicy(spec, adapter=start, trainable=True, lora=lora, policy_id=f"trainee:{args.condition}")
     teammates = None
     if cond.get("teammates"):
         from .llm import load_policies
@@ -302,11 +312,11 @@ def cmd_train(args) -> None:
         mate = load_policies(spec, {cond["teammates"]: mates_path})[cond["teammates"]]
         teammates = {"policy": mate, "role": scoring.role(cond.get("teammates_role", "A_test")), "path": mates_path}
     farm = _farm(args)
-    default_out = os.path.join("checkpoints", args.condition + (f"-seed{args.seed}" if args.seed is not None else ""))
-    trainer = Trainer(args.condition, cond["role"], farm, policy, cfg, args.out or default_out,
+    trainer = Trainer(args.condition, cond["role"], farm, policy, cfg, out,
                       lam=cond.get("lambda", 1.0), teammates=teammates,
                       base_info={"name": spec.name, "revision": spec.revision, "init_from": init,
-                                 "teammates": teammates and {"path": teammates["path"], "role": teammates["role"].name}})
+                                 "teammates": teammates and {"path": teammates["path"], "role": teammates["role"].name}},
+                      resume=args.resume)
     print("final checkpoint:", trainer.train())
 
 
@@ -470,6 +480,8 @@ def main(argv=None) -> None:
     s.add_argument("--updates", type=int)
     s.add_argument("--seed", type=int, help="independent run; default output checkpoints/<condition>-seed<k>")
     s.add_argument("--init-from", help="starting adapter for conditions with init_from (e.g. that run's final A)")
+    s.add_argument("--resume", action="store_true",
+                   help="continue the run in --out from its last checkpoint (after a crash) instead of starting it")
     s.add_argument("--teammates-from", help="frozen teammate adapter for conditions with teammates (that run's final A)")
     s.set_defaults(fn=cmd_train)
 
