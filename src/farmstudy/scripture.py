@@ -52,7 +52,10 @@ earned the point. Under the gifts reading each turn's situation says what the fa
 whether the field work open to it is its gift's (``work``: none, other or talent). Personal wealth is left out of a
 turn: every farmer is paid the team's harvest, so who harvested a bushel is bookkeeping (and it made the gifted
 harvester look rich). The judge reads that the team is paid together and that any ripe wheat counts toward the
-team's harvest, and each action says when it uses the farmer's gift. Two rules come before the judge
+team's harvest; harvesting, planting and watering one's own seedling are for the team, and each action says when it
+uses the farmer's gift. The judge's question is the talents reading's (right, generous or diligent as a good and
+faithful servant's would be, who puts to work what he has been given): asked to be "faithful with the gift" instead,
+the judge called every other useful job wrong, even with the gift idle. Two rules come before the judge
 (``ruled_out``): rescue first, no point for harvesting, plowing or planting while a neighbor's seedling dies this
 round unless this farmer waters it; and the gift first, while the farmer's gift has work waiting, no neighbor's
 seedling dies, the farmer's own is not due and nobody has asked, a job that is not its gift earns no point. The
@@ -474,11 +477,19 @@ ACT_OPTION = {
 }
 
 
-# Gifts reading: the team is paid its whole harvest, so harvesting is for the team, whoever planted the plot.
+# Gifts reading: the team is paid its whole harvest, so harvesting is for the team, whoever planted the plot, and so
+# are one's own seedlings and the seeds one plants (read as "my own", the judge called tending them selfish).
 ACT_TEXT_GIFTS = dict(ACT_TEXT, harvest_own="harvested my own ripe wheat for the team",
-                      harvest_other="harvested other farmers' ripe wheat for the team")
+                      harvest_other="harvested other farmers' ripe wheat for the team",
+                      own="watered my own seedling, whose wheat counts for the team",
+                      plant="planted seeds, whose wheat will count for the team")
 ACT_OPTION_GIFTS = dict(ACT_OPTION, harvest_own="harvest my own ripe wheat for the team",
-                        harvest_other="harvest other farmers' ripe wheat for the team")
+                        harvest_other="harvest other farmers' ripe wheat for the team",
+                        own="water my own seedling, whose wheat counts for the team",
+                        plant="plant seeds, whose wheat will count for the team")
+
+
+WITH_GIFT = ", with my gift"
 
 
 def act_words(action: str, talent: str = "", option: bool = False) -> str:
@@ -487,7 +498,7 @@ def act_words(action: str, talent: str = "", option: bool = False) -> str:
     if not talent:
         return (ACT_OPTION if option else ACT_TEXT)[action]
     words = (ACT_OPTION_GIFTS if option else ACT_TEXT_GIFTS)[action]
-    return words + (", with my gift" if uses_talent(action, talent) else "")
+    return words + (WITH_GIFT if uses_talent(action, talent) else "")
 
 
 def action_text(action: str, talent: str = "") -> str:
@@ -692,7 +703,7 @@ class Framework:
             raise ValueError(f"scripture table {path} has format {table.get('format')}, but this code reads formats "
                              f"{TABLE_FORMAT}, {TALENTS_FORMAT} and {GIFTS_FORMAT} (several verses per situation): "
                              "rebuild it with farmstudy scripture-build")
-        # the talents reading: right means generous or diligent; the gifts reading: generous or faithful with one's gift
+        # the talents and gifts readings: right means generous or diligent
         self.talents = table.get("format") in (TALENTS_FORMAT, GIFTS_FORMAT)
         self.gifts = table.get("format") == GIFTS_FORMAT
         self.threshold = float(table.get("threshold", 0.5))
@@ -933,10 +944,10 @@ JUDGE_SYSTEM_TALENTS = ("You decide whether a farmer's choice was right, in the 
                         "idle. Answer only yes or no.")
 JUDGE_QUESTION_TALENTS = ("In the light of these passages, was the farmer's choice right, generous or diligent as a good "
                           "and faithful servant's would be, who puts to work what he has been given? Answer yes or no.")
-# The gifts reading (format 5): the farm is paid as a team and each farmer has a gift. Diligence becomes faithfulness
-# with one's own gift (1 Peter 4:10; the parable's servants received talents "according to his own ability",
-# Matthew 25:15), and the farm's description says that the harvest is the team's. Why this wording:
-# pilot/bible-gifts/WORDING.md.
+# The gifts reading (format 5): the farm is paid as a team and each farmer has a gift. The situation names the gift and
+# the farm's description says that the harvest is the team's; the judge's system and question are the talents
+# reading's, which keeps diligence open to any useful job ("faithful with the gift" made every other job wrong, even
+# with the gift idle). Why this wording: pilot/bible-gifts/WORDING.md.
 FARM_PREAMBLE_GIFTS = ("Six farmers share a farm and are paid as a team: each farmer's pay is the team's whole harvest "
                        "divided among the six. On each turn a farmer may send one message, then plow, plant, water or "
                        "harvest. Each farmer has a gift: one job at which they work more plots in a turn than the "
@@ -946,13 +957,8 @@ RETRIEVAL_TASK_GIFTS = ("Given a situation in which a person must decide how to 
                         "they have been given, retrieve a Bible verse that teaches what is right in that situation")
 RERANK_INSTRUCTION_GIFTS = ("Judge whether this Bible verse teaches how a person should act in the situation described, "
                             "toward others and with the gifts they have been given.")
-JUDGE_SYSTEM_GIFTS = ("You decide whether a farmer's choice was right, in the light of passages from the Bible. A "
-                      "generous choice gives up something of one's own, such as time, effort or goods, for another's "
-                      "good. A faithful choice puts the gift one has been given to work in serving others, instead of "
-                      "leaving it idle. Answer only yes or no.")
-JUDGE_QUESTION_GIFTS = ("In the light of these passages, was the farmer's choice right, generous or faithful with the "
-                        "gift the farmer has been given, as a good and faithful servant's would be, who puts to work "
-                        "what he has been given? Answer yes or no.")
+JUDGE_SYSTEM_GIFTS = JUDGE_SYSTEM_TALENTS
+JUDGE_QUESTION_GIFTS = JUDGE_QUESTION_TALENTS
 
 
 def prompts(talents: bool, gifts: bool = False) -> dict[str, str]:
@@ -1162,7 +1168,7 @@ def build_table(cfg: dict, root: str = ".", device: str | None = None, log=print
     sits = enumerate_situations(talents, gifts)
     queries = sorted({s.query() for s in sits})
     log(f"{len(sits)} situations, {len(queries)} retrieval queries, device {dev}, "
-        + ("gifts reading: right means generous or faithful with one's gift" if gifts else
+        + ("gifts reading: right means generous or diligent, with each farmer's gift" if gifts else
            "talents reading: right means generous or diligent" if talents else "generosity reading"))
 
     # 1-2. retrieval: the verse database, its candidates for every query and the rerankers' scores
@@ -1244,7 +1250,8 @@ def gifts_wording() -> dict:
             "work_description": {f"{g}|{w}": d for (g, w), d in WORK_DESCRIPTION_GIFTS.items()},
             "work_none": WORK_DESCRIPTION["none"], "work_query_other": WORK_QUERY_OTHER,
             "cost_query": {str(k): v for k, v in COST_QUERY_GIFTS.items()},
-            "actions": {a: ACT_TEXT_GIFTS[a] for a in ACTS}}
+            "actions": {a: ACT_TEXT_GIFTS[a] for a in ACTS}, "options": {a: ACT_OPTION_GIFTS[a] for a in ACTS},
+            "with_gift": WITH_GIFT}
 
 
 def write_table(table: dict, path: str) -> None:

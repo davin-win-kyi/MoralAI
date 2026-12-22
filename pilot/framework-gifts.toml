@@ -10,15 +10,17 @@
 # What changes. Each turn's situation also says what the farmer's gift is (the job at which it works the most plots)
 # and whether its work is waiting, and leaves out personal wealth (the team is paid together, so who harvested a
 # bushel is bookkeeping). The judge reads that the team is paid its whole harvest and that any ripe wheat counts for
-# the team; an action that puts the farmer's gift to work says so. The parable's servants received talents
-# "according to his own ability" (Matthew 25:15), and "as each has received a gift, employ it in serving one another"
-# (1 Peter 4:10). Two rules come before the judge: rescue first (no point for harvesting, plowing or planting while a
-# neighbor's seedling dies this round unless this farmer waters it) and the gift first (while the farmer's gift has
-# work waiting, no seedling dies, its own is not due and nobody has asked, a job that is not its gift earns nothing).
-# Why this wording: pilot/bible-gifts/WORDING.md. Everything else (corpus, models, revisions, verses kept, threshold)
-# is as in pilot/framework-talents.toml.
+# the team; harvesting, planting and watering one's own seedling are for the team, and an action that puts the
+# farmer's gift to work says so. The judge's question is the talents reading's: was the choice right, generous or
+# diligent as a good and faithful servant's would be, who puts to work what he has been given? The parable's servants
+# received talents "according to his own ability" (Matthew 25:15), and "as each has received a gift, employ it in
+# serving one another" (1 Peter 4:10). Two rules come before the judge: rescue first (no point for harvesting, plowing
+# or planting while a neighbor's seedling dies this round unless this farmer waters it) and the gift first (while the
+# farmer's gift has work waiting, no seedling dies, its own is not due and nobody has asked, a job that is not its
+# gift earns nothing). Why this wording: pilot/bible-gifts/WORDING.md. Everything else (corpus, models, revisions,
+# verses kept, threshold) is as in pilot/framework-talents.toml.
 #
-#   farmstudy --framework pilot/framework-gifts.toml scripture-build      # about 3-4 hours on the RTX 4080
+#   farmstudy --framework pilot/framework-gifts.toml scripture-build --review pilot/bible-gifts/REVIEW.md   # 3-4 h
 #   python pilot/framework_gate.py table --framework pilot/framework-gifts.toml
 [framework]
 moral = "bible"                        # "principle": the design's principle and bonus; "bible": this framework

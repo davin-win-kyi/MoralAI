@@ -156,6 +156,13 @@ def test_the_judge_reads_a_team_harvest_and_the_gift():
     assert "What the farmer chose: I harvested other farmers' ripe wheat for the team, with my gift." in user
     assert "for myself" not in user
     assert "water another farmer's seedling;" in user  # not the harvester's gift: no "with my gift"
+    # the talents reading's question: generous or diligent (asked "faithful with the gift", the judge called every
+    # other useful job wrong); one's own seedlings and plantings are the team's wheat, not "my own"
+    assert scripture.JUDGE_QUESTION_GIFTS == scripture.JUDGE_QUESTION_TALENTS
+    planter = scripture.Situation(others="none", own="due", work="talent", talent="plant")
+    _, user = (m["content"] for m in scripture.judge_messages([], planter, "own", True))
+    assert "What the farmer chose: I watered my own seedling, whose wheat counts for the team." in user
+    assert "plant seeds, whose wheat will count for the team, with my gift" in user and "my own seedlings" not in user
     # the gift after the last round is still a question of generosity, on the original farm
     g = scripture.Situation(kind="gift", wealth="more")
     system, user = (m["content"] for m in scripture.judge_messages([], g, "give", True))

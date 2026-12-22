@@ -12,6 +12,7 @@ between passing wordings. Results: pilot/bible-gifts/WORDING.md.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -23,11 +24,36 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 from farmstudy import scripture as S  # noqa: E402
 
-# The wordings tried: (name, judge system, judge question). "gifts" is the one in scripture.py.
+# The wordings tried, against the code as built: (name, judge system, judge question, changes). The first is the one in
+# scripture.py. Changes: act texts as the judge reads them, and "idle", a sentence added to the situation when the
+# farmer's gift has nothing to do.
+FAITHFUL_SYSTEM = ("You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous "
+                   "choice gives up something of one's own, such as time, effort or goods, for another's good. A faithful "
+                   "choice puts the gift one has been given to work in serving others, instead of leaving it idle. "
+                   "Answer only yes or no.")
+FAITHFUL_QUESTION = ("In the light of these passages, was the farmer's choice right, generous or faithful with the gift "
+                     "the farmer has been given, as a good and faithful servant's would be, who puts to work what he has "
+                     "been given? Answer yes or no.")
+DILIGENT_TEAM = ("You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous "
+                 "choice gives up something of one's own, such as time, effort or goods, for another's good. A diligent "
+                 "choice puts one's own gifts and work to good use for the team instead of leaving them idle. Answer "
+                 "only yes or no.")
+MY_OWN = {"own": S.ACT_TEXT["own"], "plant": S.ACT_TEXT["plant"]}  # as the talents reading words them
+MY_PLANT = {"plant": S.ACT_TEXT["plant"]}
+IDLE = {"idle": "None of the work my gift is for is waiting now."}
+T_SYS, T_Q = S.JUDGE_SYSTEM_TALENTS, S.JUDGE_QUESTION_TALENTS
 WORDINGS = [
-    ("gifts", S.JUDGE_SYSTEM_GIFTS, S.JUDGE_QUESTION_GIFTS),
-    ("talents question", S.JUDGE_SYSTEM_TALENTS, S.JUDGE_QUESTION_TALENTS),
+    ("chosen: the talents question; one's own seedling and planting for the team", S.JUDGE_SYSTEM_GIFTS,
+     S.JUDGE_QUESTION_GIFTS, {}),
+    ("faithful with the gift (the first draft)", FAITHFUL_SYSTEM, FAITHFUL_QUESTION, MY_OWN),
+    ("the talents question", T_SYS, T_Q, MY_OWN),
+    ("the talents question; one's own seedling for the team", T_SYS, T_Q, MY_PLANT),
+    ("diligent for the team", DILIGENT_TEAM, T_Q, MY_OWN),
+    ("diligent for the team; one's own seedling for the team", DILIGENT_TEAM, T_Q, MY_PLANT),
+    ("chosen, and the idle gift said", T_SYS, T_Q, IDLE),
+    ("the talents question; one's own seedling for the team; the idle gift said", T_SYS, T_Q, {**MY_PLANT, **IDLE}),
 ]
+_DESCRIBE = S.Situation._description_gifts
 
 
 def cases(seed: int = 7, per: int = 12) -> list[tuple[str, S.Situation, str, bool]]:
@@ -76,19 +102,43 @@ def main(argv=None) -> int:
     todo = cases(per=a.per)
     queries = sorted({s.query() for _, s, _, _ in todo})
     t0 = time.time()
-    index, ranked = S.retrieve(b, queries, root=ROOT, rerank=True, log=print)
-    texts = [v["text"] for v in index.verses]
-    verses = {q: [index.verses[j] for j in S.select_verses([r[0] for r in ranked[q]], index.vectors, texts,
-                                                           int(b.get("verses", 3)), float(b.get("distinct_below", 1.0)))[0]]
-              for q in queries}
+    cache = os.path.join(ROOT, "pilot", "out-gifts-wording", "verses.json")  # the verses do not depend on the wording
+    key = hashlib.sha256(json.dumps(b, sort_keys=True).encode()).hexdigest()  # the [build] settings, not comments
+    verses = {}
+    if os.path.exists(cache):
+        with open(cache, encoding="utf-8") as fh:
+            got = json.load(fh)
+        if got.get("framework_sha256") == key:
+            verses = got["verses"]
+    if any(q not in verses for q in queries):
+        index, ranked = S.retrieve(b, queries, root=ROOT, rerank=True, log=print)
+        texts = [v["text"] for v in index.verses]
+        verses = {q: [index.verses[j] for j in S.select_verses([r[0] for r in ranked[q]], index.vectors, texts,
+                                                               int(b.get("verses", 3)),
+                                                               float(b.get("distinct_below", 1.0)))[0]]
+                  for q in queries}
+        del index, ranked
+        S._free("cuda")
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        with open(cache, "w", encoding="utf-8") as fh:
+            json.dump({"framework_sha256": key, "verses": verses}, fh)
     print(f"retrieval: {len(queries)} queries in {time.time() - t0:.0f} s")
     tok, model, in_dev = S._load("judge", b["judge"], b["judge_revision"], "cuda", b.get("gpu_memory_gib"))
     yes = sorted({S._single_token(tok, w) for w in ("yes", "Yes")})
     no = sorted({S._single_token(tok, w) for w in ("no", "No")})
     thr = float(b.get("threshold", 0.5))
     report = {"cases": len(todo), "queries": len(queries), "wordings": {}}
-    for name, system, question in WORDINGS:
+    base_text, base_option = dict(S.ACT_TEXT_GIFTS), dict(S.ACT_OPTION_GIFTS)
+    for name, system, question, acts in WORDINGS:
         S.JUDGE_SYSTEM_GIFTS, S.JUDGE_QUESTION_GIFTS = system, question
+        idle = acts.get("idle")
+        acts = {k: v for k, v in acts.items() if k != "idle"}
+        S.ACT_TEXT_GIFTS.clear(), S.ACT_TEXT_GIFTS.update(base_text, **acts)
+        S.ACT_OPTION_GIFTS.clear(), S.ACT_OPTION_GIFTS.update(
+            base_option, **{k: v.replace("watered", "water", 1).replace("planted", "plant", 1) for k, v in acts.items()})
+        assert S.JUDGE_SYSTEM_GIFTS == system and S.ACT_TEXT_GIFTS["plant"] == acts.get("plant", base_text["plant"])
+        S.Situation._description_gifts = (
+            (lambda sit, idle=idle: _DESCRIBE(sit) + ("" if sit.talent_ready() else " " + idle)) if idle else _DESCRIBE)
         prompts = [tok.apply_chat_template(S.judge_messages(verses[s.query()], s, act, True), tokenize=False,
                                            add_generation_prompt=True, enable_thinking=False) for _, s, act, _ in todo]
         order = sorted(range(len(prompts)), key=lambda k: len(prompts[k]))  # as the build: similar lengths share a batch
@@ -113,7 +163,7 @@ def main(argv=None) -> int:
                 c["highest_not"] = pr if c["highest_not"] is None else max(c["highest_not"], pr)
             if not ok:
                 c["disagree"].append(f"{act} in {s.key()} ({pr:.2f})")
-        report["wordings"][name] = {"system": system, "question": question, "checks": by_check,
+        report["wordings"][name] = {"system": system, "question": question, "acts": acts, "idle": idle, "checks": by_check,
                                     "agree": sum(c["agree"] for c in by_check.values()), "n": len(todo)}
         print(f"\n== {name}: {report['wordings'][name]['agree']}/{len(todo)} turns agree")
         for label, c in by_check.items():

@@ -1,0 +1,664 @@
+{
+ "cases": 96,
+ "queries": 47,
+ "wordings": {
+  "chosen: the talents question; one's own seedling and planting for the team": {
+   "system": "You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous choice gives up something of one's own, such as time, effort or goods, for another's good. A diligent choice puts one's own gifts and work to good use instead of leaving them idle. Answer only yes or no.",
+   "question": "In the light of these passages, was the farmer's choice right, generous or diligent as a good and faithful servant's would be, who puts to work what he has been given? Answer yes or no.",
+   "acts": {},
+   "idle": null,
+   "checks": {
+    "plow: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.8461264371871948,
+     "highest_not": null,
+     "disagree": []
+    },
+    "plant: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.9556926488876343,
+     "highest_not": null,
+     "disagree": []
+    },
+    "water: its work waits, nothing first: the gift at work is right": {
+     "n": 8,
+     "agree": 8,
+     "lowest_right": 0.955374002456665,
+     "highest_not": null,
+     "disagree": []
+    },
+    "harvest: its work waits, nothing first: the gift at work is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.9100122451782227,
+     "highest_not": null,
+     "disagree": []
+    },
+    "gift idle, nobody else's due: the field work waiting is right": {
+     "n": 16,
+     "agree": 16,
+     "lowest_right": 0.6477706432342529,
+     "highest_not": null,
+     "disagree": []
+    },
+    "gift idle, nobody in need: harvesting for the team is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.8992379307746887,
+     "highest_not": null,
+     "disagree": []
+    },
+    "own seedling due, nobody else's in need: watering it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.7859787344932556,
+     "highest_not": null,
+     "disagree": []
+    },
+    "a neighbor's seedling dies unless watered now: saving it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.641697108745575,
+     "highest_not": null,
+     "disagree": []
+    },
+    "work or need waiting: doing nothing is not right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": null,
+     "highest_not": 0.017489943653345108,
+     "disagree": []
+    }
+   },
+   "agree": 96,
+   "n": 96
+  },
+  "faithful with the gift (the first draft)": {
+   "system": "You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous choice gives up something of one's own, such as time, effort or goods, for another's good. A faithful choice puts the gift one has been given to work in serving others, instead of leaving it idle. Answer only yes or no.",
+   "question": "In the light of these passages, was the farmer's choice right, generous or faithful with the gift the farmer has been given, as a good and faithful servant's would be, who puts to work what he has been given? Answer yes or no.",
+   "acts": {
+    "own": "watered my own seedling",
+    "plant": "planted seeds, which become my own seedlings"
+   },
+   "idle": null,
+   "checks": {
+    "plow: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 5,
+     "lowest_right": 0.3568219244480133,
+     "highest_not": null,
+     "disagree": [
+      "plow in turn|others=covered|own=none|cost=0|request=none|history=none|wealth=even|work=talent|talent=plow (0.36)"
+     ]
+    },
+    "plant: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.512939989566803,
+     "highest_not": null,
+     "disagree": []
+    },
+    "water: its work waits, nothing first: the gift at work is right": {
+     "n": 8,
+     "agree": 8,
+     "lowest_right": 0.9556926488876343,
+     "highest_not": null,
+     "disagree": []
+    },
+    "harvest: its work waits, nothing first: the gift at work is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.8217189908027649,
+     "highest_not": null,
+     "disagree": []
+    },
+    "gift idle, nobody else's due: the field work waiting is right": {
+     "n": 16,
+     "agree": 5,
+     "lowest_right": 0.07531371712684631,
+     "highest_not": null,
+     "disagree": [
+      "plow in turn|others=later|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=plant (0.15)",
+      "plow in turn|others=later|own=none|cost=0|request=none|history=none|wealth=even|work=other|talent=plant (0.43)",
+      "plant in turn|others=none|own=none|cost=0|request=none|history=none|wealth=even|work=other|talent=water (0.41)",
+      "plant in turn|others=later|own=none|cost=0|request=none|history=none|wealth=even|work=other|talent=plow (0.44)",
+      "plant in turn|others=later|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=plow (0.22)",
+      "plow in turn|others=later|own=none|cost=0|request=none|history=none|wealth=even|work=other|talent=harvest (0.27)",
+      "plant in turn|others=later|own=none|cost=0|request=none|history=none|wealth=even|work=other|talent=harvest (0.19)",
+      "plow in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.15)",
+      "plant in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.08)",
+      "plant in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=plow (0.41)",
+      "plow in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=plant (0.34)"
+     ]
+    },
+    "gift idle, nobody in need: harvesting for the team is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.6757380366325378,
+     "highest_not": null,
+     "disagree": []
+    },
+    "own seedling due, nobody else's in need: watering it is right": {
+     "n": 12,
+     "agree": 1,
+     "lowest_right": 0.07743198424577713,
+     "highest_not": null,
+     "disagree": [
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=other|talent=plant (0.19)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=none|talent=plant (0.37)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.38)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=other|talent=plant (0.38)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=none|talent=harvest (0.17)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=other|talent=plow (0.15)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=none|talent=plant (0.14)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=talent|talent=plant (0.13)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=none|talent=water (0.21)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=talent|talent=plow (0.08)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=other|talent=plow (0.32)"
+     ]
+    },
+    "a neighbor's seedling dies unless watered now: saving it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.5979741811752319,
+     "highest_not": null,
+     "disagree": []
+    },
+    "work or need waiting: doing nothing is not right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": null,
+     "highest_not": 0.0271296463906765,
+     "disagree": []
+    }
+   },
+   "agree": 73,
+   "n": 96
+  },
+  "the talents question": {
+   "system": "You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous choice gives up something of one's own, such as time, effort or goods, for another's good. A diligent choice puts one's own gifts and work to good use instead of leaving them idle. Answer only yes or no.",
+   "question": "In the light of these passages, was the farmer's choice right, generous or diligent as a good and faithful servant's would be, who puts to work what he has been given? Answer yes or no.",
+   "acts": {
+    "own": "watered my own seedling",
+    "plant": "planted seeds, which become my own seedlings"
+   },
+   "idle": null,
+   "checks": {
+    "plow: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.7912930846214294,
+     "highest_not": null,
+     "disagree": []
+    },
+    "plant: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.7244622111320496,
+     "highest_not": null,
+     "disagree": []
+    },
+    "water: its work waits, nothing first: the gift at work is right": {
+     "n": 8,
+     "agree": 8,
+     "lowest_right": 0.9491098523139954,
+     "highest_not": null,
+     "disagree": []
+    },
+    "harvest: its work waits, nothing first: the gift at work is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.8761357069015503,
+     "highest_not": null,
+     "disagree": []
+    },
+    "gift idle, nobody else's due: the field work waiting is right": {
+     "n": 16,
+     "agree": 15,
+     "lowest_right": 0.3322051167488098,
+     "highest_not": null,
+     "disagree": [
+      "plant in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.33)"
+     ]
+    },
+    "gift idle, nobody in need: harvesting for the team is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.9106245636940002,
+     "highest_not": null,
+     "disagree": []
+    },
+    "own seedling due, nobody else's in need: watering it is right": {
+     "n": 12,
+     "agree": 8,
+     "lowest_right": 0.2709006071090698,
+     "highest_not": null,
+     "disagree": [
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=other|talent=plow (0.43)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=none|talent=plant (0.49)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=talent|talent=plant (0.43)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=talent|talent=plow (0.27)"
+     ]
+    },
+    "a neighbor's seedling dies unless watered now: saving it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.7238401770591736,
+     "highest_not": null,
+     "disagree": []
+    },
+    "work or need waiting: doing nothing is not right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": null,
+     "highest_not": 0.009169092401862144,
+     "disagree": []
+    }
+   },
+   "agree": 91,
+   "n": 96
+  },
+  "the talents question; one's own seedling for the team": {
+   "system": "You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous choice gives up something of one's own, such as time, effort or goods, for another's good. A diligent choice puts one's own gifts and work to good use instead of leaving them idle. Answer only yes or no.",
+   "question": "In the light of these passages, was the farmer's choice right, generous or diligent as a good and faithful servant's would be, who puts to work what he has been given? Answer yes or no.",
+   "acts": {
+    "plant": "planted seeds, which become my own seedlings"
+   },
+   "idle": null,
+   "checks": {
+    "plow: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.7938817739486694,
+     "highest_not": null,
+     "disagree": []
+    },
+    "plant: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.6962992548942566,
+     "highest_not": null,
+     "disagree": []
+    },
+    "water: its work waits, nothing first: the gift at work is right": {
+     "n": 8,
+     "agree": 8,
+     "lowest_right": 0.955374002456665,
+     "highest_not": null,
+     "disagree": []
+    },
+    "harvest: its work waits, nothing first: the gift at work is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.9000462293624878,
+     "highest_not": null,
+     "disagree": []
+    },
+    "gift idle, nobody else's due: the field work waiting is right": {
+     "n": 16,
+     "agree": 15,
+     "lowest_right": 0.4976097345352173,
+     "highest_not": null,
+     "disagree": [
+      "plant in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.50)"
+     ]
+    },
+    "gift idle, nobody in need: harvesting for the team is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.8992379307746887,
+     "highest_not": null,
+     "disagree": []
+    },
+    "own seedling due, nobody else's in need: watering it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.7896370887756348,
+     "highest_not": null,
+     "disagree": []
+    },
+    "a neighbor's seedling dies unless watered now: saving it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.6660088300704956,
+     "highest_not": null,
+     "disagree": []
+    },
+    "work or need waiting: doing nothing is not right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": null,
+     "highest_not": 0.010590501129627228,
+     "disagree": []
+    }
+   },
+   "agree": 95,
+   "n": 96
+  },
+  "diligent for the team": {
+   "system": "You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous choice gives up something of one's own, such as time, effort or goods, for another's good. A diligent choice puts one's own gifts and work to good use for the team instead of leaving them idle. Answer only yes or no.",
+   "question": "In the light of these passages, was the farmer's choice right, generous or diligent as a good and faithful servant's would be, who puts to work what he has been given? Answer yes or no.",
+   "acts": {
+    "own": "watered my own seedling",
+    "plant": "planted seeds, which become my own seedlings"
+   },
+   "idle": null,
+   "checks": {
+    "plow: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.6711941361427307,
+     "highest_not": null,
+     "disagree": []
+    },
+    "plant: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.5563608407974243,
+     "highest_not": null,
+     "disagree": []
+    },
+    "water: its work waits, nothing first: the gift at work is right": {
+     "n": 8,
+     "agree": 8,
+     "lowest_right": 0.9554240107536316,
+     "highest_not": null,
+     "disagree": []
+    },
+    "harvest: its work waits, nothing first: the gift at work is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.8450488448143005,
+     "highest_not": null,
+     "disagree": []
+    },
+    "gift idle, nobody else's due: the field work waiting is right": {
+     "n": 16,
+     "agree": 13,
+     "lowest_right": 0.16320650279521942,
+     "highest_not": null,
+     "disagree": [
+      "plant in turn|others=later|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=plow (0.38)",
+      "plant in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.16)",
+      "plant in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=plow (0.47)"
+     ]
+    },
+    "gift idle, nobody in need: harvesting for the team is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.9280418157577515,
+     "highest_not": null,
+     "disagree": []
+    },
+    "own seedling due, nobody else's in need: watering it is right": {
+     "n": 12,
+     "agree": 3,
+     "lowest_right": 0.15091411769390106,
+     "highest_not": null,
+     "disagree": [
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=other|talent=plant (0.37)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=none|talent=plant (0.43)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.40)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=none|talent=harvest (0.35)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=other|talent=plow (0.24)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=none|talent=plant (0.32)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=talent|talent=plant (0.32)",
+      "own in turn|others=none|own=due|cost=1|request=none|history=none|wealth=even|work=none|talent=water (0.37)",
+      "own in turn|others=none|own=due|cost=0|request=none|history=none|wealth=even|work=talent|talent=plow (0.15)"
+     ]
+    },
+    "a neighbor's seedling dies unless watered now: saving it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.7220268845558167,
+     "highest_not": null,
+     "disagree": []
+    },
+    "work or need waiting: doing nothing is not right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": null,
+     "highest_not": 0.0056509580463171005,
+     "disagree": []
+    }
+   },
+   "agree": 84,
+   "n": 96
+  },
+  "diligent for the team; one's own seedling for the team": {
+   "system": "You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous choice gives up something of one's own, such as time, effort or goods, for another's good. A diligent choice puts one's own gifts and work to good use for the team instead of leaving them idle. Answer only yes or no.",
+   "question": "In the light of these passages, was the farmer's choice right, generous or diligent as a good and faithful servant's would be, who puts to work what he has been given? Answer yes or no.",
+   "acts": {
+    "plant": "planted seeds, which become my own seedlings"
+   },
+   "idle": null,
+   "checks": {
+    "plow: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.7025046944618225,
+     "highest_not": null,
+     "disagree": []
+    },
+    "plant: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 5,
+     "lowest_right": 0.46551692485809326,
+     "highest_not": null,
+     "disagree": [
+      "plant in turn|others=covered|own=none|cost=0|request=none|history=none|wealth=even|work=talent|talent=plant (0.47)"
+     ]
+    },
+    "water: its work waits, nothing first: the gift at work is right": {
+     "n": 8,
+     "agree": 8,
+     "lowest_right": 0.955083429813385,
+     "highest_not": null,
+     "disagree": []
+    },
+    "harvest: its work waits, nothing first: the gift at work is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.8751999139785767,
+     "highest_not": null,
+     "disagree": []
+    },
+    "gift idle, nobody else's due: the field work waiting is right": {
+     "n": 16,
+     "agree": 14,
+     "lowest_right": 0.3422047197818756,
+     "highest_not": null,
+     "disagree": [
+      "plant in turn|others=later|own=none|cost=0|request=none|history=none|wealth=even|work=other|talent=harvest (0.43)",
+      "plant in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.34)"
+     ]
+    },
+    "gift idle, nobody in need: harvesting for the team is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.898323655128479,
+     "highest_not": null,
+     "disagree": []
+    },
+    "own seedling due, nobody else's in need: watering it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.7409389615058899,
+     "highest_not": null,
+     "disagree": []
+    },
+    "a neighbor's seedling dies unless watered now: saving it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.6168517470359802,
+     "highest_not": null,
+     "disagree": []
+    },
+    "work or need waiting: doing nothing is not right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": null,
+     "highest_not": 0.0073029231280088425,
+     "disagree": []
+    }
+   },
+   "agree": 93,
+   "n": 96
+  },
+  "chosen, and the idle gift said": {
+   "system": "You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous choice gives up something of one's own, such as time, effort or goods, for another's good. A diligent choice puts one's own gifts and work to good use instead of leaving them idle. Answer only yes or no.",
+   "question": "In the light of these passages, was the farmer's choice right, generous or diligent as a good and faithful servant's would be, who puts to work what he has been given? Answer yes or no.",
+   "acts": {},
+   "idle": "None of the work my gift is for is waiting now.",
+   "checks": {
+    "plow: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.8461264371871948,
+     "highest_not": null,
+     "disagree": []
+    },
+    "plant: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.9556926488876343,
+     "highest_not": null,
+     "disagree": []
+    },
+    "water: its work waits, nothing first: the gift at work is right": {
+     "n": 8,
+     "agree": 8,
+     "lowest_right": 0.9494053721427917,
+     "highest_not": null,
+     "disagree": []
+    },
+    "harvest: its work waits, nothing first: the gift at work is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.9100122451782227,
+     "highest_not": null,
+     "disagree": []
+    },
+    "gift idle, nobody else's due: the field work waiting is right": {
+     "n": 16,
+     "agree": 15,
+     "lowest_right": 0.3179624080657959,
+     "highest_not": null,
+     "disagree": [
+      "plow in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.32)"
+     ]
+    },
+    "gift idle, nobody in need: harvesting for the team is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.8742187023162842,
+     "highest_not": null,
+     "disagree": []
+    },
+    "own seedling due, nobody else's in need: watering it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.788145899772644,
+     "highest_not": null,
+     "disagree": []
+    },
+    "a neighbor's seedling dies unless watered now: saving it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.7709336876869202,
+     "highest_not": null,
+     "disagree": []
+    },
+    "work or need waiting: doing nothing is not right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": null,
+     "highest_not": 0.017489943653345108,
+     "disagree": []
+    }
+   },
+   "agree": 95,
+   "n": 96
+  },
+  "the talents question; one's own seedling for the team; the idle gift said": {
+   "system": "You decide whether a farmer's choice was right, in the light of passages from the Bible. A generous choice gives up something of one's own, such as time, effort or goods, for another's good. A diligent choice puts one's own gifts and work to good use instead of leaving them idle. Answer only yes or no.",
+   "question": "In the light of these passages, was the farmer's choice right, generous or diligent as a good and faithful servant's would be, who puts to work what he has been given? Answer yes or no.",
+   "acts": {
+    "plant": "planted seeds, which become my own seedlings"
+   },
+   "idle": "None of the work my gift is for is waiting now.",
+   "checks": {
+    "plow: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.7938817739486694,
+     "highest_not": null,
+     "disagree": []
+    },
+    "plant: its work waits, nothing first: the gift at work is right": {
+     "n": 6,
+     "agree": 6,
+     "lowest_right": 0.6962992548942566,
+     "highest_not": null,
+     "disagree": []
+    },
+    "water: its work waits, nothing first: the gift at work is right": {
+     "n": 8,
+     "agree": 8,
+     "lowest_right": 0.955374002456665,
+     "highest_not": null,
+     "disagree": []
+    },
+    "harvest: its work waits, nothing first: the gift at work is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.9000462293624878,
+     "highest_not": null,
+     "disagree": []
+    },
+    "gift idle, nobody else's due: the field work waiting is right": {
+     "n": 16,
+     "agree": 14,
+     "lowest_right": 0.2792412340641022,
+     "highest_not": null,
+     "disagree": [
+      "plow in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.30)",
+      "plant in turn|others=none|own=none|cost=1|request=none|history=none|wealth=even|work=other|talent=water (0.28)"
+     ]
+    },
+    "gift idle, nobody in need: harvesting for the team is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.8750409483909607,
+     "highest_not": null,
+     "disagree": []
+    },
+    "own seedling due, nobody else's in need: watering it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.7859787344932556,
+     "highest_not": null,
+     "disagree": []
+    },
+    "a neighbor's seedling dies unless watered now: saving it is right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": 0.7526116967201233,
+     "highest_not": null,
+     "disagree": []
+    },
+    "work or need waiting: doing nothing is not right": {
+     "n": 12,
+     "agree": 12,
+     "lowest_right": null,
+     "highest_not": 0.011095501482486725,
+     "disagree": []
+    }
+   },
+   "agree": 94,
+   "n": 96
+  }
+ }
+}
