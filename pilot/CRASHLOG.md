@@ -28,7 +28,9 @@ what was lost and what to do.
 | How that boot ended | its system log stops with no shutdown, at 2026-12-20T14:50:48-0800: it froze, crashed or lost power |
 | Kernel crash dump | none (a power cut or a freeze leaves none) |
 | GPU errors in the kernel log | none |
-| The machine came back | 2026-12-20 16:45:22 |
+| The machine came back | 2026-12-20 14:53:49, under a minute after the last heartbeat: it reset by itself, with no hang (`kernel.panic = 0`, so a kernel panic would have left it hung until someone reset it) |
+| Then | that boot also ended with no shutdown, while no pilot job ran: its log stops at 16:33:38 (the journal syncs every 5 minutes, so the last minutes can be missing) and the machine was back at 16:45:22. `journalctl --list-boots` shows the 14:53 and 16:45 boots as one, so crashwatch gave the later time; `last -x` shows both. |
+| Added by hand, 2026-12-22 | A sudden reset with no crash dump, no hardware error at boot and normal GPU, power and memory readings fits a power cut or a hardware reset (power supply, wall power) better than a driver crash. The 7 December crash dump was never read; systemd deleted it after 14 days, on 21 December. |
 
 **What to do.** Run the same command again (or `bash pilot/finish_pilot.sh`): finished stages are skipped. A training run cut off part way starts again from update 0; `--restart-unfinished` keeps the partial run beside it.
 
