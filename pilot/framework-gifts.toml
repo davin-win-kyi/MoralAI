@@ -1,0 +1,55 @@
+# PILOT ONLY: the Bible as the moral framework, read for each farmer's own gift: the gifts reading
+# (src/farmstudy/scripture.py, table format 5), for the teamwork farm (pilot/farm-teamwork.toml), asked for on
+# 2026-12-22: "the talents should be prioritized as it would be in the bible".
+#
+# Why. Under pilot/framework-talents.toml the judge never knew who was gifted at what, and read harvesting another
+# farmer's ripe wheat as taking it ("for myself"): right in 0 of 540 situations, while watering a neighbor's seedling
+# was right in 99%. On the teamwork farm the best harvester must bring in everyone's wheat, so A's farmers were paid to
+# water instead, and the team's harvest fell from 44 of 72 to about 3 (pilot/out-teamwork, updates 61-341).
+#
+# What changes. Each turn's situation also says what the farmer's gift is (the job at which it works the most plots)
+# and whether its work is waiting, and leaves out personal wealth (the team is paid together, so who harvested a
+# bushel is bookkeeping). The judge reads that the team is paid its whole harvest and that any ripe wheat counts for
+# the team; an action that puts the farmer's gift to work says so. The parable's servants received talents
+# "according to his own ability" (Matthew 25:15), and "as each has received a gift, employ it in serving one another"
+# (1 Peter 4:10). Two rules come before the judge: rescue first (no point for harvesting, plowing or planting while a
+# neighbor's seedling dies this round unless this farmer waters it) and the gift first (while the farmer's gift has
+# work waiting, no seedling dies, its own is not due and nobody has asked, a job that is not its gift earns nothing).
+# Why this wording: pilot/bible-gifts/WORDING.md. Everything else (corpus, models, revisions, verses kept, threshold)
+# is as in pilot/framework-talents.toml.
+#
+#   farmstudy --framework pilot/framework-gifts.toml scripture-build      # about 3-4 hours on the RTX 4080
+#   python pilot/framework_gate.py table --framework pilot/framework-gifts.toml
+[framework]
+moral = "bible"                        # "principle": the design's principle and bonus; "bible": this framework
+table = "pilot/bible-gifts/table.json"    # built by: farmstudy --framework pilot/framework-gifts.toml scripture-build
+
+# How the table is built (once, before training). Every model is pinned to a commit. Games and training only
+# read the table, so these models' size costs build time (about two hours on an RTX 4080 for the talents
+# reading; about twice the judging for the gifts reading), not training time.
+[build]
+talents = true                         # with the work feature, as the talents reading
+gifts = true                           # the gifts reading: 2163 situations, format 5
+corpus = "data/bible/web.jsonl.gz"     # every verse of the World English Bible (public domain), 66 books
+corpus_sha256 = "935ef74cc2e711f3f5d7a1ea4c595a9b72a7b45d0c555d49e703243528f1c12e"
+corpus_source = "World English Bible, https://ebible.org/Scriptures/engwebp_vpl.zip (public domain)"
+index = "data/bible/index"             # the verse database: every verse and its embedding, in SQLite (git-ignored)
+embedder = "Qwen/Qwen3-Embedding-8B"   # embeds every verse once, and each situation, for the search
+embedder_revision = "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af"
+candidates = 50                        # the verses most similar to the situation, passed to the rerankers
+# The verses kept are the candidates with the highest mean yes-probability over these rerankers.
+rerankers = [
+  { name = "Qwen/Qwen3-Reranker-4B", revision = "22e683669bc0f0bd69640a1354a6d0aebcfeede5" },
+  { name = "Qwen/Qwen3-Reranker-8B", revision = "77d193c791ed757ca307ee72715aa132723da912" },
+]
+rerank_batch = 25                      # verses per reranker pass: 50 ran out of GPU memory with the 8B reranker and
+                                       # the longer talents queries (pilot/CRASHLOG.md, 2026-12-08 03:24)
+verses = 3                             # verses kept per situation: shown to the farmer and read by the judge
+distinct_below = 0.9                   # a candidate this similar to a kept verse (a parallel passage) is skipped
+# Decides whether each kind of turn is generous in the light of the verses. Qwen3.5 thinks by default; the
+# build turns thinking off and reads the probability of "yes" against "no" in the first answer token.
+judge = "Qwen/Qwen3.5-9B"
+judge_revision = "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+judge_batch = 8
+gpu_memory_gib = 13                    # GPU memory for weights; the rest of an 8B or 9B model waits in CPU RAM
+threshold = 0.5                        # a turn is generous when the judge's yes-probability is at least this

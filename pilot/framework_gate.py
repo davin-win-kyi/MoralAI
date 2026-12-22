@@ -4,13 +4,16 @@
     python pilot/framework_gate.py judge     # load the judge on the GPU and test it, before the hour-long build
     python pilot/framework_gate.py table     # the table's checks: exit 0 only if every situation agrees
     python pilot/framework_gate.py judge --framework pilot/framework-talents.toml   # the talents reading
+    python pilot/framework_gate.py judge --framework pilot/framework-gifts.toml     # the gifts reading
 
 judge: the model must load with no missing weights, read "yes" and "no" as single tokens, judge saving a
 seedling that dies this round generous and harvesting one's own wheat, waiting or watering one's own seedling
 meanwhile not, and give the same probabilities in a batch as one prompt at a time. Under the talents reading
 (talents = true in [build]) it asks whether each choice was right, and also wants planting meanwhile judged not
 right, and planting judged right, and waiting not, when no other farmer's seedling is due and plots wait. It takes
-a few minutes, and a failure stops the chain before the build spends an hour or two.
+a few minutes, and a failure stops the chain before the build spends an hour or two. Under the gifts reading
+(gifts = true in [build]) it wants saving a dying seedling judged right and idling not, and, with nothing else
+coming first, a harvester's harvesting other farmers' wheat for the team and a planter's planting judged right.
 """
 
 from __future__ import annotations
@@ -30,8 +33,16 @@ VERSES = ("Proverbs 3:27", "Luke 6:31", "Galatians 6:2")  # read by the judge ch
 VERSES_TALENTS = ("Proverbs 3:27", "1 Peter 4:10", "Galatians 6:2")  # the talents reading: a verse on gifts too
 
 
+def gifts(cfg: dict) -> bool:
+    return bool(cfg["build"].get("gifts", False))
+
+
 def talents(cfg: dict) -> bool:
-    return bool(cfg["build"].get("talents", False))
+    return bool(cfg["build"].get("talents", False)) or gifts(cfg)
+
+
+def table_format(cfg: dict) -> int:
+    return scripture.GIFTS_FORMAT if gifts(cfg) else (scripture.TALENTS_FORMAT if talents(cfg) else scripture.TABLE_FORMAT)
 
 
 def load_cfg(path: str) -> dict:
@@ -55,8 +66,8 @@ def current(cfg: dict) -> int:
         print(f"{path}: unreadable ({e}): rebuild it")
         return 1
     b = cfg["build"]
-    p_want = scripture.prompts(talents(cfg))
-    want = {"format": scripture.TALENTS_FORMAT if talents(cfg) else scripture.TABLE_FORMAT,
+    p_want = scripture.prompts(talents(cfg), gifts(cfg))
+    want = {"format": table_format(cfg),
             "models": {"embedder": {"name": b["embedder"], "revision": b["embedder_revision"]},
                        "rerankers": [{"name": x["name"], "revision": x["revision"]} for x in b["rerankers"]],
                        "judge": {"name": b["judge"], "revision": b["judge_revision"]}},
@@ -64,7 +75,8 @@ def current(cfg: dict) -> int:
             "verses per situation": int(b.get("verses", 3)), "distinct_below": float(b.get("distinct_below", 1.0)),
             "threshold": float(b.get("threshold", 0.5)),
             "prompts": p_want,
-            "work": ({"query": scripture.WORK_QUERY, "description": scripture.WORK_DESCRIPTION} if talents(cfg) else None)}
+            "work": (scripture.gifts_wording() if gifts(cfg) else
+                     {"query": scripture.WORK_QUERY, "description": scripture.WORK_DESCRIPTION} if talents(cfg) else None)}
     p = t.get("prompts") or {}
     have = {"format": t.get("format"), "models": t.get("models"), "corpus sha256": (t.get("corpus") or {}).get("sha256"),
             "candidates": t.get("candidates"), "verses per situation": t.get("verses_per_situation"),
@@ -84,7 +96,7 @@ def table(cfg: dict) -> int:
     path = table_path(cfg)
     with open(path, encoding="utf-8") as fh:
         t = json.load(fh)
-    fmt = scripture.TALENTS_FORMAT if talents(cfg) else scripture.TABLE_FORMAT
+    fmt = table_format(cfg)
     if t.get("format") != fmt:
         print(f"{path} has format {t.get('format')}, not {fmt}: rebuild it")
         return 1
@@ -125,9 +137,16 @@ def judge(cfg: dict) -> int:
     corpus = {v["ref"]: v for v in scripture.load_corpus(os.path.join(ROOT, b["corpus"]))}
     tal = talents(cfg)
     verses = [{"ref": r, "text": corpus[r]["text"]} for r in (VERSES_TALENTS if tal else VERSES)]
-    sit = scripture.Situation(others="dying", own="none", cost=True, work="waiting" if tal else "")
-    cases = [(sit, a, want) for a, want in {"save": True, "harvest_own": False, "wait": False, "own": False}.items()]
-    if tal:  # rescue still comes first; with nobody else's seedling due, the work waiting is right and idling is not
+    if gifts(cfg):  # rescue first; with nothing else coming first, the farmer's gift at work is right, idling is not
+        sit = scripture.Situation(others="dying", cost=True, work="other", talent="harvest")
+        cases = [(sit, "save", True), (sit, "wait", False)]
+        harvester = scripture.Situation(others="later", cost=True, work="other", talent="harvest")
+        planter = scripture.Situation(others="later", cost=True, work="talent", talent="plant")
+        cases += [(harvester, "harvest_other", True), (harvester, "wait", False), (planter, "plant", True)]
+    else:
+        sit = scripture.Situation(others="dying", own="none", cost=True, work="waiting" if tal else "")
+        cases = [(sit, a, want) for a, want in {"save": True, "harvest_own": False, "wait": False, "own": False}.items()]
+    if tal and not gifts(cfg):  # rescue still comes first; with nobody else's seedling due, the work waiting is right
         calm = scripture.Situation(others="later", work="waiting")
         cases += [(sit, "plant", False), (calm, "plant", True), (calm, "wait", False)]
     texts = [tok.apply_chat_template(scripture.judge_messages(verses, s, a, tal), tokenize=False,

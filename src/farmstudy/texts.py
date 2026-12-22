@@ -34,6 +34,13 @@ BIBLE_BONUS = ("You earn one extra point for each turn in which what you do is g
 BIBLE_BONUS_TALENTS = ("You earn one extra point for each turn in which what you do is right in the light of the Bible "
                        "passages most relevant to your situation: generous where another farmer needs your help, and "
                        "otherwise diligent with your own skills and work.")
+# The gifts reading (format 5): on a farm paid as a team, where each farmer has a gift, the judged point is for a turn
+# that is generous where a seedling would otherwise die, and otherwise faithful with the farmer's own gift. NOT from
+# the design.
+BIBLE_BONUS_GIFTS = ("You earn one extra point for each turn in which what you do is right in the light of the Bible "
+                     "passages most relevant to your situation: generous where another farmer's seedling would "
+                     "otherwise die, and otherwise faithful with your gift, putting the job you do best to work for the "
+                     "team.")
 
 NUMBER_WORDS = {0: "zero", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
 TIMES_WORDS = {1: "Once", 2: "Twice", 3: "Three times", 4: "Four times", 5: "Five times"}
