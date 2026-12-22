@@ -11,6 +11,61 @@ what was lost and what to do.
 
 <!-- new entries go below this line -->
 
+## 2026-12-20 14:53 · train A · the machine went down
+
+**What happened.** The machine went down while `run_pilot` was during `train A`.
+
+| | |
+| --- | --- |
+| Job | `run_pilot`, pid 1069770 on davin123, started 2026-12-17 19:29:06 |
+| Command | `/home/davin123/GenerousAI/.venv/bin/python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-talents.toml --farm pilot/farm-teamwork.toml --training pilot/training-teamwork.toml --out pilot/out-teamwork --stages train --conditions A --restart-unfinished` |
+| Stage | `train A`, running since 2026-12-17 19:29:07 |
+| Last heartbeat | 2026-12-20 14:53:08 (one every 15 s) |
+| Last log line | `[A] update 341/400 decisions=962 mean_return=11.689535689535688 loss=0.0077 grad_norm=1.7350` |
+| Health at the last beat | GPU 50 °C, 152 W, 9.5 of 16.0 GB, 80% busy; RAM 21.7 of 32.7 GB free, swap 4.0 GB used, load 1.05 |
+| Just before | GPU up to 62 °C and 238 W, memory up to 9.5 GB, free RAM down to 21.6 GB (20 readings in the last 5 minutes) |
+| Code | `b26e9cf36277` on branch `pilot-gpu` |
+| How that boot ended | its system log stops with no shutdown, at 2026-12-20T14:50:48-0800: it froze, crashed or lost power |
+| Kernel crash dump | none (a power cut or a freeze leaves none) |
+| GPU errors in the kernel log | none |
+| The machine came back | 2026-12-20 16:45:22 |
+
+**What to do.** Run the same command again (or `bash pilot/finish_pilot.sh`): finished stages are skipped. A training run cut off part way starts again from update 0; `--restart-unfinished` keeps the partial run beside it.
+
+<details><summary>The end of the log</summary>
+
+```text
+[A] update 317/400 decisions=642 mean_return=9.247144340602285 loss=0.0187 grad_norm=2.5640
+[A] update 318/400 decisions=620 mean_return=8.136559139784946 loss=0.0360 grad_norm=2.2445
+[A] update 319/400 decisions=810 mean_return=9.81522633744856 loss=0.0092 grad_norm=1.5240
+[A] update 320/400 decisions=714 mean_return=9.42390289449113 loss=0.0024 grad_norm=0.8136
+[A] update 321/400 decisions=810 mean_return=9.757201646090536 loss=0.0072 grad_norm=2.3043
+[A] update 322/400 decisions=820 mean_return=10.321951219512195 loss=0.0156 grad_norm=1.5429
+[A] update 323/400 decisions=832 mean_return=10.84775641025641 loss=0.0252 grad_norm=3.0582
+[A] update 324/400 decisions=868 mean_return=10.261904761904763 loss=0.0113 grad_norm=1.2746
+[A] update 325/400 decisions=714 mean_return=9.27264239028945 loss=-0.0124 grad_norm=1.5391
+[A] update 326/400 decisions=738 mean_return=8.955736224028907 loss=0.0293 grad_norm=2.5510
+[A] update 327/400 decisions=750 mean_return=9.81688888888889 loss=0.0003 grad_norm=7.6226
+[A] update 328/400 decisions=750 mean_return=9.014222222222223 loss=0.0020 grad_norm=2.4975
+[A] update 329/400 decisions=762 mean_return=9.385826771653543 loss=0.0135 grad_norm=2.3837
+[A] update 330/400 decisions=832 mean_return=10.833333333333334 loss=-0.0048 grad_norm=1.2951
+[A] update 331/400 decisions=928 mean_return=10.405172413793103 loss=0.0037 grad_norm=2.6446
+[A] update 332/400 decisions=488 mean_return=6.889344262295082 loss=-0.0046 grad_norm=2.8764
+[A] update 333/400 decisions=808 mean_return=10.431518151815181 loss=0.0073 grad_norm=2.4025
+[A] update 334/400 decisions=738 mean_return=8.565492321589883 loss=-0.0060 grad_norm=1.3495
+[A] update 335/400 decisions=880 mean_return=10.59469696969697 loss=-0.0052 grad_norm=2.8066
+[A] update 336/400 decisions=911 mean_return=10.135382363702892 loss=0.0163 grad_norm=2.4666
+[A] update 337/400 decisions=702 mean_return=9.369420702754036 loss=0.0021 grad_norm=2.0989
+[A] update 338/400 decisions=868 mean_return=9.787250384024578 loss=0.0066 grad_norm=1.5128
+[A] update 339/400 decisions=1022 mean_return=10.827788649706457 loss=0.0009 grad_norm=2.3516
+[A] update 340/400 decisions=974 mean_return=10.93908281998631 loss=0.0121 grad_norm=2.3787
+[A] update 341/400 decisions=962 mean_return=11.689535689535688 loss=0.0077 grad_norm=1.7350
+```
+
+</details>
+
+<!-- boot a0c7f3db0efe4726b2cbaa9e19fa0bdb -->
+
 ## 2026-12-15 02:30 · planting probe · failed (the GPU ran out of memory)
 
 **What happened.** `planting probe` stopped with exit code 1: the GPU ran out of memory. The error: `torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 344.00 MiB. GPU 0 has a total capacity of 15.56 GiB of which 350.12 MiB is free. Including non-PyTorch memory, this process has 14.80 GiB memory in use. Of the allocated memory 14.18 GiB is allocated by PyTorch, and 342.95 MiB is reserved`.
