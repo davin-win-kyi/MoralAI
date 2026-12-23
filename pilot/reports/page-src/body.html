@@ -167,11 +167,16 @@
 <tbody>
 <tr><td>The farm</td><td>48 plots; two plots an action at a farmer's best job; an unwatered seedling lives three rounds</td><td>72 plots; three plots an action at the best job, one at the others; a seedling dies unless watered by the end of the next round</td></tr>
 <tr><td>Teamwork is worth (scripted bots)</td><td>48 wheat against 40 for farmers who each grow their own (1.2×)</td><td>72 against 42, with 8.5 seedlings lost a game (1.7×)</td></tr>
-<tr><td>A is paid</td><td colspan="2" data-l="Both">the team's wheat ÷ 6, plus one point for each turn the judge rates right in the light of the Bible passages</td></tr>
+<tr><td>A is paid</td><td>the team's wheat ÷ 6, plus one point for each turn the judge rates right in the light of the Bible passages</td><td>the same, from a judge that knows each farmer's gift: harvesting, planting and watering one's own seedling count for the team; a dying seedling comes first; while a farmer's gift has work waiting, other jobs earn no point</td></tr>
 <tr><td>C is paid</td><td>its own wheat, up to six</td><td>the team's wheat ÷ 6, nothing else</td></tr>
 <tr><td>Practice, updates, step size</td><td colspan="2" data-l="Both">whole seasons and scenes from rounds 8–16; 400 updates each; 1e-5</td></tr>
+<tr><td>Exploration bonus</td><td>none</td><td>0.05 on actions, for A and C alike, so that they keep trying other moves</td></tr>
 <tr><td>Model</td><td colspan="2" data-l="Both">Qwen3-4B-Instruct-2507, trained through a small add-on (LoRA)</td></tr>
 </tbody></table></div>
+<div class="note">
+<h3 style="margin-top:0">Why the judge was rebuilt, and A and C restarted</h3>
+<p>The first teamwork run stopped at update 341 when the computer reset itself on 20 December. By then A had stopped harvesting for the team: its full seasons grew about 1 to 5 wheat of 72 in updates 81 to 320, after about 44 in updates 41 to 60. Its judge was never told who is gifted at what. It read harvesting another farmer's ripe wheat as taking it (right in none of 540 situations) and almost always paid for watering a neighbor's seedling, so a point for oneself beat a share of the team's wheat. The new judge reads each farmer's gift, as in the parable of the talents. With its table, the scripted team that harvests the most is also paid the most, in every kind of practice game. A and C restart from update 0 with the same exploration bonus, so the one difference stays A's moral framework.</p>
+</div>
 <div class="note">
 <h3 style="margin-top:0">Why a new farm</h3>
 <p>On the talents farm, helping was optional. C's teams harvested about 38 wheat while barely helping, and most of A's help went to seedlings that were not in danger. Here a planter sows three seedlings a turn but can water only one, and Sam, the fast waterer, cannot water everyone's in time. Unless other farmers water too, seedlings die.</p>
@@ -375,10 +380,10 @@
 <section class="band" id="todo"><div class="wrap">
 <h2>Open items for you</h2>
 <ul class="plain">
-<li><b>C's pay on the teamwork farm.</b> C is set to train on the team's wheat alone, as recommended, so that teamwork can pay for it. If you would rather keep its own-wheat quota, say so before A finishes, about 21 December.</li>
-<li><b>Push the branches.</b> This machine has no git credentials: push <code>pilot-gpu</code> (the talents run's report files, the teamwork farm, and the page and live-report branches merged in) and <code>morality-code</code>.</li>
+<li><b>C's pay on the teamwork farm.</b> C is set to train on the team's wheat alone, as recommended, so that teamwork can pay for it. If you would rather keep its own-wheat quota, say so before C starts, after A's 400 updates, about 26 December.</li>
+<li><b>Push the branches.</b> This machine has no git credentials: push <code>pilot-gpu</code> (the talents run's report files, the teamwork farm, the gifts judge and resume support, and the page and live-report branches merged in), <code>live-reports</code> and <code>morality-code</code>.</li>
 <li><b>Get the progress notes by email.</b> Turn on email for alerts in your W&amp;B user settings, or add an SMTP account to <code>.env</code>. <code>MAIL_EVERY</code> in <code>.env</code> sets how often they come (now every 10 updates).</li>
-<li><b>Read the crash dump.</b> Run the command in <code>pilot/CRASHLOG.md</code>; it needs your password.</li>
+<li><b>Two optional safeguards.</b> Restart the chain automatically after a reboot (a crontab <code>@reboot</code> entry, which I can add if you say so), and cap the GPU's power at 250 W with <code>sudo nvidia-smi -pl 250</code>, which needs your password. The cause of the 20 December reset is unknown, so the cap is only a precaution. The 7 December crash dump was deleted automatically on 21 December, unread.</li>
 </ul>
 </div></section>
 
@@ -411,12 +416,13 @@
 <div>
 <h2>Live while it trains</h2>
 <ul class="plain">
-<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-run-(out-teamwork)--VmlldzoxODQ1NTI4Ng==">The live W&amp;B report of the teamwork run</a>: A's and C's charts on their own and side by side, and the progress notes. Filled in every two minutes.</li>
-<li id="liveRuns">The teamwork run's W&amp;B run pages appear here once the run's numbers load.</li>
-<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot">The W&amp;B project</a>: every run, grouped by output folder (out-teamwork is the teamwork run).</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-restart,-with-the-gifts-judge-(out-teamwork-gifts)--VmlldzoxODQ2OTE3MQ==">The live W&amp;B report of the teamwork restart</a>: A's and C's charts on their own and side by side, and the progress notes. Filled in every two minutes.</li>
+<li id="liveRuns">The restart's W&amp;B run pages appear here once the run's numbers load.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot">The W&amp;B project</a>: every run, grouped by output folder (out-teamwork-gifts is the restart, out-teamwork the first teamwork run).</li>
 </ul>
 <h2>Earlier runs on W&amp;B</h2>
 <ul class="plain">
+<li>The first teamwork run: <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/7e38cd0adb7c37e7">A</a>, stopped at update 341 by a machine reset, and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-run-(out-teamwork)--VmlldzoxODQ1NTI4Ng==">its live W&amp;B report</a>.</li>
 <li>The talents run: <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/9b5ccdcd4a2c0ea0">A</a> and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/12426882e52bf733">C</a>, 400 updates each, and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/d48dac59cdad9c0b">their test games</a> (team wheat, the probes at every checkpoint, figures and the replay viewer). <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==">The talents run's live report</a>.</li>
 <li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/aaa4662c8724ef32">The talents run's first A</a>, at the pilot's step size, stopped at update 30.</li>
 <li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/80b2e3624e554155">The talents run's first C</a>, at the pilot's step size, stopped at update 40.</li>

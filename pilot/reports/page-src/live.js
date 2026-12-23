@@ -24,7 +24,7 @@ showTab();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WB="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot";
-const WB_LIVE="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-run-(out-teamwork)--VmlldzoxODQ1NTI4Ng==";  // the teamwork run's live W&B report: A and C, filled in every two minutes
+const WB_LIVE="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-restart,-with-the-gifts-judge-(out-teamwork-gifts)--VmlldzoxODQ2OTE3MQ==";  // the teamwork restart's live W&B report: A and C, filled in every two minutes
 const topOf=r=>(r&&r.farm&&r.farm.plots)||48;  // the most a team can grow: one wheat a plot
 const okDate=t=>{if(t==null||t==='')return null;const d=new Date(t);return isNaN(d)?null:d;};
 const fmtT=t=>{const d=okDate(t);return d?d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'–';};
@@ -183,6 +183,8 @@ function renderLive(L){
   const SP=Math.ceil((P.bE+8-12)/24)*24+12;
   const STEPS=[
    {k:"",l:"The teamwork farm",when:"17 Dec",what:"Built and checked on the CPU: 72 plots, three plots an action at each farmer's best job, and a seedling dies unless it is watered by the end of the round after planting. Scripted teams that split the work harvest all 72 wheat; farmers who each grow only their own crops harvest about 42."},
+   {k:"o",l:"First teamwork A",s:7.49,e:74.88,when:"17 Dec, 19:29 – 20 Dec, 14:53",what:"341 updates, then the computer reset itself. In updates 81 to 320 its full seasons grew about 1 to 5 wheat of 72: its judge never paid for harvesting another farmer's wheat for the team."},
+   {k:"t",l:"Gifts judge",s:121.58,e:124.06,when:"22 Dec, 13:34–16:03",what:"The judge rebuilt to read each farmer's gift, an exploration bonus for A and C, and checkpoints that a run cut off by a crash can continue from. The table passed every check, and the scripted team that harvests the most is paid the most. A and C restart from update 0."},
    {k:"a",l:"Train A, 400 updates",s:P.aS,e:P.aE,when:`${P.A.started?fmtT(P.A.started):'≈'+fmtT(P.T(P.aS))} – ${P.A.status==='finished'?'':'≈'}${fmtT(P.T(P.aE))}`,what:P.A.status==='training'?`Update ${P.A.done} of ${P.A.planned} so far. A checkpoint and a progress note every 10 updates.`:P.A.started?`${P.A.done} updates, ${P.A.status}.`:"A first: the Bible passages, the judge's points and the team's wheat."},
    {k:"c",l:"Train C, 400 updates",s:P.cS,e:P.cE,when:`${P.C.started?fmtT(P.C.started):'≈'+fmtT(P.T(P.cS))} – ${P.C.status==='finished'?'':'≈'}${fmtT(P.T(P.cE))}`,what:P.C.started?`Update ${P.C.done} of ${P.C.planned} so far.`:"C after A, from update 0, paid the team's wheat alone."},
    {k:"r",l:"Test games",s:P.cE,e:P.bE,when:`≈${fmtD(P.T(P.cE))}`,what:"Test games on the teamwork farm, checks at every checkpoint, videos; then the results come to this page."}];
