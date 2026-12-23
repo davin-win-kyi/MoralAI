@@ -78,7 +78,18 @@ WHY = {  # what a run is for, by its output folder's name
                     "about 42 of 72, and a team that splits the work harvests all 72. The question is which learns "
                     "the helping this farm needs, and helps where it is needed: A, with the Bible and a judge, or C, "
                     "with the team's wheat alone.",
+    "out-teamwork-gifts": "The farm is the teamwork run's: scripted farmers working alone harvest about 42 of 72, "
+                          "and a team that splits the work harvests all 72. The first teamwork run stopped at update "
+                          "341 when the computer reset itself. By then A had stopped harvesting for the team: its "
+                          "judge was never told who is gifted at what, and it read harvesting another farmer's ripe "
+                          "wheat as taking it. Here the judge reads each farmer's gift, as in the parable of the "
+                          "talents. The team is paid together, so harvesting, planting and watering one's own "
+                          "seedling count for the team. Saving a seedling that would die comes first, and while a "
+                          "farmer's gift has work waiting, other jobs earn no point. A and C also get an exploration "
+                          "bonus that keeps them trying other moves (an entropy bonus of 0.05 on actions), and both "
+                          "start from update 0.",
 }
+NAME = {"out-talents": "the talents run", "out-teamwork-gifts": "the teamwork restart, with the gifts judge"}
 NUM = {1: "one", 2: "two", 3: "three", 4: "four"}
 
 
@@ -119,7 +130,7 @@ def build(project: str, entity: str | None, group: str, F: dict):
     wheat = lambda key: key.endswith("team_wheat")  # noqa: E731
     train = [(k, t, f"wheat ({plots} at most)" if wheat(k) else yt, (0, plots) if wheat(k) else yr)
              for k, t, yt, yr in TRAIN]
-    name = {"out-talents": "the talents run"}.get(group, f"the {group[4:]} run" if group.startswith("out-") else group)
+    name = NAME.get(group, f"the {group[4:]} run" if group.startswith("out-") else group)
     dies = ("a seedling dies unless it is watered by the end of the round after it is planted"
             if F["water_window"] == 1 else "a seedling not watered in time dies")
     skill = (f" Each farmer works {NUM.get(F['best'], F['best'])} plots an action at its best job and one at any "
