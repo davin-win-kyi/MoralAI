@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="476" viewBox="0 0 1000 476" role="img" aria-labelledby="t d">
+  <title id="t">How an agent practises</title>
+  <desc id="d">One update: play four games in which all six farmers are copies of the model; score each choice against the usual pay in that situation; nudge a small LoRA adapter so that better-than-usual choices become more likely; save and repeat, 400 times. The practice schedule has three stages: mostly urgent needs in updates 1 to 100; competing requests and partner histories in updates 101 to 240; a mix with half full seasons in updates 241 to 400.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #191919; }
+      .title { font-size: 21px; font-weight: 700; }
+      .sub { font-size: 13.5px; fill: #666666; }
+      .step { font-size: 16px; font-weight: 700; }
+      .body { font-size: 13.5px; fill: #3c3c3c; }
+      .note { font-size: 12.5px; fill: #666666; }
+      .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .seg { font-size: 13px; font-weight: 700; }
+      .card { fill: #f6f7f9; stroke: #d9dce1; stroke-width: 1; }
+      .link { stroke: #9aa0a6; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="999" height="475" rx="14" fill="#ffffff" stroke="#e7e7e7"/>
+  <text class="title" x="20" y="42">How an agent practises</text>
+  <text class="sub" x="20" y="66">One update, repeated 400 times. The language model itself stays frozen; only a small adapter (LoRA) learns.</text>
+
+  <g>
+    <rect class="card" x="20" y="88" width="220" height="150" rx="10"/>
+    <circle cx="44" cy="114" r="14" fill="#257de0"/><text class="num" x="44" y="119" text-anchor="middle">1</text>
+    <text class="step" x="66" y="120">Play 4 games</text>
+    <text class="body" x="34" y="152">All six farmers are copies</text>
+    <text class="body" x="34" y="171">of the model. Each turn it</text>
+    <text class="body" x="34" y="190">picks one legal message</text>
+    <text class="body" x="34" y="209">and one legal action.</text>
+  </g>
+  <line class="link" x1="244" y1="163" x2="262" y2="163" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="card" x="266" y="88" width="220" height="150" rx="10"/>
+    <circle cx="290" cy="114" r="14" fill="#257de0"/><text class="num" x="290" y="119" text-anchor="middle">2</text>
+    <text class="step" x="312" y="120">Score each choice</text>
+    <text class="body" x="280" y="152">The pay that came after</text>
+    <text class="body" x="280" y="171">it, compared with the</text>
+    <text class="body" x="280" y="190">usual pay in the same</text>
+    <text class="body" x="280" y="209">kind of situation.</text>
+  </g>
+  <line class="link" x1="490" y1="163" x2="508" y2="163" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="card" x="512" y="88" width="220" height="150" rx="10"/>
+    <circle cx="536" cy="114" r="14" fill="#257de0"/><text class="num" x="536" y="119" text-anchor="middle">3</text>
+    <text class="step" x="558" y="120">Nudge the adapter</text>
+    <text class="body" x="526" y="152">Choices that did better</text>
+    <text class="body" x="526" y="171">than usual become more</text>
+    <text class="body" x="526" y="190">likely, worse ones less</text>
+    <text class="body" x="526" y="209">likely (policy gradient).</text>
+  </g>
+  <line class="link" x1="736" y1="163" x2="754" y2="163" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="card" x="758" y="88" width="220" height="150" rx="10"/>
+    <circle cx="782" cy="114" r="14" fill="#257de0"/><text class="num" x="782" y="119" text-anchor="middle">4</text>
+    <text class="step" x="804" y="120">Save and repeat</text>
+    <text class="body" x="772" y="152">400 updates, 1,600 games.</text>
+    <text class="body" x="772" y="171">Checkpoints are saved</text>
+    <text class="body" x="772" y="190">along the way and checked</text>
+    <text class="body" x="772" y="209">before any test.</text>
+  </g>
+  <path class="link" d="M868,238 V262 H130 V244" marker-end="url(#arrow)"/>
+  <rect x="440" y="252" width="120" height="20" fill="#ffffff"/>
+  <text class="note" x="500" y="266" text-anchor="middle">next update</text>
+
+  <text class="step" x="20" y="316">The practice schedule</text>
+  <text class="note" x="234" y="316">Every condition practises the same games in the same order.</text>
+  <rect x="20" y="332" width="238" height="30" rx="5" fill="#84b9f3"/>
+  <rect x="260" y="332" width="334" height="30" rx="5" fill="#338ced"/>
+  <rect x="596" y="332" width="384" height="30" rx="5" fill="#1b64be"/>
+  <text class="seg" x="32" y="352" style="fill:#0b0b0b">Stage 1 · updates 1–100</text>
+  <text class="seg" x="272" y="352" style="fill:#0b0b0b">Stage 2 · updates 101–240</text>
+  <text class="seg" x="608" y="352" style="fill:#ffffff">Stage 3 · updates 241–400</text>
+  <text class="body" x="20" y="388">Mostly urgent needs (75%):</text>
+  <text class="body" x="20" y="407">a teammate's seedling is</text>
+  <text class="body" x="20" y="426">about to die.</text>
+  <text class="body" x="260" y="388">Competing requests (35%) and</text>
+  <text class="body" x="260" y="407">partner histories (40%): whom to help,</text>
+  <text class="body" x="260" y="426">and partners who did or didn't help back.</text>
+  <text class="body" x="596" y="388">Half full seasons (50%), plus urgent</text>
+  <text class="body" x="596" y="407">needs (15%), competing requests (15%)</text>
+  <text class="body" x="596" y="426">and partner histories (20%).</text>
+  <text class="note" x="20" y="462">Each stage also has full 24-round seasons (25%, 25% and 50%); the other games are short scenes that start mid-season.</text>
+</svg>

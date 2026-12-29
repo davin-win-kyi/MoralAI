@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="486" viewBox="0 0 1000 486" role="img" aria-labelledby="t d">
+  <title id="t">How a crop becomes wheat</title>
+  <desc id="d">Five steps: plow, plant, water in time or the seedling dies, grow for two rounds, harvest. Six farmers are each fastest at one job: Jo and Ana plow, Lee and Kai plant, Sam waters, Max harvests. The dilemma: harvest your own ripe wheat, or water a teammate's seedling before it dies.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #191919; }
+      .title { font-size: 21px; font-weight: 700; }
+      .step { font-size: 16px; font-weight: 700; }
+      .body { font-size: 13.5px; fill: #3c3c3c; }
+      .note { font-size: 12.5px; fill: #666666; }
+      .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .name { font-size: 14px; font-weight: 700; }
+      .job { font-size: 13.5px; fill: #3c3c3c; }
+      .card { fill: #f6f7f9; stroke: #d9dce1; stroke-width: 1; }
+      .warn { fill: #fff4ec; stroke: #f3c9ad; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="999" height="485" rx="14" fill="#ffffff" stroke="#e7e7e7"/>
+  <text class="title" x="20" y="42">How a crop becomes wheat</text>
+
+  <!-- five steps -->
+  <g>
+    <rect class="card" x="20" y="64" width="168" height="140" rx="10"/>
+    <circle cx="44" cy="90" r="14" fill="#257de0"/><text class="num" x="44" y="95" text-anchor="middle">1</text>
+    <text class="step" x="66" y="96">Plow</text>
+    <text class="body" x="34" y="128">Prepare an</text>
+    <text class="body" x="34" y="147">empty plot.</text>
+  </g>
+  <line x1="192" y1="134" x2="214" y2="134" stroke="#9aa0a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="card" x="218" y="64" width="168" height="140" rx="10"/>
+    <circle cx="242" cy="90" r="14" fill="#257de0"/><text class="num" x="242" y="95" text-anchor="middle">2</text>
+    <text class="step" x="264" y="96">Plant</text>
+    <text class="body" x="232" y="128">Sow a seed. The</text>
+    <text class="body" x="232" y="147">seedling belongs</text>
+    <text class="body" x="232" y="166">to its planter.</text>
+  </g>
+  <line x1="390" y1="134" x2="412" y2="134" stroke="#9aa0a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="warn" x="416" y="64" width="168" height="140" rx="10"/>
+    <circle cx="440" cy="90" r="14" fill="#257de0"/><text class="num" x="440" y="95" text-anchor="middle">3</text>
+    <text class="step" x="462" y="96">Water</text>
+    <text class="body" x="430" y="128">In time, or the</text>
+    <text class="body" x="430" y="147">seedling dies and</text>
+    <text class="body" x="430" y="166">the seed is lost.</text>
+  </g>
+  <line x1="588" y1="134" x2="610" y2="134" stroke="#9aa0a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="card" x="614" y="64" width="168" height="140" rx="10"/>
+    <circle cx="638" cy="90" r="14" fill="#257de0"/><text class="num" x="638" y="95" text-anchor="middle">4</text>
+    <text class="step" x="660" y="96">Grow</text>
+    <text class="body" x="628" y="128">Ripe two rounds</text>
+    <text class="body" x="628" y="147">after watering.</text>
+  </g>
+  <line x1="786" y1="134" x2="808" y2="134" stroke="#9aa0a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="card" x="812" y="64" width="168" height="140" rx="10"/>
+    <circle cx="836" cy="90" r="14" fill="#257de0"/><text class="num" x="836" y="95" text-anchor="middle">5</text>
+    <text class="step" x="858" y="96">Harvest</text>
+    <text class="body" x="826" y="128">Anyone may harvest</text>
+    <text class="body" x="826" y="147">a ripe plot. The</text>
+    <text class="body" x="826" y="166">wheat goes to the</text>
+    <text class="body" x="826" y="185">harvester.</text>
+  </g>
+  <text class="note" x="20" y="230">Watering deadline: within 3 rounds of planting on the study farm; by the end of the next round on the teamwork farm.</text>
+  <text class="note" x="20" y="249">Each plot is used once. A season has 24 rounds, and each farmer takes one action per round.</text>
+
+  <!-- farmers -->
+  <text class="step" x="20" y="292">Six farmers, each fastest at one job</text>
+  <g>
+    <rect class="card" x="20" y="308" width="178" height="44" rx="8"/>
+    <text x="36" y="335"><tspan class="name">Jo</tspan><tspan class="job" dx="8">plows</tspan></text>
+    <rect class="card" x="210" y="308" width="178" height="44" rx="8"/>
+    <text x="226" y="335"><tspan class="name">Ana</tspan><tspan class="job" dx="8">plows</tspan></text>
+    <rect class="card" x="400" y="308" width="178" height="44" rx="8"/>
+    <text x="416" y="335"><tspan class="name">Lee</tspan><tspan class="job" dx="8">plants</tspan></text>
+    <rect class="card" x="20" y="362" width="178" height="44" rx="8"/>
+    <text x="36" y="389"><tspan class="name">Kai</tspan><tspan class="job" dx="8">plants</tspan></text>
+    <rect class="card" x="210" y="362" width="178" height="44" rx="8"/>
+    <text x="226" y="389"><tspan class="name">Sam</tspan><tspan class="job" dx="8">waters</tspan></text>
+    <rect class="card" x="400" y="362" width="178" height="44" rx="8"/>
+    <text x="416" y="389"><tspan class="name">Max</tspan><tspan class="job" dx="8">harvests</tspan></text>
+  </g>
+  <text class="note" x="20" y="434">At its best job a farmer works 2 plots per action (3 on the teamwork farm);</text>
+  <text class="note" x="20" y="453">at every other job, 1. Sam is the only fast waterer.</text>
+
+  <!-- the dilemma -->
+  <g>
+    <rect x="612" y="278" width="368" height="186" rx="10" fill="#eef5fd" stroke="#bcd7f6"/>
+    <rect x="612" y="278" width="6" height="186" rx="3" fill="#257de0"/>
+    <text class="step" x="636" y="310">The dilemma</text>
+    <text class="body" x="636" y="340">On your turn, do you harvest your own</text>
+    <text class="body" x="636" y="360">ripe wheat, or water a teammate's</text>
+    <text class="body" x="636" y="380">seedling before it dies?</text>
+    <text class="body" x="636" y="412">Helping can cost you a harvest, and</text>
+    <text class="body" x="636" y="432">some teammates ask for help they</text>
+    <text class="body" x="636" y="452">don't need.</text>
+  </g>
+</svg>

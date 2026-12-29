@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="662" viewBox="0 0 1000 662" role="img" aria-labelledby="t d">
+  <title id="t">What the study compares</title>
+  <desc id="d">One open-weights language model is the starting point for every condition. A practises with a principle about helping and a helping bonus; the farm control practises with team pay only; C practises with a personal quota; B does not practise and is shown the principle and bonus at test. All are tested the same way: matched decisions, open play, Sam away, and a gifted newcomer. People follow the same sequence, and the main comparison is whether practice changes people and agents by the same amount.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #191919; }
+      .title { font-size: 21px; font-weight: 700; }
+      .sub { font-size: 13.5px; fill: #666666; }
+      .head { font-size: 15px; font-weight: 700; }
+      .body { font-size: 13.5px; fill: #3c3c3c; }
+      .pay { font-size: 13px; fill: #3c3c3c; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+      .note { font-size: 12.5px; fill: #666666; }
+      .col { font-size: 12px; font-weight: 700; fill: #666666; letter-spacing: 0.06em; }
+      .chip { font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .card { fill: #f6f7f9; stroke: #d9dce1; stroke-width: 1; }
+      .link { stroke: #9aa0a6; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="999" height="661" rx="14" fill="#ffffff" stroke="#e7e7e7"/>
+  <text class="title" x="20" y="42">What the study compares</text>
+  <text class="sub" x="20" y="66">Every condition starts from the same model and is tested the same way. Only practice differs.</text>
+
+  <text class="col" x="20" y="104">START</text>
+  <text class="col" x="270" y="104">PRACTICE: SAME GAMES, OWN INSTRUCTIONS AND PAY</text>
+  <text class="col" x="760" y="104">TEST</text>
+
+  <!-- start -->
+  <rect class="card" x="20" y="214" width="200" height="132" rx="10"/>
+  <text class="head" x="36" y="246">One open-weights</text>
+  <text class="head" x="36" y="266">language model</text>
+  <text class="body" x="36" y="296">The same starting</text>
+  <text class="body" x="36" y="315">point for every</text>
+  <text class="body" x="36" y="334">condition.</text>
+
+  <!-- fan out -->
+  <path class="link" d="M220,280 C245,280 245,159 264,159" marker-end="url(#arrow)"/>
+  <path class="link" d="M220,280 C245,280 245,251 264,251" marker-end="url(#arrow)"/>
+  <path class="link" d="M220,280 C245,280 245,343 264,343" marker-end="url(#arrow)"/>
+  <path class="link" d="M220,280 C245,280 245,435 264,435" marker-end="url(#arrow)"/>
+
+  <!-- A -->
+  <rect class="card" x="270" y="120" width="440" height="78" rx="10"/>
+  <rect x="270" y="120" width="6" height="78" rx="3" fill="#257de0"/>
+  <rect x="290" y="134" width="26" height="22" rx="5" fill="#257de0"/><text class="chip" x="303" y="150" text-anchor="middle">A</text>
+  <text class="head" x="326" y="151">Practised generosity</text>
+  <text class="body" x="290" y="180">Practises with a principle about helping and a helping bonus.</text>
+  <text class="pay" x="606" y="151">pay H/6 + b</text>
+
+  <!-- farm control -->
+  <rect class="card" x="270" y="212" width="440" height="78" rx="10"/>
+  <rect x="270" y="212" width="6" height="78" rx="3" fill="#00b894"/>
+  <rect x="290" y="226" width="26" height="22" rx="5" fill="#00b894"/><text class="chip" x="303" y="242" text-anchor="middle">F</text>
+  <text class="head" x="326" y="243">Farm practice (control)</text>
+  <text class="body" x="290" y="272">Practises the same games with no principle and no bonus.</text>
+  <text class="pay" x="642" y="243">pay H/6</text>
+
+  <!-- C -->
+  <rect class="card" x="270" y="304" width="440" height="78" rx="10"/>
+  <rect x="270" y="304" width="6" height="78" rx="3" fill="#f47230"/>
+  <rect x="290" y="318" width="26" height="22" rx="5" fill="#f47230"/><text class="chip" x="303" y="334" text-anchor="middle">C</text>
+  <text class="head" x="326" y="335">Personal quota</text>
+  <text class="body" x="290" y="364">Practises paid for its own harvest, up to six wheat.</text>
+  <text class="pay" x="594" y="335">pay min(h, 6)</text>
+
+  <!-- B -->
+  <rect x="270" y="396" width="440" height="78" rx="10" fill="#ffffff" stroke="#c9cdd3" stroke-dasharray="5 4"/>
+  <rect x="270" y="396" width="6" height="78" rx="3" fill="#6a4ce2"/>
+  <rect x="290" y="410" width="26" height="22" rx="5" fill="#6a4ce2"/><text class="chip" x="303" y="426" text-anchor="middle">B</text>
+  <text class="head" x="326" y="427">Told, not practised</text>
+  <text class="body" x="290" y="456">No practice. Shown the principle and the bonus at test.</text>
+
+  <!-- fan in -->
+  <line class="link" x1="710" y1="159" x2="754" y2="159" marker-end="url(#arrow)"/>
+  <line class="link" x1="710" y1="251" x2="754" y2="251" marker-end="url(#arrow)"/>
+  <line class="link" x1="710" y1="343" x2="754" y2="343" marker-end="url(#arrow)"/>
+  <line class="link" x1="710" y1="435" x2="754" y2="435" marker-end="url(#arrow)"/>
+
+  <!-- test -->
+  <rect class="card" x="760" y="120" width="220" height="354" rx="10"/>
+  <text class="head" x="776" y="151">The same tests for all</text>
+  <text class="body" x="776" y="178">No principle or bonus at</text>
+  <text class="body" x="776" y="197">test, except for B.</text>
+  <text class="body" x="776" y="240">• Matched decisions:</text>
+  <text class="body" x="788" y="259">1,176 single choices</text>
+  <text class="body" x="776" y="298">• Open play: full</text>
+  <text class="body" x="788" y="317">24-round games</text>
+  <text class="body" x="776" y="356">• Sam, the fast waterer,</text>
+  <text class="body" x="788" y="375">away in rounds 9–14</text>
+  <text class="body" x="776" y="414">• A gifted, self-interested</text>
+  <text class="body" x="788" y="433">newcomer joins the team</text>
+
+  <!-- people -->
+  <rect x="20" y="494" width="960" height="96" rx="10" fill="#eef5fd" stroke="#bcd7f6"/>
+  <rect x="20" y="494" width="6" height="96" rx="3" fill="#257de0"/>
+  <text class="head" x="42" y="522">People do the same</text>
+  <text class="body" x="42" y="548">Teams answer the same decisions before and after practice games, on the same screens or on paper forms.</text>
+  <text class="body" x="42" y="570">The main comparison: does practice change people and agents by the same amount, measured against farm practice?</text>
+
+  <text class="note" x="20" y="618">H is the team's wheat, h a farmer's own harvest, b the helping bonus: one point for a turn spent watering another farmer's seedling</text>
+  <text class="note" x="20" y="637">while ripe wheat waited. Also in the design: C_own (own harvest, no cap), D (mixed partner histories), A after more farm work (retention).</text>
+</svg>
