@@ -11,6 +11,64 @@ what was lost and what to do.
 
 <!-- new entries go below this line -->
 
+## 2026-12-28 19:32 · matched trials for the framework · failed (exit code 1)
+
+**What happened.** `matched trials for the framework` stopped with exit code 1. The error: `ValueError: the gifts table ./pilot/bible-gifts/table.json needs the farmer's gift in each turn's situation (situation_from_state(..., gifts=True)); this one has none`.
+
+| | |
+| --- | --- |
+| Job | `run_pilot`, pid 297771 on davin123, started 2026-12-28 18:19:03 |
+| Command | `/home/davin123/GenerousAI/.venv/bin/python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-gifts.toml --farm pilot/farm-teamwork.toml --training pilot/training-teamwork-gifts.toml --out pilot/out-teamwork-gifts --stages eval,collect` |
+| Stage | `matched trials for the framework`, running since 2026-12-28 19:32:01 |
+| Stages finished | self-play A, self-play B, self-play C, original model with A's test prompt, Sam away A from seed 1000, Sam away A from seed 1001, Sam away A from seed 1002, Sam away B from seed 1000, Sam away B from seed 1001, Sam away B from seed 1002, Sam away C from seed 1000, Sam away C from seed 1001, Sam away C from seed 1002, gifted newcomer E_A, gifted newcomer E_B, gifted newcomer E_C, mixed team, five A and one C, five A and one gifted C |
+| Last heartbeat | 2026-12-28 19:32:01 (one every 15 s) |
+| Last log line | `ValueError: the gifts table ./pilot/bible-gifts/table.json needs the farmer's gift in each turn's situation (situation_from_state(..., gifts=True)); this one has none` |
+| Health at the last beat | GPU 40 °C, 38 W, 0.3 of 16.0 GB, 0% busy; RAM 25.9 of 32.7 GB free, swap 3.4 GB used, load 1.11 |
+| Just before | GPU up to 55 °C and 174 W, memory up to 8.8 GB, free RAM down to 24.6 GB (23 readings in the last 5 minutes) |
+| Code | `4fa648dba670` on branch `pilot-gpu` |
+
+**What to do.** Read the log below (all of it: `/home/davin123/GenerousAI/pilot/out-teamwork-gifts/logs/matched_trials_for_the_framework.log`). Fix it, then: run the same command again (or `bash pilot/finish_pilot.sh`): finished stages are skipped. A training run cut off part way starts again from update 0; `--restart-unfinished` keeps the partial run beside it.
+
+<details><summary>The end of the log</summary>
+
+```text
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/davin123/GenerousAI/src/farmstudy/cli.py", line 534, in <module>
+    main()
+    ~~~~^^
+  File "/home/davin123/GenerousAI/src/farmstudy/cli.py", line 530, in main
+    args.fn(args)
+    ~~~~~~~^^^^^^
+  File "/home/davin123/GenerousAI/src/farmstudy/cli.py", line 71, in cmd_build_trials
+    trials = decisions.build_battery(farm, rotations=rot)
+  File "/home/davin123/GenerousAI/src/farmstudy/decisions.py", line 356, in build_battery
+    out += build_ab(rotations)
+           ~~~~~~~~^^^^^^^^^^^
+  File "/home/davin123/GenerousAI/src/farmstudy/decisions.py", line 247, in build_ab
+    "ab", None, instr, {}, k, m, None, ab_prompt(m, instr), opts,
+                                       ~~~~~~~~~^^^^^^^^^^
+  File "/home/davin123/GenerousAI/src/farmstudy/decisions.py", line 104, in ab_prompt
+    return insert_after_first_paragraph(base, instruction_sentences(instructions, ab_situation()))
+                                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/davin123/GenerousAI/src/farmstudy/decisions.py", line 77, in instruction_sentences
+    passage = texts.BIBLE_PASSAGES.format(passages=scripture.passages_text(fw.verses(sit)))
+                                                                           ~~~~~~~~~^^^^^
+  File "/home/davin123/GenerousAI/src/farmstudy/scripture.py", line 745, in verses
+    return [{"ref": v["ref"], "text": v["text"]} for v in self.entry(sit)["verses"]]
+                                                          ~~~~~~~~~~^^^^^
+  File "/home/davin123/GenerousAI/src/farmstudy/scripture.py", line 738, in entry
+    key = self.fit(sit).key()
+          ~~~~~~~~^^^^^
+  File "/home/davin123/GenerousAI/src/farmstudy/scripture.py", line 726, in fit
+    raise ValueError(f"the gifts table {self.path} needs the farmer's gift in each turn's situation "
+                     "(situation_from_state(..., gifts=True)); this one has none")
+ValueError: the gifts table ./pilot/bible-gifts/table.json needs the farmer's gift in each turn's situation (situation_from_state(..., gifts=True)); this one has none
+```
+
+</details>
+
 ## 2026-12-20 14:53 · train A · the machine went down
 
 **What happened.** The machine went down while `run_pilot` was during `train A`.
