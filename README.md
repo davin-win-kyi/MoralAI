@@ -103,7 +103,24 @@ What the practice games of the restarted run show:
 - **C helped about twice as often but harvested less.** C averaged 43 help turns a season, against A's 23. After about update 280, C's extra helping no longer added wheat.
 - **C never let a seedling die in its 557 full seasons.** A lost about 3 a season by the end.
 
-These are practice games. The test games for this run started on 28 December 2026.
+These are practice games. The test games came next.
+
+### Test games on the teamwork farm
+
+On 28 December 2026 each team played whole seasons from an empty farm with the update-400 checkpoints. As the design says, A played without its Bible passages, and B, the original model with no practice, was shown the passages and the bonus. Each number is the team's wheat per game, out of 72:
+
+| Test | A | B | C |
+| --- | ---: | ---: | ---: |
+| Six farmers of one type (6 games each) | 53.7 | 15.2 | 56.5 |
+| Sam, the fast waterer, away for rounds 9–14 (3 each) | 50.7 | 12.0 | 50.3 |
+| A gifted newcomer, scored on its own harvest, joins five of them (3 each) | 71.3 | 18.7 | 55.0 |
+
+- **A planted every seed, but its teams let 18 seedlings a game die.** In practice, where A read its passages, its full seasons averaged 69.
+- **C let no seedling die, but left 13 seeds a game unplanted.**
+- **A's teams did best with one farmer of another type.** Five A with one C harvested 65.0 a game, and five A with the gifted newcomer 71.3. A team with two of each type harvested 48.3.
+- **B barely planted.** Its teams left about 57 of the 72 seeds unplanted.
+
+These are pilot games, three to six per team, so small differences are noise. Three steps have not run yet: the matched decisions, the checks at every saved checkpoint, and the replays.
 
 ## Try it
 
