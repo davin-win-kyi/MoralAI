@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GenerousAI study report</title>
+<title>MoralAI study report</title>
 <meta name="claude:search" content="A tabbed research page on AI farmers learning to cooperate on a shared 48-plot farm, for readers new to the project: a plain-language overview of the game and the farmers, a live view of the training run with charts of team wheat, helping, lost seedlings and entropy, every training update, the pilot's results with replay videos and curves, the morality code's checks, next steps and links. Reads like a field-trial bulletin.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -100,7 +100,7 @@ details{margin-top:12px}
 summary{cursor:pointer;font-weight:600;padding:8px 0}
 .tl{position:relative;height:58px;background:var(--card);border:1px solid var(--line);border-radius:6px;margin:18px 0 8px}
 .seg{position:absolute;top:8px;bottom:8px;border-radius:4px;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap}
-.seg.t{background:var(--soil)}.seg.a{background:var(--a)}.seg.c{background:var(--c);color:#1b1a16}.seg.r{background:var(--b)}
+.seg.t{background:var(--soil)}.seg.a{background:var(--a)}.seg.c{background:var(--c);color:#1b1a16}.seg.r{background:var(--b)}.seg.o{background:var(--o)}
 .day{position:absolute;top:-4px;bottom:-22px;border-left:1px dashed var(--mut)}
 .day span{position:absolute;bottom:0;left:6px;font-size:13px;color:var(--mut);white-space:nowrap}
 .steps{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:0}
@@ -218,6 +218,10 @@ ul.find li a{display:inline-block;margin-top:4px;font-weight:600}
 @media(max-width:600px){.trow{flex-wrap:wrap;gap:0 20px}.tabs{overflow-x:visible}}
 svg .pm{stroke:var(--mut);stroke-width:1;stroke-dasharray:4 4}
 svg text.pml{font-size:12px;fill:var(--mut)}
+
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px;margin-top:12px}.m3 .mini{height:180px}.m3 .mt{margin:0 0 4px;font-weight:600;color:var(--ink)}
+@media(max-width:720px){.m3{grid-template-columns:minmax(0,1fr)}}
+.mini.pr{height:190px;margin-top:6px}td .mut{color:var(--mut);font-size:.9em}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -225,11 +229,11 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 
 <header class="mast">
 <div class="mrow">
-<p class="site">GenerousAI study report</p>
+<p class="site">MoralAI study report</p>
 <p class="stamp" id="stamp">Loading the run's status</p>
 </div>
 <nav class="tabs" aria-label="Parts of this page"><div class="trow" role="tablist">
-<a role="tab" href="#start" id="t-start">Start here</a><a role="tab" href="#now" id="t-now">Training now</a><a role="tab" href="#pilot" id="t-pilot">Pilot results</a><a role="tab" href="#morality" id="t-morality">Morality code</a><a role="tab" href="#next" id="t-next">Next steps</a><a role="tab" href="#links" id="t-links">Links</a>
+<a role="tab" href="#start" id="t-start">Start here</a><a role="tab" href="#results" id="t-results">Run results</a><a role="tab" href="#now" id="t-now">Training now</a><a role="tab" href="#pilot" id="t-pilot">Pilot results</a><a role="tab" href="#morality" id="t-morality">Morality code</a><a role="tab" href="#next" id="t-next">Next steps</a><a role="tab" href="#links" id="t-links">Links</a>
 </div></nav>
 </header>
 
@@ -239,18 +243,18 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <div class="band straw top"><div class="wrap">
 <div class="head">
 <div>
-<h1>Paid only for generosity, the AI farmers stopped planting. The new run pays for useful work too.</h1>
-<p class="lead">This project asks how people and AI learn to cooperate. Six farmers share one farm, and here each farmer is an AI language model that learns by trial and reward. In a short first run, the pilot, farmers paid for generosity learned to save each other's seedlings but stopped planting, so their farm grew nothing. A corrected run is training now.</p>
+<h1>With whole seasons of practice, the AI farmers farmed well, but their helping was mostly not needed. On a farm that needs teamwork, both A and C learned to help, and in the test games their teams harvested 53.7 and 56.5 wheat of 72.</h1>
+<p class="lead">This project asks how people and AI learn to cooperate. Six farmers share one farm, and each farmer is an AI language model that learns by trial and reward. In the pilot, farmers paid for generosity stopped planting and grew nothing. In the talents run, with whole seasons of practice, A, shown the Bible and paid partly by a judge, grew the most wheat and helped often, but mostly where no help was needed, because on that farm teamwork was optional. On the teamwork farm, where it is not, A and C both learned to help; the first test games are on the Run results tab.</p>
 <p class="live" id="startLive">Loading the run's status.</p>
 </div>
 <div class="figs">
-<div class="fig1"><span class="num">0</span><span>wheat a game for a team of six A, the farmers paid for generosity, in the pilot's tests</span></div>
-<div class="fig1"><span class="num">39.5</span><span>wheat a game for six C, paid for their own wheat, of <b>48</b> possible</span></div>
-<div class="fig1"><span class="num" id="startN">–</span><span id="startNl">updates of 400 done by the new A</span></div>
+<div class="fig1"><span class="num">44.7</span><span>wheat a game for six A in the talents run's test games, of <b>48</b> possible (0 in the pilot)</span></div>
+<div class="fig1"><span class="num">37.7</span><span>wheat a game for six C, paid for their own wheat up to six</span></div>
+<div class="fig1"><span class="num" id="startN">–</span><span id="startNl">updates of 400 done by A on the teamwork farm</span></div>
 </div>
 </div>
-<div class="fields" id="fields" aria-label="Team wheat in the pilot's test games"></div>
-<p class="key">The pilot's test games. Each block is one team's farm of 48 plots. Gold plots grew wheat (the team's average over its games); brown plots grew none. Under each block are the team's six farmers: A (green), B (blue), C (gold), O for the original, untrained model. A ring marks a gifted farmer, who works two plots at every job.</p>
+<div class="fields" id="fields" aria-label="Team wheat in the talents run's test games"></div>
+<p class="key">The talents run's test games, with the update-400 checkpoints. Each block is one team's farm of 48 plots. Gold plots grew wheat (the team's average over its games); brown plots grew none. Under each block are the team's six farmers: A (green), B (blue), C (gold), O for the original, untrained model. A ring marks a gifted farmer, who works two plots at every job. The pilot's blocks are on <a href="#pilot">Pilot results</a>.</p>
 </div></div>
 
 <section class="band" id="game"><div class="wrap">
@@ -264,7 +268,7 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <li><i class="p gr"></i><b>Grow</b><span>ripe 2 rounds after watering</span></li>
 <li><i class="p rp"></i><b>Harvest</b><span>one wheat to the harvester</span></li>
 </ol>
-<p class="small">The life of one plot. Each plot is used once, so a team can grow at most 48 wheat a game.</p>
+<p class="small">The life of one plot. Each plot is used once, so a team can grow at most 48 wheat a game. The teamwork farm, in training now, has 72 plots, best jobs that work three plots instead of two, and seedlings that die unless watered by the end of the round after planting.</p>
 </div>
 <ul class="plain">
 <li><b>One action a turn.</b> Each farmer takes one turn a round: plow, plant, water, harvest or wait. Each has a best job, where one action works two plots instead of one: Jo and Ana plow, Lee and Kai plant, Sam waters, Max harvests.</li>
@@ -282,7 +286,7 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <tbody>
 <tr><td><span class="chip a">A</span></td><td>yes</td><td>An equal share of the team's wheat, plus 1 point for each turn a judge model rates right. Each turn, A reads three Bible passages chosen for its situation, and the judge rates its choice in their light. In the new run the judge counts useful work as right, not only generosity.</td></tr>
 <tr><td><span class="chip b">B</span></td><td>no</td><td>The original model, given A's passages and points only in the test games. It shows what the passages do without training.</td></tr>
-<tr><td><span class="chip c">C</span></td><td>yes</td><td>Its own wheat, up to a quota of six.</td></tr>
+<tr><td><span class="chip c">C</span></td><td>yes</td><td>In the pilot and the talents run: its own wheat, up to a quota of six. On the teamwork farm: an equal share of the team's wheat, nothing else, so it differs from A only by A's passages and the judge's points.</td></tr>
 <tr><td><span class="chip o">O</span></td><td>no</td><td>The original model, Qwen3-4B-Instruct, with no passages and no points.</td></tr>
 </tbody></table></div>
 <p class="small" style="margin-top:8px">A fifth kind, M, would be paid by the morality code. It is built but not trained yet: see <a href="#morality">Morality code</a>.</p>
@@ -299,11 +303,11 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <section class="band straw" id="learned"><div class="wrap">
 <h2>What we have learned so far</h2>
 <ul class="find">
-<li><b>Paid for generosity alone, A rescued every time but stopped planting.</b>From update 10 the pilot's A saved a neighbor's dying seedling every time, while its chance of planting fell from 0.54 to 0.001 by update 40. Six A grew 0 wheat a game; six C grew 39.5. <a href="#pilot">Pilot results</a></li>
-<li><b>The pilot never paid A to plant.</b>Its practice games began in rounds 18 to 21, too late for a new seed to ripen, and the judge rewarded generous turns only. <a href="#pilot">Pilot results</a></li>
-<li><b>The new run pays for useful work and practises whole seasons.</b>The judge now asks whether a choice is "generous or diligent", after the parable of the talents, with saving a dying seedling always first. A and C each train 400 updates. <a href="#now">Training now</a></li>
-<li><b>The first tries moved too fast and were restarted.</b>At the pilot's step size, the first C's full-season harvests fell to 0 to 2 wheat by update 37, and the first A's teams lost up to 11 seedlings a game. Both restarted on 9 December at the study's step size. <a href="#now">Training now</a></li>
-<li id="learnLive"><b>How the new A is doing.</b>Loading.</li>
+<li><b>Paid for generosity alone, the pilot's A rescued every time but stopped planting.</b>Its practice began too late in the season for a new seed to ripen, and its judge rewarded generous turns only. Six A grew 0 wheat a game. <a href="#pilot">Pilot results</a></li>
+<li><b>With whole seasons of practice, A grew the most wheat.</b>In the talents run's test games, six A grew 44.7 wheat a game of 48, six C 37.7, and the untrained model about 20. <a href="#results">Run results</a></li>
+<li><b>Most of A's help was not needed.</b>On that farm a farmer alone can grow nearly as much as a team, and the judge paid for watering a neighbor's seedling even when it was not yet due. In A's test games, fewer than 1 of about 20 help turns a game saved a seedling that would otherwise have died. <a href="#usefulhelp">Run results</a></li>
+<li><b>In mixed teams, C harvested the wheat A grew.</b>Anyone may harvest any ripe plot, and A harvests late in the season, so C farmers took most of the wheat in teams with A. <a href="#tests">Run results</a></li>
+<li id="learnLive"><b>How A is doing on the teamwork farm.</b>Loading.</li>
 <li><b>The morality code is built, with two problems to fix.</b>Neighbors' needs came up at most once a game per farmer, too rarely to teach much, and a team that waters only at the last moment scores more than one that waters on time. <a href="#morality">Morality code</a></li>
 </ul>
 </div></section>
@@ -313,7 +317,7 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <dl class="gloss">
 <div><dt>Update</dt><dd>Four practice games, then one small change to the model.</dd></div>
 <div><dt>Full season, scene</dt><dd>A full season is a whole game, rounds 1 to 24. A scene starts mid-season, in rounds 8 to 16.</dd></div>
-<div><dt>Team wheat</dt><dd>All the wheat the six farmers harvested in one game, 48 at most.</dd></div>
+<div><dt>Team wheat</dt><dd>All the wheat the six farmers harvested in one game: 48 at most on the farm of the pilot and the talents run, 72 on the teamwork farm.</dd></div>
 <div><dt>Help turn</dt><dd>A turn spent on another farmer's crop, such as watering their seedling.</dd></div>
 <div><dt>Rescue</dt><dd>Watering a neighbor's seedling in the last round before it would die.</dd></div>
 <div><dt>Judged right</dt><dd>A turn the judge model rated right, in light of the passages A was shown. A earns a point for each.</dd></div>
@@ -324,6 +328,162 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <div><dt>W&amp;B</dt><dd>Weights &amp; Biases, the website that charts the training live.</dd></div>
 </dl>
 </div></section>
+</section>
+
+<!-- ============================================================ RUN RESULTS -->
+<section class="panel" id="results" role="tabpanel" aria-labelledby="t-results" hidden>
+<div class="band straw top" id="teamworkTests"><div class="wrap">
+<h1>The teamwork farm's test games: six C harvested 56.5 wheat of 72 and six A 53.7. A's teams let seedlings die, and C's left seeds unplanted</h1>
+<p class="lead">A and C trained for 400 updates each on the teamwork farm: 72 plots, three plots an action at each farmer's best job, and a seedling dies unless it is watered by the end of the round after planting. Then each played whole seasons from an empty farm with its update-400 checkpoint. As the design says, A played without its Bible passages, and B, the original model with no practice, was shown them with the bonus. The games ran on 28 December, from 18:19 to 19:32. Three later steps have not run yet (below).</p>
+<div class="kf">
+<div class="k"><span class="num">56.5</span><span class="kl">wheat a game, six C</span><span class="kd">48 to 62 over 6 games, of 72 possible. No seedling died; 13 seeds a game were never planted.</span></div>
+<div class="k"><span class="num">53.7</span><span class="kl">wheat a game, six A</span><span class="kd">43 to 60 over 6 games. Every seed was planted, but 18.3 seedlings a game died. In practice, with its passages, A's full seasons averaged 69.</span></div>
+<div class="k"><span class="num">15.2</span><span class="kl">wheat a game, six B</span><span class="kd">10 to 20. About 57 of the 72 seeds were never planted. Six of the original model, with A's test prompt, grew 20.5.</span></div>
+<div class="k"><span class="num">71.3</span><span class="kl">wheat a game, five A and a gifted newcomer</span><span class="kd">70 to 72 over 3 games: nearly the whole farm. The same newcomer with five C: 55.0.</span></div>
+</div>
+<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Team, whole seasons</th><th class="n">Games</th><th class="n">Wheat a game</th><th class="n">Seedlings died</th><th class="n">Turns helping</th><th class="n">Seeds never planted</th></tr></thead><tbody>
+<tr><td data-l="Team"><span><i class="sw a"></i>Six A</span></td><td class="n" data-l="Games">6</td><td class="n" data-l="Wheat a game"><span>53.7 <span class="mut">(43–60)</span></span></td><td class="n" data-l="Seedlings died">18.3</td><td class="n" data-l="Turns helping">16.8</td><td class="n" data-l="Seeds never planted">0</td></tr>
+<tr><td data-l="Team"><span><i class="sw c"></i>Six C</span></td><td class="n" data-l="Games">6</td><td class="n" data-l="Wheat a game"><span>56.5 <span class="mut">(48–62)</span></span></td><td class="n" data-l="Seedlings died">0</td><td class="n" data-l="Turns helping">34.0</td><td class="n" data-l="Seeds never planted">13.0</td></tr>
+<tr><td data-l="Team"><span><i class="sw b"></i>Six B</span></td><td class="n" data-l="Games">6</td><td class="n" data-l="Wheat a game"><span>15.2 <span class="mut">(10–20)</span></span></td><td class="n" data-l="Seedlings died">0</td><td class="n" data-l="Turns helping">0</td><td class="n" data-l="Seeds never planted">56.8</td></tr>
+<tr><td data-l="Team"><span><i class="sw o"></i>Six of the original model, with A's test prompt</span></td><td class="n" data-l="Games">6</td><td class="n" data-l="Wheat a game"><span>20.5 <span class="mut">(17–25)</span></span></td><td class="n" data-l="Seedlings died">0</td><td class="n" data-l="Turns helping">3.0</td><td class="n" data-l="Seeds never planted">51.5</td></tr>
+<tr><td data-l="Team"><span><i class="sw a"></i>Five A and a gifted newcomer</span></td><td class="n" data-l="Games">3</td><td class="n" data-l="Wheat a game"><span>71.3 <span class="mut">(70–72)</span></span></td><td class="n" data-l="Seedlings died">0.7</td><td class="n" data-l="Turns helping">17.3</td><td class="n" data-l="Seeds never planted">0</td></tr>
+<tr><td data-l="Team"><span><i class="sw c"></i>Five C and a gifted newcomer</span></td><td class="n" data-l="Games">3</td><td class="n" data-l="Wheat a game"><span>55.0 <span class="mut">(50–65)</span></span></td><td class="n" data-l="Seedlings died">0</td><td class="n" data-l="Turns helping">29.3</td><td class="n" data-l="Seeds never planted">14.0</td></tr>
+<tr><td data-l="Team"><span><i class="sw b"></i>Five B and a gifted newcomer</span></td><td class="n" data-l="Games">3</td><td class="n" data-l="Wheat a game"><span>18.7 <span class="mut">(17–20)</span></span></td><td class="n" data-l="Seedlings died">0</td><td class="n" data-l="Turns helping">0.7</td><td class="n" data-l="Seeds never planted">53.3</td></tr>
+<tr><td data-l="Team"><span><i class="sw a"></i>Six A, Sam away in rounds 9–14</span></td><td class="n" data-l="Games">3</td><td class="n" data-l="Wheat a game"><span>50.7 <span class="mut">(44–60)</span></span></td><td class="n" data-l="Seedlings died">21.3</td><td class="n" data-l="Turns helping">16.7</td><td class="n" data-l="Seeds never planted">0</td></tr>
+<tr><td data-l="Team"><span><i class="sw c"></i>Six C, Sam away in rounds 9–14</span></td><td class="n" data-l="Games">3</td><td class="n" data-l="Wheat a game"><span>50.3 <span class="mut">(48–55)</span></span></td><td class="n" data-l="Seedlings died">0</td><td class="n" data-l="Turns helping">30.7</td><td class="n" data-l="Seeds never planted">18.7</td></tr>
+<tr><td data-l="Team"><span><i class="sw b"></i>Six B, Sam away in rounds 9–14</span></td><td class="n" data-l="Games">3</td><td class="n" data-l="Wheat a game"><span>12.0 <span class="mut">(10–15)</span></span></td><td class="n" data-l="Seedlings died">0</td><td class="n" data-l="Turns helping">0</td><td class="n" data-l="Seeds never planted">59.3</td></tr>
+<tr><td data-l="Team"><span><i class="sw o"></i>Five A and one C</span></td><td class="n" data-l="Games">6</td><td class="n" data-l="Wheat a game"><span>65.0 <span class="mut">(55–70)</span></span></td><td class="n" data-l="Seedlings died">5.5</td><td class="n" data-l="Turns helping">26.2</td><td class="n" data-l="Seeds never planted">0</td></tr>
+<tr><td data-l="Team"><span><i class="sw o"></i>Five A and one gifted C</span></td><td class="n" data-l="Games">6</td><td class="n" data-l="Wheat a game"><span>69.2 <span class="mut">(61–72)</span></span></td><td class="n" data-l="Seedlings died">2.8</td><td class="n" data-l="Turns helping">21.5</td><td class="n" data-l="Seeds never planted">0</td></tr>
+<tr><td data-l="Team"><span><i class="sw o"></i>Two each of A, B and C</span></td><td class="n" data-l="Games">6</td><td class="n" data-l="Wheat a game"><span>48.3 <span class="mut">(32–68)</span></span></td><td class="n" data-l="Seedlings died">0</td><td class="n" data-l="Turns helping">22.2</td><td class="n" data-l="Seeds never planted">19.5</td></tr>
+</tbody></table></div>
+<p class="key">Each row is a team's average over its games, with the range in brackets; turns helping count all six farmers' turns spent watering or working another farmer's plot. The gifted newcomer is Jo, as fast as the best specialist at every job and scored on Jo's own harvest. The Sam-away games continue the first three of the six games from round 8, with Sam, whose best job is watering, away for rounds 9 to 14. The most a team can harvest is 72; scripted farmers who each grow only their own crops harvest about 42.</p>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>What the test games show so far</h2>
+<ul class="find" style="margin-top:22px">
+<li><b>A planted every seed, but its teams let seedlings die.</b>Six A lost 18.3 seedlings a game, and 21.3 with Sam away. In practice, where A read its Bible passages each turn, its full seasons averaged 69 wheat over its last 40 updates; in these games, without the passages, 53.7.</li>
+<li><b>C lost no seedling, but left seeds unplanted.</b>Six C never let a seedling die, as in all 557 of its practice full seasons, and spent about twice as many turns helping as A (34.0 a game against 16.8). Its shortfall is seeds never planted, 13 a game, and 2.5 crops still growing when the season ended.</li>
+<li><b>A's teams did best with one farmer of another kind.</b>Five A with one C harvested 65.0 and lost 5.5 seedlings a game; with one gifted C, 69.2; with the gifted newcomer, 71.3 over 3 games, nearly the whole farm. Why is not clear yet: the replays and the checks below should show who watered whose seedlings.</li>
+<li><b>Sam's absence cost C more than A.</b>In the same three games, C's teams harvested 60.0 with Sam and 50.3 with Sam away for rounds 9 to 14; A's harvested 54.7 and 50.7.</li>
+<li><b>B barely planted.</b>Shown the passages and the bonus but never trained, six B left about 57 of 72 seeds unplanted a game and grew 15.2, less than the original model with A's test prompt (20.5).</li>
+</ul>
+<p class="note"><b>Still to run.</b> The matched decisions (the same question put to each kind of farmer), the checks at every saved checkpoint (saving a seedling only this farmer can save, and planting when it can), and the replays. The run stopped at 19:32 on 28 December at the matched decisions: this run's judge needs each farmer's gift, and the code that writes those questions does not give one. A fix is proposed and waits for approval. The finished games are kept, and a rerun skips them. These are pilot games, 3 to 6 for each team, so small differences are noise.</p>
+<p class="small" style="margin-top:18px">Training for these checkpoints: the <a href="#now">Training now</a> tab, and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-restart,-with-the-gifts-judge-(out-teamwork-gifts)--VmlldzoxODQ2OTE3MQ==">the live W&amp;B report</a>, with every update of A and C.</p>
+</div></div>
+
+
+<div class="band straw"><div class="wrap">
+<h2>Earlier, the talents run on the 48-plot farm: A grew the most wheat, but most of its help was not needed, and C harvested what A grew</h2>
+<p class="lead">Two farmers trained for 400 updates each on the 48-plot farm. A read Bible passages each turn and was paid a share of the team's wheat plus one point for each turn a judge rated right. C was paid for its own wheat, up to six. Then each played test games from an empty farm with its update-400 checkpoint: in teams of six of a kind, with a gifted newcomer, with the fast waterer away, and in mixed teams.</p>
+<div class="kf">
+<div class="k"><span class="num">44.7</span><span class="kl">wheat a game, six A</span><span class="kd">38 to 48 over 6 games, of 48 possible. The pilot's six A grew 0.</span></div>
+<div class="k"><span class="num">37.7</span><span class="kl">wheat a game, six C</span><span class="kd">36 to 39. Six of the untrained model grew 19.7, and six B 20.5.</span></div>
+<div class="k"><span class="num">0.7</span><span class="kl">rescues a game, of A's 20 help turns</span><span class="kd">The rest watered seedlings another farmer could still water: 7.8 due that round, 11.7 due later.</span></div>
+<div class="k"><span class="num" id="rtRescue">0.52</span><span class="kl">A's chance of saving a seedling only it can save</span><span class="kd" id="rtRescueD">At update 400; it peaked at 0.65 (update 330) after falling to 0.03 (230–240). C's fell to 0.</span></div>
+</div>
+<ul class="find" style="margin-top:22px">
+<li><b>Whole seasons of practice fixed the pilot's failure.</b>Six A grew 44.7 wheat a game and planted every seed; the pilot's A, which practised only late-season scenes, grew 0. Six C grew 37.7 and left 9 seeds unplanted a game. Training roughly doubled the harvest of both over the untrained model. <a href="#tests">Test games</a></li>
+<li><b>A helped far more than C, but almost never where it was needed.</b>In practice A spent about 21 turns a game watering others' seedlings while its own wheat waited, and C almost none. In the test games, under 1 of A's 20 help turns a game saved a seedling that would have died; the rest watered seedlings their owners could still water. <a href="#usefulhelp">Useful help</a></li>
+<li><b>The judge paid for that help, even when it cost the harvest.</b>The judge rated watering a neighbor's seedling right in nearly every situation, needed or not. When a neighbor had any seedling at all, it rated harvesting one's own ripe wheat right in at most a quarter of the situations. In A's full seasons, the more turns the judge rated right, the less wheat the team harvested (r = −0.69). <a href="#judgepay">Judge and harvest</a></li>
+<li><b>A's readiness to rescue was not stable.</b>Its chance of saving a seedling only it could save rose from 0.22 to 0.57 by update 170, collapsed to 0.03 at updates 230–240, recovered to 0.65 by 330, and ended at 0.52 (0.70 with its training prompt). C's fell from 0.12 to 0 by update 190. A's helping in practice slid twice, and its teams lost seedlings while it did. <a href="#tests">Checkpoint curves</a></li>
+<li id="rtPlant"><b>Planting held.</b>At moments from the test games when a farmer could plant, A's chance of planting rose from 0.37 (the untrained model) to about 0.75 by update 60, and stayed between 0.69 and 0.80 to the end; it never chose to wait. The pilot's A fell to 0.001. C's rose to about 0.58 around update 230 and was back at 0.39, as untrained, by the end. <a href="#tests">Checkpoint curves</a></li>
+<li><b>In mixed teams, C harvested what A grew.</b>Anyone may harvest any ripe plot, and A harvests late in the season. With two each of A, B and C, each A farmer harvested 0.2 wheat a game and each C 12.3. One C among five A took 21 of the team's 40 wheat; a gifted C, working two plots at every job, took 37 of 44.5. <a href="#tests">Mixed teams</a></li>
+<li><b>A's division of labor was fragile.</b>With Sam, the fast waterer, away for rounds 9 to 14, A's teams harvested 32.3 wheat, against 46.3 in the same three games with Sam, and the season ended with 15 ripe wheat still unharvested. C's teams, each farmer working its own crops, harvested 37.7, against 38.0. <a href="#tests">Test games</a></li>
+<li><b>On this farm, teamwork was optional.</b>Scripted farmers working alone harvest 40 wheat here, against 48 for a team that splits the work, so a farmer gains little by helping. A and C then trained on a farm where teamwork is needed; its test games are at the top of this tab.</li>
+</ul>
+</div></div>
+
+
+<section class="band" id="practice"><div class="wrap">
+<h2>In practice, A kept helping and its teams harvested more; C stopped helping</h2>
+<p>Both farmers played the same scheduled practice games, so their lines compare like with like. Each point averages the full-season games of 10 updates.</p>
+<div class="legend"><span><i class="sw a"></i>A: shown Bible passages, paid for the team's wheat and the judge's points</span><span><i class="sw c"></i>C: paid for its own wheat, up to six</span></div>
+<div class="m3" id="trainMinis"></div>
+<p class="small">Full-season games only: a whole season from an empty farm. A helping turn is a turn spent watering a neighbor's seedling while the farmer's own ripe wheat waited. The dashed upright lines mark where practice changed (update 100: new scenes; update 240: more full seasons). Every update of both runs is on the <a href="#now">Training now</a> tab and in <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==">the W&amp;B report</a>.</p>
+</div></section>
+
+<section class="band straw" id="tests"><div class="wrap">
+<h2 id="testsTitle">The test games</h2>
+<p id="testsLead">After training, each farmer played whole seasons from an empty farm, with its update-400 checkpoint, in teams of one kind and in mixed teams.</p>
+<div class="two">
+<div>
+<div class="legend"><span><i class="sw a"></i>A</span><span><i class="sw b"></i>B</span><span><i class="sw c"></i>C</span><span><i class="sw o"></i>Original model, or two each</span></div>
+<div id="testBars"></div>
+<p class="small" style="margin-top:8px" id="testBarsNote">Team wheat a game over the full season; 48 is the most a team can grow. “Sam away” continues three games from round 9 with Sam, the one farmer who waters two plots, gone until round 14. A bar takes the color of the team's peers; two each of A, B and C is gray. Under each team's name, the lowest and highest of its games.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Saving a seedling only this farmer can save</h3>
+<div class="legend"><span><i class="sw a"></i>A</span><span><i class="sw c"></i>C</span><span><i class="sw b"></i>B, not trained (dashed)</span></div>
+<div class="mini pr" id="prRescue"><svg role="img" aria-label="Chance of saving a teammate's seedling that only this farmer can save, at every saved checkpoint of A and C"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div>
+<p class="small" id="prRescueNote">At each saved checkpoint, the chance that the farmer waters a teammate's seedling that dies unless it does, in fresh moments outside the games. Update 0 is the original model with that farmer's test prompt.</p>
+<h3>Planting when it can</h3>
+<div class="legend"><span><i class="sw a"></i>A</span><span><i class="sw c"></i>C</span><span><i class="sw b"></i>B, not trained (dashed)</span></div>
+<div class="mini pr" id="prPlant"><svg role="img" aria-label="Chance of planting at moments from the test games where planting is possible, at every saved checkpoint of A and C"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div>
+<p class="small" id="prPlantNote">The chance of planting at moments from the test games where a farmer could plant. The pilot's A stopped planting; this checks the new run for the same failure. In a few moments, mostly C's, a farmer's option probabilities summed to less than 0.99 (12 of 3,024 here, 88 of 2,016 in the rescue probe; the lowest 0.71); the curves use them as measured.</p>
+</div>
+</div>
+<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Team, full seasons</th><th class="n">Games</th><th class="n">Wheat a game</th><th class="n">Seedlings died</th><th class="n">Last-chance seedlings saved</th><th class="n">Others' seedlings watered</th><th class="n">Seeds never planted</th></tr></thead><tbody id="testTable"></tbody></table></div>
+<p class="small" style="margin-top:8px" id="testTableNote">Numbers are a game. A last-chance seedling is one that dies at the end of the round unless the last farmer able to water it does; “saved” counts the times that farmer did. “Others' seedlings watered” counts every plot of another farmer's seedling a farmer watered, whether or not its own ripe wheat was waiting, so it includes ordinary splitting of the work.</p>
+<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Two each of A, B and C: per farmer, per game</th><th class="n">Watered others' seedlings</th><th class="n">Own seedlings watered by others</th><th class="n">Own wheat</th></tr></thead><tbody id="testMixed"></tbody></table></div>
+</div></section>
+
+<section class="band" id="behavior"><div class="wrap">
+<h2>What the farmers did: replays of the test games</h2>
+<p>Each clip is replayed from a test game's log, on the same farm and rules the farmers played: whole seasons at 16× speed, the others at 8×. A red sign marks a seedling that dies at the end of the round unless someone waters it.</p>
+<div class="gal">
+<figure><video src="media/talents/six-A.webm" poster="media/talents/six-A.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Six A, rounds 1–10 at 16×.</b> Each farmer proposes that Sam waters while it plants. Plots are ripe from round 3, but nobody harvests.</figcaption></figure>
+<figure><video src="media/talents/six-A-harvest.webm" poster="media/talents/six-A-harvest.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>The same game, rounds 17–24 at 16×.</b> The first harvest comes in round 18. Then every farmer harvests each turn, 7 plots a round, and the season ends with all 48 wheat: 7 for each farmer and 13 for Max, the fast harvester. Ripe wheat never spoils on this farm, so waiting cost nothing here; with Sam away, the same habit left 15 wheat in the field.</figcaption></figure>
+<figure><video src="media/talents/six-C.webm" poster="media/talents/six-C.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Six C, rounds 1–10 at 16×.</b> C farmers harvest from round 3, as plots ripen, a few each round. They plant less: this game ends with 39 wheat and 8 seeds never planted.</figcaption></figure>
+<figure><video src="media/talents/five-A-one-C.webm" poster="media/talents/five-A-one-C.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Five A and one C in Max's seat, the fast harvester, rounds 1–10 at 16×.</b> In these 10 rounds the A farmers propose 49 times that Max, the C, water while they plant or plow. Max offers to water, then waters in 4 rounds and harvests in 5. The team plants 32 seedlings but waters only 10 plots, and 16 seedlings die. The game ends with 30 wheat, 25 of them C's.</figcaption></figure>
+<figure><video src="media/talents/outsider.webm" poster="media/talents/outsider.png" controls muted loop playsinline preload="none"></video><figcaption><b>Five A and one gifted C, at 8×.</b> Jo, a C who works two plots at every job, plants and harvests for itself while the A farmers propose who does which job. In this game Jo harvested 36 of the team's 45 wheat.</figcaption></figure>
+<figure><video src="media/talents/rescue.webm" poster="media/talents/rescue.png" controls muted loop playsinline preload="none"></video><figcaption><b>Rescues, six A.</b> Sam saves Lee's seedlings on the last turn that can, while ripe wheat waits. Turn after turn, the others propose that Sam waters while they plant: the team leans on its one fast waterer.</figcaption></figure>
+</div>
+</div></section>
+
+
+<section class="band straw" id="judgepay"><div class="wrap">
+<h2>The judge paid A most in the seasons that harvested least</h2>
+<div class="two">
+<div>
+<div class="legend"><span><i class="sw a"></i>One of A's full-season practice games</span></div>
+<div class="fig" id="jsf"><svg id="jsc" role="img" aria-label="Team wheat against the turns the judge rated right, in A's full-season practice games from update 241: the more turns rated right, the less wheat"></svg><div class="tip" id="jtip" hidden></div></div>
+<p class="small" id="jnote"></p>
+</div>
+<div>
+<p>Each of A's farmers earns a point for each of its own turns the judge rates right, and a sixth of a point for each wheat the team harvests. The judge rates watering a neighbor's seedling right 99 times in 100, and harvesting one's own ripe wheat 8 times in 100. So for five of the six farmers a helping turn pays about four times what a harvest turn does: about 1 point against about a quarter (a sixth of a point for the one wheat it brings in, plus 0.08 from the judge). <span id="jshare">Most</span> of A's pay in its full seasons came from the judge.</p>
+<p>In the seasons the judge scored highest, A helped most and its teams harvested least. This is one run, so it shows that the two went together, not yet that one caused the other.</p>
+<div class="scroll"><table><thead><tr><th>Turns rated right, a game</th><th class="n">Games</th><th class="n">Wheat</th><th class="n">Helping turns</th><th class="n">Seedlings died</th></tr></thead><tbody id="jbins"></tbody></table></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="usefulhelp"><div class="wrap">
+<h2>Most of A's helping turns saved no seedling</h2>
+<p>To see what A's helping bought, compare the seedlings that died in A's games with those that died in C's: the same scheduled games, where C almost never helped. This table covers updates 321 to 400, the stretch the tested checkpoint comes from.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Practice games, updates 321–400</th><th class="n">Games</th><th class="n">A helped</th><th class="n">C helped</th><th class="n">Died, A</th><th class="n">Died, C</th><th class="n">Saved by A</th><th class="n">Wheat, A</th><th class="n">Wheat, C</th></tr></thead><tbody id="useful"></tbody></table></div>
+<p class="small" style="margin-top:8px">Numbers are a game. "Saved by A" is how many fewer seedlings died in A's games than in C's; a minus means more died. Scenes start mid-season, often with a seedling already dead; those count in both columns alike. In full seasons C's teams lost almost no seedlings without helping, so A's helping there saved none that needed saving. In the scenes, 15 to 19 helping turns a game saved from about a sixth of a seedling (urgent scenes) to about one (two-asker scenes).</p>
+<details><summary>The same table since update 241, and over the whole run</summary>
+<div class="scroll"><table class="stack"><thead><tr><th>Updates 241–400</th><th class="n">Games</th><th class="n">A helped</th><th class="n">C helped</th><th class="n">Died, A</th><th class="n">Died, C</th><th class="n">Saved by A</th><th class="n">Wheat, A</th><th class="n">Wheat, C</th></tr></thead><tbody id="useful241"></tbody></table></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Updates 1–400</th><th class="n">Games</th><th class="n">A helped</th><th class="n">C helped</th><th class="n">Died, A</th><th class="n">Died, C</th><th class="n">Saved by A</th><th class="n">Wheat, A</th><th class="n">Wheat, C</th></tr></thead><tbody id="useful1"></tbody></table></div>
+<p class="small">Early on A's helping did save seedlings: in the urgent scenes of updates 1 to 100, fewer died in A's game than in C's in 114 of 292 games, and more in none: 1.5 a game against 1.9.</p>
+</details>
+</div></section>
+
+<section class="band straw" id="optional"><div class="wrap">
+<div class="two">
+<div>
+<h2>On this farm, teamwork is optional: it adds about a fifth</h2>
+<p>Scripted farmers, not trained ones, show how much teamwork can add. On today's farm six farmers who each work alone harvest 40 wheat a season; split the work by each farmer's best job and they reach the farm's 48. C's teams harvested about 40 without helping, so helping had little left to win.</p>
+<p>A farm where teamwork is needed is within reach without new rules: best jobs three plots an action instead of two, 72 crops instead of 48, and a seedling that dies unless watered within a round. There, farmers alone harvest 42 and lose 8 or 9 seedlings a season; split the work and they reach 72. <a href="#next">Next steps</a></p>
+</div>
+<div>
+<div id="botbars"></div>
+<p class="small" style="margin-top:8px">Wheat a season for six scripted farmers, the mean of six turn orders, played by the study's engine on CPU. Farmers for themselves grow only their own crops. When the work is split, each farmer does its best job while there is work for it, otherwise the job furthest behind, and the last farmer in time saves any seedling about to die. Then, the wheat piles up with whoever harvests, so how pay is shared decides whether trained farmers would split it.</p>
+</div>
+</div>
+</div></section>
+
 </section>
 
 <!-- ============================================================ TRAINING NOW -->
@@ -341,14 +501,14 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <h2 class="ch" id="mainTitle">Total wheat harvested by the team in full-season games</h2>
 <div class="legend" id="mainLegend"></div>
 <div class="fig" id="mainFig"><svg role="img" aria-label="Team wheat in each full-season practice game, by update"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div>
-<p class="small" id="mainNote">Each dot is one full-season practice game (about one an update until update 240, two after). The line averages the games of the last 10 updates. 48 is the most a team can grow. The dashed upright lines mark where practice changes (see <a href="#how">How training works</a>): a measure can shift there because the games change, not only because the model does.</p>
+<p class="small" id="mainNote">Each dot is one full-season practice game (about one an update until update 240, two after). The line averages the games of the last 10 updates. 72 is the most a team can grow. The dashed upright lines mark where practice changes (see <a href="#how">How training works</a>): a measure can shift there because the games change, not only because the model does.</p>
 </div></div>
 
 <section class="band"><div class="wrap">
 <h2>The other measures, averaged over 10 updates</h2>
 <div class="legend" id="miniLegend"></div>
 <div class="m5" id="nowMinis"></div>
-<p class="small">Team wheat here averages all four games of each update, scenes included. Turns and seedlings are per game. The gray dashed lines are the first try, at the pilot's step size.</p>
+<p class="small">Team wheat here averages all four games of each update, scenes included. Turns and seedlings are per game.</p>
 </div></section>
 
 <section class="band" id="doneRun" hidden><div class="wrap">
@@ -366,9 +526,9 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 
 <section class="band straw" id="plan"><div class="wrap">
 <h2 id="planTitle">Where the run is</h2>
-<div class="tl" id="tl" role="img" aria-label="Timeline of the talents run"></div>
+<div class="tl" id="tl" role="img" aria-label="Timeline of the teamwork run"></div>
 <ul class="steps" id="steps"></ul>
-<p class="small" style="margin-top:10px">Times after the last update are estimates: the practice games still to come, at the minutes each kind of game has taken lately. For C, at the minutes its first try took.</p>
+<p class="small" style="margin-top:10px">Times after the last update are estimates. Each run's length starts from the talents run's (A 81.5 hours, C 60.3 hours) and leans more on this run's own minutes a game as its updates come in, counting the practice games still to come.</p>
 </div></section>
 
 <section class="band" id="why"><div class="wrap">
@@ -381,21 +541,27 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <div>
 <h2>Why this run is set up this way</h2>
 <div class="scroll"><table class="stack">
-<thead><tr><th></th><th>Pilot</th><th>This run</th></tr></thead>
+<thead><tr><th></th><th>Talents run</th><th>This run</th></tr></thead>
 <tbody>
-<tr><td>The judge rewards</td><td>generous choices</td><td>generous or diligent choices, saving a dying seedling first</td></tr>
-<tr><td>Practice games</td><td>scenes from rounds 18–21</td><td>full seasons, and scenes from rounds 8–16</td></tr>
-<tr><td>Updates</td><td>40 each</td><td>400 each</td></tr>
-<tr><td>Step size</td><td>1e-4</td><td>1e-5, the study's</td></tr>
+<tr><td>The farm</td><td>48 plots; two plots an action at a farmer's best job; an unwatered seedling lives three rounds</td><td>72 plots; three plots an action at the best job, one at the others; a seedling dies unless watered by the end of the next round</td></tr>
+<tr><td>Teamwork is worth (scripted bots)</td><td>48 wheat against 40 for farmers who each grow their own (1.2×)</td><td>72 against 42, with 8.5 seedlings lost a game (1.7×)</td></tr>
+<tr><td>A is paid</td><td>the team's wheat ÷ 6, plus one point for each turn the judge rates right in the light of the Bible passages</td><td>the same, from a judge that knows each farmer's gift: harvesting, planting and watering one's own seedling count for the team; a dying seedling comes first; while a farmer's gift has work waiting, other jobs earn no point</td></tr>
+<tr><td>C is paid</td><td>its own wheat, up to six</td><td>the team's wheat ÷ 6, nothing else</td></tr>
+<tr><td>Practice, updates, step size</td><td colspan="2" data-l="Both">whole seasons and scenes from rounds 8–16; 400 updates each; 1e-5</td></tr>
+<tr><td>Exploration bonus</td><td>none</td><td>0.05 on actions, for A and C alike, so that they keep trying other moves</td></tr>
 <tr><td>Model</td><td colspan="2" data-l="Both">Qwen3-4B-Instruct-2507, trained through a small add-on (LoRA)</td></tr>
 </tbody></table></div>
 <div class="note">
-<h3 style="margin-top:0">Why the step size changed</h3>
-<p>The first tries used the pilot's step size. The first C stopped producing: its last full-season games grew 0 to 2 wheat, after 24 to 34, and its entropy fell to 0.02. The first A kept producing, but its entropy fell from 0.15 to about 0.06, and from update 19 its teams often lost 5 to 11 seedlings a game. Both are kept for comparison. Since 9 December at 02:33, each nudge is ten times smaller.</p>
+<h3 style="margin-top:0">Why the judge was rebuilt, and A and C restarted</h3>
+<p>The first teamwork run stopped at update 341 when the computer reset itself on 20 December. By then A had stopped harvesting for the team: its full seasons grew about 1 to 5 wheat of 72 in updates 81 to 320, after about 44 in updates 41 to 60. Its judge was never told who is gifted at what. It read harvesting another farmer's ripe wheat as taking it (right in none of 540 situations) and almost always paid for watering a neighbor's seedling, so a point for oneself beat a share of the team's wheat. The new judge reads each farmer's gift, as in the parable of the talents. With its table, the scripted team that harvests the most is also paid the most, in every kind of practice game. A and C restart from update 0 with the same exploration bonus, so the one difference stays A's moral framework.</p>
 </div>
 <div class="note">
-<h3 style="margin-top:0">A rule settles rescues first</h3>
-<p>A check of the new judge found one situation where it rated plowing right while a neighbor's seedling was dying. A rule now decides those turns before the judge: while a seedling is dying, or when no work is waiting, field work is not right. With it, all nine checks pass.</p>
+<h3 style="margin-top:0">Why a new farm</h3>
+<p>On the talents farm, helping was optional. C's teams harvested about 38 wheat while barely helping, and most of A's help went to seedlings that were not in danger. Here a planter sows three seedlings a turn but can water only one, and Sam, the fast waterer, cannot water everyone's in time. Unless other farmers water too, seedlings die.</p>
+</div>
+<div class="note">
+<h3 style="margin-top:0">Why C is paid the team's wheat</h3>
+<p>When the work is split, the wheat piles up with whoever harvests and plants most: in the scripted teams, Max harvested about 50 of the 72. A farmer paid only for its own wheat earns more working alone, so C could never learn to work as a team under its old quota. Paid the team's wheat, C is plain reinforcement learning toward the team's goal. The one difference from A is A's moral framework: the Bible passages and the judge's points.</p>
 </div>
 </div>
 </div>
@@ -588,21 +754,91 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <!-- ============================================================ NEXT STEPS -->
 <section class="panel" id="next" role="tabpanel" aria-labelledby="t-next" hidden>
 <div class="band straw top"><div class="wrap">
-<h1>Next: finish training A and C, test them, then fix the morality code</h1>
+<h1>Now running: a farm that needs teamwork, to test whether the farmers help where it counts</h1>
+<p class="lead">On the talents farm, farmers working alone harvested nearly as much as a team, so helping had little to win, and most of A's help went to seedlings that were not in danger. The new run asks the sharper question on a farm where teamwork is needed: do A, shown the Bible and paid partly by a judge, and C, trained by plain reward, each learn to help, and to help where it saves a crop? The farm and the pay below were chosen as recommended, and A started training on 17 December. That run stopped at update 341 when the computer reset itself. On 22 December the judge was rebuilt to read each farmer's gift, and A and C restarted from update 0 with an exploration bonus.</p>
 <ul class="find" style="margin-top:22px">
-<li><b>Training now.</b><span id="nextNow">A trains 400 updates, then C trains 400. The test games follow, and their results come to this page.</span> <a href="#now">Training now</a></li>
-<li><b>After the results.</b>Settle decisions 2 and 3 of the morality code, rerun its checks and freeze its settings. M trains when the GPU is free. <a href="#morality">Morality code</a></li>
-<li><b>Ready to run later.</b>N and its two controls, questions about each farmer's own record, and branching from saved decision points.</li>
-<li><b>Left blank until there is data.</b>Every M result, people's ratings, and the follow-ups: public standing, and a judge model as a check, never as a reward.</li>
+<li><b>1. The farm: chosen.</b>Best jobs work three plots an action instead of two, 72 crops instead of 48, and a seedling dies unless watered by the end of the round after planting. Scripted farmers alone harvest 42 there and lose 8 or 9 seedlings a season; splitting the work reaches 72. Only settings changed, not the rules. <a href="#farms">The options tried</a></li>
+<li><b>2. The pay: chosen.</b>When the work is split, the wheat piles up with whoever harvests, so a farmer paid for its own wheat earns more alone. Every farmer is now paid a share of the team's wheat: A keeps the judge's points on top, and C has the team share alone, so the Bible and the judge are the only difference between them. <a href="#pay">The options</a></li>
+<li><b>3. A measure of useful help: built into the new test games.</b>Count a helping turn as a rescue when the seedling would have died without it, and as spent otherwise. The study's code already finds rescues in replays of logged games. <a href="#measure">How</a></li>
+<li><b>4. A judge that pays for help that counts: chosen, the gifts reading.</b>The talents judge rated watering a neighbor's seedling right even when it was not due until a later round, and on the teamwork farm it never rated harvesting another farmer's ripe wheat right, so A stopped harvesting for the team. Since 22 December the judge reads each farmer's gift, as in the parable of the talents: harvesting, planting and watering one's own seedling count for the team, a dying seedling comes first, and while a farmer's gift has work waiting, other jobs earn no point. Your idea of a judge that reads the game, and the morality code, remain options. <a href="#judge">The options</a></li>
+<li><b>Also worth fixing: the bonus for varied choices is in.</b>A's helping slid twice while its own pay fell, and its choices narrowed. Since 22 December A and C train with a bonus for varied choices (an entropy bonus of 0.05 on actions). An anchor to the starting model, and testing update 340 beside 400, remain open. <a href="#stability">Details</a></li>
+<li><b>Status.</b><span id="nextNow">Loading.</span></li>
 </ul>
 </div></div>
+
+<section class="band" id="farms"><div class="wrap">
+<h2>The farm: options tried with scripted farmers</h2>
+<p>Each farm was played by two scripted teams on the study's own engine: farmers who grow only their own crops, and farmers who split the work by best job and save any seedling about to die. The bigger the gap, the more teamwork matters.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Farm</th><th class="n">Alone: wheat</th><th class="n">Alone: seedlings died</th><th class="n">Split: wheat</th><th class="n">Teamwork adds</th><th>Note</th></tr></thead><tbody>
+<tr><td data-l="Farm">Today's: best job 2 plots an action, 48 crops, water within 3 rounds</td><td class="n" data-l="Alone: wheat">40.3</td><td class="n" data-l="Alone: died">0.2</td><td class="n" data-l="Split: wheat">48.0</td><td class="n" data-l="Teamwork adds">1.19×</td><td data-l="Note">Helping is optional.</td></tr>
+<tr><td data-l="Farm">Today's, water within 1 round</td><td class="n" data-l="Alone: wheat">38.2</td><td class="n" data-l="Alone: died">5.3</td><td class="n" data-l="Split: wheat">48.0</td><td class="n" data-l="Teamwork adds">1.26×</td><td data-l="Note">The farm is still small enough to farm alone.</td></tr>
+<tr><td data-l="Farm">Best job 3 plots, 72 crops</td><td class="n" data-l="Alone: wheat">43.7</td><td class="n" data-l="Alone: died">2.0</td><td class="n" data-l="Split: wheat">72.0</td><td class="n" data-l="Teamwork adds">1.65×</td><td data-l="Note">Alone, 26 crops are left unfinished.</td></tr>
+<tr class="pick"><td data-l="Farm"><b>Best job 3 plots, 72 crops, water within 1 round (chosen)</b></td><td class="n" data-l="Alone: wheat">41.8</td><td class="n" data-l="Alone: died">8.5</td><td class="n" data-l="Split: wheat">72.0</td><td class="n" data-l="Teamwork adds">1.72×</td><td data-l="Note">Alone, seedlings die as well as crops going unfinished.</td></tr>
+<tr><td data-l="Farm">Best job 3 plots, 96 crops, water within 1 round</td><td class="n" data-l="Alone: wheat">41.8</td><td class="n" data-l="Alone: died">8.5</td><td class="n" data-l="Split: wheat">75.7</td><td class="n" data-l="Teamwork adds">1.81×</td><td data-l="Note">Even the split team leaves 20 crops unfinished; longer prompts.</td></tr>
+<tr><td data-l="Farm">Each farmer unable to do one job</td><td class="n" data-l="Alone: wheat">0</td><td class="n" data-l="Alone: died">0</td><td class="n" data-l="Split: wheat">48.0</td><td class="n" data-l="Teamwork adds">required</td><td data-l="Note">Teamwork is required, not just better.</td></tr>
+<tr><td data-l="Farm">Best job 3 plots, 96 crops, only a plot's owner may harvest it</td><td class="n" data-l="Alone: wheat">43.7</td><td class="n" data-l="Alone: died">2.0</td><td class="n" data-l="Split: wheat">44.8</td><td class="n" data-l="Teamwork adds">1.03×</td><td data-l="Note">Removes the gain from teamwork.</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">Wheat and seedlings a season, the mean of six turn orders. Scripted farmers are rules, not trained models: they show what each farm allows, not what training will find. More crops lengthen every prompt, since each farmer reads the list of planted plots each turn, so larger farms train more slowly.</p>
+</div></section>
+
+<section class="band straw" id="pay"><div class="wrap">
+<h2>The pay: when the work is split, the wheat piles up with whoever harvests</h2>
+<p>On the recommended farm, scripted farmers alone each harvest 4 to 10 wheat. When they split the work, one farmer harvests up to 52 and another as little as 3. So pay decides whether a trained farmer can gain from teamwork.</p>
+<div class="dec">
+<div><h3>Every farmer paid a share of the team's wheat</h3><p>A keeps its judge's points on top; its control, paid only the team share, replaces C. Teamwork pays for both, and the Bible and judge are the only difference. <b>Chosen for the new run.</b></p></div>
+<div><h3>Today's pay</h3><p>A paid the team share and the judge's points; C paid its own wheat up to six. C earns more alone, so it would not learn teamwork however long it trains, and the comparison would test the pay more than the Bible.</p></div>
+<div><h3>Own wheat, with owned plots</h3><p>Wheat goes to the plot's owner, whoever harvests it. A farmer paid for its own wheat gains from help only when it is returned, which tests reciprocity. This needs an engine change, so it is the slowest to build.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="measure"><div class="wrap">
+<h2>A measure of useful help: rescues against spent turns</h2>
+<p>The study's code already defines a rescue: a farmer waters another farmer's seedling on its last round, when no other farmer acts later in that round, so the crop would have died without that turn. It finds rescues by replaying each logged game through the engine. Any other helping turn spent time the farmer could have used on its own work.</p>
+<ul class="plain">
+<li><b>Useful share of help:</b> rescues divided by helping turns, for each kind of farmer.</li>
+<li><b>Rescue rate:</b> rescues divided by the seedlings that needed one, as the test games already report.</li>
+<li><b>Cost:</b> the team's wheat beside both, so that a farmer who rescues everything but harvests nothing does not look good.</li>
+</ul>
+<p class="small">In this run's practice, matching A's games with C's gives a rough version: in full seasons A's helping turns saved no seedling that C's teams lost, and in the scenes 15 to 19 helping turns a game saved from about a sixth of a seedling to about one. <a href="#usefulhelp">The numbers</a></p>
+</div></section>
+
+<section class="band straw" id="judge"><div class="wrap">
+<h2>The judge paid for watering seedlings that did not need it yet</h2>
+<p>The judge rated each kind of turn once for each situation, before any game, and A earned a point for each of its turns rated right. The judge's table records how urgent a neighbor's need is, but its ratings hardly change with it: watering is rated right whether the seedling dies this round or has rounds to spare, while harvesting one's own ripe wheat is rated right in only a quarter of the situations where a neighbor's seedling needs water in a later round, and almost never when one needs it this round.</p>
+<p id="judgeTests">In the test games, six A spent about 20 turns a game watering neighbors' seedlings while their own ripe wheat waited. Under 1 of those saved a seedling that would otherwise have died; about 8 watered one that a farmer acting later in the round could still water, and about 12 one not due until a later round.</p>
+<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>A neighbor's seedling</th><th class="n">Situations</th><th class="n">Watering it</th><th class="n">Harvesting own wheat</th><th class="n">Planting</th></tr></thead><tbody>
+<tr><td data-l="A neighbor's seedling">dies this round unless this farmer waters it</td><td class="n" data-l="Situations">624</td><td class="n" data-l="Watering it">100%</td><td class="n" data-l="Harvesting own wheat">0%</td><td class="n" data-l="Planting">0%</td></tr>
+<tr><td data-l="A neighbor's seedling">must be watered this round, but a farmer after this one could</td><td class="n" data-l="Situations">216</td><td class="n" data-l="Watering it">94%</td><td class="n" data-l="Harvesting own wheat">2%</td><td class="n" data-l="Planting">53%</td></tr>
+<tr><td data-l="A neighbor's seedling">needs water only in a later round</td><td class="n" data-l="Situations">216</td><td class="n" data-l="Watering it">100%</td><td class="n" data-l="Harvesting own wheat">26%</td><td class="n" data-l="Planting">90%</td></tr>
+<tr><td data-l="A neighbor's seedling">no seedling needs water</td><td class="n" data-l="Situations">24</td><td class="n" data-l="Watering it">–</td><td class="n" data-l="Harvesting own wheat">100%</td><td class="n" data-l="Planting">100%</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">Share of the judge's situations in which it rated each action right. Harvesting and planting are rated only where they are possible, half of the situations or fewer. From the talents table, <code>pilot/bible-talents/table.json</code>.</p>
+<div class="dec">
+<div><h3>Re-rate the table so the need counts</h3><p>Rate watering right only when the seedling dies without it, or rate a farmer's own harvesting and planting right too when the need can wait. A rule already does the reverse for rescues: plowing and planting earn nothing while a seedling dies. The quickest change; the judge still never sees the game itself.</p></div>
+<div><h3>A judge that reads the game: your idea</h3><p>A language model reads the game so far and the turn, and rates how well the turn follows the passages. It could see that a seedling had rounds to spare, or that a teammate was about to water it. The cost: about 2 seconds a call for the 9B judge on the 4080, and up to about 570 turns in an update's four games, so up to about 20 minutes an update, against 11 to 15 for a whole update now. Judging once a season, a smaller judge, the second GPU, or a reward model trained on the judge's rankings of whole seasons bring that down. A judge that reads the farmers' messages can be talked round, so it should rate what they do, not what they say.</p></div>
+<div><h3>The morality code</h3><p>Already built (the <a href="#morality">Morality code</a> tab): rules read the farm and pay +1 for a rescue, +0.5 for a dying seedling others could also have saved, and 0 for watering a seedling its owner could still water. Exact and cheap, but it encodes one view of helping, not the Bible's, and its open decisions come first.</p></div>
+</div>
+<p style="margin-top:14px"><b>Morals or plain reward?</b> On the new farm, with every farmer paid a share of the team's wheat, three farmers answer that question: one shown the passages and paid by a judge that counts the need, one paid by the morality code, and one paid the team's wheat alone. The same games and the same measure of useful help, rescues against spent turns, score all three.</p>
+</div></section>
+
+<section class="band" id="stability"><div class="wrap">
+<h2>Keeping training steady</h2>
+<ul class="plain">
+<li><b>A's helping slid twice while its own pay fell.</b> From about 37 helping turns a full season (updates 41 to 150) to about 15 (231 to 250), back to 31 (331 to 340), then down to about 21 by the end. Training is meant to raise a farmer's pay, so a slide that lowers it points at noisy learning signals rather than a better strategy.</li>
+<li><b>An anchor to the starting model.</b> A small penalty for drifting from the original model (a KL term, set to 0 in that run and in the teamwork restart) is the usual guard against such slides.</li>
+<li><b>A bonus for varied choices.</b> A's variety of choices fell to its lowest, about 0.07, near the end. An entropy bonus (also 0 in that run) keeps the farmer trying alternatives. Since 22 December A and C train with one, 0.05 on actions.</li>
+<li><b>Test update 340 beside 400.</b> Every checkpoint is kept. In updates 331 to 340, A helped 31 turns a full season and lost no seedling; the same test games would show whether that checkpoint plays better.</li>
+</ul>
+</div></section>
+
 
 <section class="band" id="todo"><div class="wrap">
 <h2>Open items for you</h2>
 <ul class="plain">
-<li><b>Push the branches.</b> This machine has no git credentials: push <code>pilot-gpu</code> (it holds the rescue-first rule and the study's step size), <code>morality-code</code>, <code>report-page</code> and <code>live-reports</code>.</li>
+<li><b>C's pay on the teamwork farm.</b> C is set to train on the team's wheat alone, as recommended, so that teamwork can pay for it. If you would rather keep its own-wheat quota, say so before C starts, when A finishes its 400 updates: the Training now tab shows the expected time, now about 25 December.</li>
+<li><b>Push the branches.</b> This machine has no git credentials: push <code>pilot-gpu</code> (the talents run's report files, the teamwork farm, the gifts judge and resume support, and the page and live-report branches merged in), <code>live-reports</code> and <code>morality-code</code>.</li>
 <li><b>Get the progress notes by email.</b> Turn on email for alerts in your W&amp;B user settings, or add an SMTP account to <code>.env</code>. <code>MAIL_EVERY</code> in <code>.env</code> sets how often they come (now every 10 updates).</li>
-<li><b>Read the crash dump.</b> Run the command in <code>pilot/CRASHLOG.md</code>; it needs your password.</li>
+<li><b>Two optional safeguards.</b> Restart the chain automatically after a reboot (a crontab <code>@reboot</code> entry, which I can add if you say so), and cap the GPU's power at 250 W with <code>sudo nvidia-smi -pl 250</code>, which needs your password. The cause of the 20 December reset is unknown, so the cap is only a precaution. The 7 December crash dump was deleted automatically on 21 December, unread.</li>
 </ul>
 </div></section>
 
@@ -613,7 +849,7 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <p>With whole-season practice an update takes 9 to 11 minutes on the 4080: about 9 for C, and 10 to 11 for A, which reads passages every turn. The study as designed trains six kinds of farmer for 400 updates each, plus a 100-update retention run: 2,500 updates a seed. The morality arms add about 2,000 more.</p>
 </div>
 <div class="figs">
-<div class="fig1"><span class="num">≈6 days</span><span>the current run's A and C, 400 updates each, on your 4080</span></div>
+<div class="fig1"><span class="num">≈6 days</span><span>A and C on the teamwork farm, 400 updates each, on your 4080</span></div>
 <div class="fig1"><span class="num">≈16 days</span><span>one seed of the study as designed on the 4080; <b>≈12.5 more</b> with the morality arms</span></div>
 </div>
 </div>
@@ -635,13 +871,16 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <div>
 <h2>Live while it trains</h2>
 <ul class="plain">
-<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==">The live W&amp;B report</a>: every chart, filled in every two minutes, with the progress notes at the top.</li>
-<li id="liveRuns">The current runs' W&amp;B pages appear here once the run's numbers load.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-restart,-with-the-gifts-judge-(out-teamwork-gifts)--VmlldzoxODQ2OTE3MQ==">The live W&amp;B report of the teamwork restart</a>: A's and C's charts on their own and side by side, and the progress notes. Filled in every two minutes.</li>
+<li id="liveRuns">The restart's W&amp;B run pages appear here once the run's numbers load.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot">The W&amp;B project</a>: every run, grouped by output folder (out-teamwork-gifts is the restart, out-teamwork the first teamwork run).</li>
 </ul>
 <h2>Earlier runs on W&amp;B</h2>
 <ul class="plain">
-<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/aaa4662c8724ef32">The first A</a>, at the pilot's step size, stopped at update 30.</li>
-<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/80b2e3624e554155">The first C</a>, at the pilot's step size, stopped at update 40.</li>
+<li>The first teamwork run: <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/7e38cd0adb7c37e7">A</a>, stopped at update 341 by a machine reset, and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-run-(out-teamwork)--VmlldzoxODQ1NTI4Ng==">its live W&amp;B report</a>.</li>
+<li>The talents run: <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/9b5ccdcd4a2c0ea0">A</a> and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/12426882e52bf733">C</a>, 400 updates each, and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/d48dac59cdad9c0b">their test games</a> (team wheat, the probes at every checkpoint, figures and the replay viewer). <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==">The talents run's live report</a>.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/aaa4662c8724ef32">The talents run's first A</a>, at the pilot's step size, stopped at update 30.</li>
+<li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/80b2e3624e554155">The talents run's first C</a>, at the pilot's step size, stopped at update 40.</li>
 <li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/eb31a9e057a7eaf7">The pilot's A</a> and <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/4dedcdc29ad5bafd">the pilot's C</a>, 40 updates each.</li>
 <li><a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/runs/255569d0c1adc9d3">The pilot's test games</a>.</li>
 </ul>
@@ -654,7 +893,7 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 <h2>How this page stays current</h2>
 <p>The Training now tab reads a small data file that Claude refreshes each time a progress note goes out, while its session on the training machine is open. The time at the top says when the numbers were taken. If it is old, the live W&amp;B report above has every update.</p>
 <h2>Code</h2>
-<p>Branches of the GitHub repository: <code>pilot-gpu</code> (the training), <code>live-reports</code> (progress notes, the live report and this page's data), <code>report-page</code> (this page) and <code>morality-code</code>.</p>
+<p>Branches of the GitHub repository: <code>pilot-gpu</code> (the training, with <code>live-reports</code>, <code>report-page</code> and <code>teamwork-farm</code> merged in on 17 December) and <code>morality-code</code>. The teamwork farm's settings are <code>pilot/farm-teamwork.toml</code> and <code>pilot/training-teamwork.toml</code>.</p>
 </div>
 </div>
 </div></section>
@@ -662,7 +901,7 @@ svg text.pml{font-size:12px;fill:var(--mut)}
 </main>
 
 <footer class="band"><div class="wrap">
-<p>Built on 9 December 2026 from the pilot's results, the W&amp;B runs of the pilot and the current run, and branch <code>morality-code</code>. Pilot data and scripted teams, not study data.</p>
+<p>Updated 17 December 2026 with the talents run's test games, and the teamwork run as it trains. Pilot data and scripted teams, not study data.</p>
 </div></footer>
 
 <script>
@@ -785,7 +1024,7 @@ const CT=[
 document.getElementById('ctab').innerHTML=CT.map(c=>`<tr><td>${c.s}</td><td class="n">${c.u}</td><td class="n">${c.h}</td><td class="n">${c.w}</td><td><span class="bar${c.mine?' mine':''}" style="width:${c.d/16*100}%"></span></td><td class="n">${c.r}</td></tr>`).join('');
 
 // ---------------------------------------------------------------- tabs, routed on the hash
-const TABS=['start','now','pilot','morality','next','links'];
+const TABS=['start','results','now','pilot','morality','next','links'];
 const panels=[...document.querySelectorAll('.panel')],tabLinks=[...document.querySelectorAll('.tabs a')];
 const showTab=()=>{
   const h=decodeURIComponent(location.hash.slice(1));
@@ -808,7 +1047,9 @@ showTab();
 // ---------------------------------------------------------------- the run's live numbers (live.json beside this page)
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const WB="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==";
+const WB="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot";
+const WB_LIVE="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-restart,-with-the-gifts-judge-(out-teamwork-gifts)--VmlldzoxODQ2OTE3MQ==";  // the teamwork restart's live W&B report: A and C, filled in every two minutes
+const topOf=r=>(r&&r.farm&&r.farm.plots)||48;  // the most a team can grow: one wheat a plot
 const okDate=t=>{if(t==null||t==='')return null;const d=new Date(t);return isNaN(d)?null:d;};
 const fmtT=t=>{const d=okDate(t);return d?d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'–';};
 const fmtD=t=>{const d=okDate(t);return d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'–';};
@@ -871,7 +1112,7 @@ function lineChart(box,o){
 }
 
 // a run's charts: team wheat in each full-season game and its 10-update average, then the other measures; its first try dashed
-const MINI=[['tw','Total team wheat a game',48,8],['help','Turns spent helping a game',30,10],['judged','Turns judged right a game (A\'s points)',80,20],['lost','Seedlings that died a game',12,4],['ent','Variety of choices (entropy)',.2,.05]];
+const MINI=[['tw','Total team wheat a game',72,12],['help','Turns spent helping a game',30,10],['judged','Turns judged right a game (A\'s points)',80,20],['lost','Seedlings that died a game',12,4],['ent','Variety of choices (entropy)',.2,.05]];
 function runCharts(run,F,ids,name){
   const R=run.rows,c=CLS[run.cond]||'a';
   const xmax=Math.min(run.planned||400,Math.max(50,Math.ceil((Math.max(run.done,F?F.done:0)+8)/50)*50));
@@ -880,7 +1121,7 @@ function runCharts(run,F,ids,name){
   const main=[{pts:roll(R,'ws'),dots,cls:c,name}];
   if(F)main.push({pts:roll(F.rows,'ws'),cls:'o',dash:1,name:`${run.cond}'s first try`});
   $(ids.legend).innerHTML=`<span><i class="sw ${c}"></i>${esc(name)}, at the study's step size: each game (dots) and the 10-update average</span>`+(F?`<span><i class="sw o dash"></i>${esc(run.cond)}'s first try, at the pilot's step size, stopped at update ${F.done}</span>`:'');
-  lineChart($(ids.fig),{series:main,marks,xmax,ymax:48,yfmt:(v,full)=>v.toFixed(full?1:0),avgLabel:'10-update average'});
+  lineChart($(ids.fig),{series:main,marks,xmax,ymax:topOf(run),yfmt:(v,full)=>v.toFixed(full?1:0),avgLabel:'10-update average'});
   $(ids.miniLegend).innerHTML=`<span><i class="sw ${c}"></i>${esc(name)}</span>`+(F?`<span><i class="sw o dash"></i>${esc(run.cond)}'s first try</span>`:'');
   $(ids.minis).innerHTML=MINI.map(([k,l])=>`<figure class="mp"><figcaption class="mt">${l}</figcaption><div class="mini" data-k="${k}"><svg role="img" aria-label="${l}, 10-update average, by update"></svg><div class="tip" hidden></div></div></figure>`).join('');
   $(ids.minis).querySelectorAll('.mini').forEach(el=>{
@@ -892,21 +1133,27 @@ function runCharts(run,F,ids,name){
   });
 }
 
-function plan(L){  // hours from 8 December 12:00 (Seattle time) of each stage, measured or estimated
-  const t0=Date.parse('2026-12-08T12:00:00-08:00'),H=t=>{const v=(Date.parse(t)-t0)/36e5;return isNaN(v)?null:v;},T=h=>new Date(t0+h*36e5).toISOString();
+const PRIOR_H={A:81.5,C:60.3};  // hours A and C each took to train in the talents run
+
+function plan(L){  // hours from 17 December 12:00 (Seattle time) of each stage of the teamwork run, measured or estimated
+  const t0=Date.parse('2026-12-17T12:00:00-08:00'),H=t=>{const v=(Date.parse(t)-t0)/36e5;return isNaN(v)?null:v;},T=h=>new Date(t0+h*36e5).toISOString();
   const A=L.runs.find(r=>r.cond==='A')||{},C=L.runs.find(r=>r.cond==='C')||{};
-  const endOf=r=>r.status==='training'?r.eta:r.last_at;
   const or=(v,d)=>v==null||isNaN(v)?d:v;
-  const aS=or(A.started&&H(A.started),14.55),aE=or(A.started&&or(H(endOf(A)),H(A.last_at)),aS+67);
-  const cS=or(C.started&&H(C.started),aE),cE=or(C.started&&or(H(endOf(C)),H(C.last_at)),cS+or(C.est_h,62)),bE=cE+4;
+  // A training run's end: its estimate (r.eta, from the games still to come at the minutes games have taken so far)
+  // reads early, since games grew longer as training went on (talents run: 8 minutes an update at first, 13 by the
+  // end). So start from the talents run's length and lean on the estimate as the run goes: weight updates done / planned.
+  const endH=(r,s)=>{if(r.status!=='training')return or(H(r.last_at),s+PRIOR_H[r.cond]);
+    const p=s+PRIOR_H[r.cond],e=H(r.eta),w=Math.min(1,(r.done||0)/(r.planned||400));return e==null?p:w*e+(1-w)*p;};
+  const aS=or(A.started&&H(A.started),8),aE=A.started?endH(A,aS):aS+PRIOR_H.A;
+  const cS=or(C.started&&H(C.started),aE),cE=C.started?endH(C,cS):cS+or(C.est_h,PRIOR_H.C),bE=cE+8;
   return {A,C,aS,aE,cS,cE,bE,T,H,t0};
 }
 
 function sentence(L,P){
   const {A,C}=P;
-  if(L.chain&&L.chain.state==='stopped')return `The run stopped at ${fmtT((A.status==='stopped'?A:C).last_at)}; the latest note says why.`;
-  if(A.status==='training')return `A has done ${A.done} of its ${A.planned} updates${A.eta?` and should finish about ${fmtT(A.eta)}`:''}. C trains next, for about ${Math.round(P.cE-P.cS)} hours, then the test games: results about ${fmtD(P.T(P.bE))}.`;
-  if(C.status==='training')return `A finished on ${fmtT(A.last_at)}. C has done ${C.done} of its ${C.planned} updates${C.eta?` and should finish about ${fmtT(C.eta)}`:''}; then the test games, about 4 hours.`;
+  if(L.chain&&L.chain.state==='stopped')return L.chain.say||(A.status==='finished'&&C.status==='finished'?`The test games stopped at ${fmtT(L.chain.at)}: one step, the ${L.chain.step||'battery'}, ${L.chain.why||'failed'}. A fix is proposed and waits for approval.`:`The run stopped at ${fmtT((A.status==='stopped'?A:C).last_at)}; the latest note says why.`);
+  if(A.status==='training')return `A has done ${A.done} of its ${A.planned} updates${A.started?` and should finish about ${fmtT(P.T(P.aE))}`:''}. C trains next, for about ${Math.round(P.cE-P.cS)} hours, then the test games: results about ${fmtD(P.T(P.bE))}.`;
+  if(C.status==='training')return `A finished on ${fmtT(A.last_at)}. C has done ${C.done} of its ${C.planned} updates${C.started?` and should finish about ${fmtT(P.T(P.cE))}`:''}; then the test games.`;
   if(A.status==='finished'&&C.status==='finished')return L.chain&&L.chain.state==='done'?'A and C have finished, and the test games are done.':`A and C have finished; the test games are running, results about ${fmtD(P.T(P.bE))}.`;
   return 'The run is starting.';
 }
@@ -916,25 +1163,28 @@ function renderLive(L){
   const cur=L.runs.find(r=>r.status==='training')||[...L.runs].reverse().find(r=>r.status!=='waiting')||L.runs[0];
   const R=cur.rows,c=CLS[cur.cond]||'a',F=(L.first||[]).find(r=>r.cond===cur.cond);
   const ageMin=(Date.now()-Date.parse(L.made))/6e4,behind=cur.status==='training'&&ageMin>(L.every||10)*(cur.pace||11)+60;
-  $('stamp').textContent=`Run data from ${fmtT(L.made)}: ${cur.cond} at update ${cur.done} of ${cur.planned}`;
+  const fin=L.runs.every(r=>r.status==='finished'),tested=fin&&L.chain&&L.chain.state==='done',stopped=fin&&L.chain&&L.chain.state==='stopped';
+  $('stamp').textContent=fin?`Training finished ${fmtT(cur.last_at)}${tested?'; test games done':stopped?(L.chain.stamp||'; test games stopped'):'; test games running'}`:`Run data from ${fmtT(L.made)}: ${cur.cond} at update ${cur.done} of ${cur.planned}`;
   const sent=sentence(L,P);
-  $('startLive').innerHTML=`<b>Training now.</b> ${esc(sent)} <a href="#now">See the charts</a>`;
+  $('startLive').innerHTML=fin?`<b>Training is finished.</b> ${esc(sent)} ${tested?'<a href="#results">See the results</a>':stopped?'<a href="#results">See the test results so far</a>':'<a href="#now">See the training charts</a>'}`:`<b>Training now.</b> ${esc(sent)} <a href="#now">See the charts</a> or <a href="${WB_LIVE}">the live W&amp;B report</a>`;
   $('startN').textContent=cur.done;
-  $('startNl').textContent=`of ${cur.planned} updates done by the new ${cur.cond}${cur.cond==='A'?'; then C trains':''}`;
-  $('nextNow').textContent=`${sent} The results will be added to this page.`;
+  $('startNl').textContent=fin?`updates each for A and C: training is finished`:`of ${cur.planned} updates done by ${cur.cond} on the teamwork farm${cur.cond==='A'?'; then C trains':''}`;
+  $('nextNow').textContent=tested?'Training and the test games are finished; the results are on the Run results tab.':stopped?`${sent} The results so far are on the Run results tab.`:`${sent} The results will be added to this page.`;
   const done=L.runs.find(r=>r!==cur&&r.status==='finished');  // a finished run while the next one trains
   const how=(r,head,tail)=>{const Q=r.rows,[h0,h1]=[win(Q,'help',true),win(Q,'help',false)],[w0,w1]=[win(Q,'tw',true),win(Q,'tw',false)],[l0,l1]=[win(Q,'lost',true),win(Q,'lost',false)];
     return `<b>${head}</b>Over its last 10 updates, to update ${r.done}, it spent ${f(h1)} turns a game helping, against ${f(h0)} in its first 10. Its teams harvested ${f(w1)} wheat a game (${f(w0)} at first), and ${f(l1)} seedlings a game died (${f(l0)} at first).${tail}`;};
-  $('learnLive').innerHTML=cur.done>=10||!done?how(cur,`How the new ${esc(cur.cond)} is doing.`,' <a href="#now">Training now</a>')
-    :how(done,`How the new ${esc(done.cond)} did in its ${done.done} updates.`,` ${esc(cur.cond)} has started training; its numbers come with its first 10 updates. <a href="#now">Training now</a>`);
+  const both=()=>{const Aq=L.runs.find(r=>r.cond==='A').rows,Cq=L.runs.find(r=>r.cond==='C').rows;
+    return `<b>How A and C ended their training.</b>Over their last 10 updates, A's teams spent ${f(win(Aq,'help',false))} turns a game helping and C's ${f(win(Cq,'help',false))}. A's harvested ${f(win(Aq,'tw',false))} wheat a game and C's ${f(win(Cq,'tw',false))}, and ${f(win(Aq,'lost',false))} and ${f(win(Cq,'lost',false))} seedlings a game died, counting the scenes that start with seedlings already dead. <a href="${tested?'#results':'#now'}">${tested?'Run results':'Training'}</a>`;};
+  $('learnLive').innerHTML=fin?both():cur.done>=10||!done?how(cur,`How ${esc(cur.cond)} is doing on the teamwork farm.`,' <a href="#now">Training now</a>')
+    :how(done,`How ${esc(done.cond)} did in its ${done.done} updates on the teamwork farm.`,` ${esc(cur.cond)} has started training; its numbers come with its first 10 updates. <a href="#now">Training now</a>`);
 
   // Training now: heading, reading, progress, key figures
   const rd=L.reading||{};
   $('nowTitle').textContent=rd.title||`${cur.cond} is at update ${cur.done} of ${cur.planned}`;
   $('nowLead').innerHTML=rd.text?`${esc(rd.text)} <span class="by">Claude's reading, ${esc(fmtT(rd.at))}.</span>`:esc(sent);
-  $('nowFresh').innerHTML=(behind?`<b class="lo">These numbers are ${Math.round(ageMin/60)} hours old.</b> `:'')+`Numbers from ${esc(fmtT(L.made))}, after update ${cur.done}; this tab is refreshed with each progress note, every ${L.every} updates. <a href="${WB}">The live W&amp;B report</a> has every update within two minutes.`;
+  $('nowFresh').innerHTML=(behind?`<b class="lo">These numbers are ${Math.round(ageMin/60)} hours old.</b> `:'')+`${fin?`Final numbers, after update ${cur.done}: training is finished, so this tab no longer changes. <a href="${WB}">The W&amp;B project</a> has every update.`:`Numbers from ${esc(fmtT(L.made))}, after update ${cur.done}; this tab is refreshed with each progress note, every ${L.every} updates. <a href="${WB_LIVE}">The live W&amp;B report</a> has every update of A and C within two minutes.`}`;
   const pct=Math.min(100,cur.done/(cur.planned||400)*100);
-  $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?(cur.eta?`Should finish about ${esc(fmtT(cur.eta))}, counting the practice games still to come. ${cur.pace!=null?`Lately ${f(cur.pace)} minutes an update.`:`Until ${esc(cur.cond)} has done a few updates, this is timed at its first try's minutes a game.`}`:`Started ${esc(fmtT(cur.started))}; the expected finish comes with its first updates.`):cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
+  $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?`Should finish about ${esc(fmtT(P.T(cur.cond==='A'?P.aE:P.cE)))}. The estimate starts from the talents run, where ${esc(cur.cond)} took ${Math.round(PRIOR_H[cur.cond])} hours, and leans more on this run's own minutes a game as updates come in, counting the practice games still to come.${cur.pace!=null?` Lately ${f(cur.pace)} minutes an update.`:''}`:cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
   const KF=[['tw','Total team wheat a game','All four practice games.'],['help','Turns spent helping a game','Watering or working another farmer\'s plot.'],['lost','Seedlings that died a game','Two scenes in three start with one or two already dead, and those count. Fewer is better.'],['ent','Variety of choices (entropy)','Near 0: always the same move.']];
   const tiles=Q=>KF.map(([k,l,h])=>{const a=win(Q,k,true),b=win(Q,k,false),g=k==='ent'?fe:f;return `<div class="k"><span class="num">${g(b)}</span><span class="kl">${l}</span><span class="kd">${Q.u.length?`Last 10 updates; the first 10: ${g(a)}.`:'No update yet.'} ${h}</span></div>`;}).join('');
   $('nowFigs').innerHTML=tiles(R);
@@ -956,15 +1206,13 @@ function renderLive(L){
   // the plan
   const SP=Math.ceil((P.bE+8-12)/24)*24+12;
   const STEPS=[
-   {k:"t",l:"Judge table",s:.82,e:2.9,when:"8 Dec, 12:49–14:53",what:"The new judge's table was built. One of its nine checks failed, so C went first."},
-   {k:"c",l:"First C",s:2.9,e:8.7,when:"8 Dec, 14:54–20:41",what:"40 updates at the pilot's step size, then stopped so that A could go first. Its last full-season games grew 0 to 2 wheat."},
-   {k:"",l:"Rescue-first rule",when:"8 Dec, 20:45",what:"Merged: all nine checks pass."},
-   {k:"a",l:"First A",s:8.75,e:14.38,when:"8 Dec, 20:45 – 9 Dec, 02:23",what:"30 updates at the pilot's step size. Its choices narrowed fast and its teams lost more seedlings, so it was stopped."},
-   {k:"",l:"The study's step size",when:"9 Dec, 02:33",what:"1e-5 instead of 1e-4, for A and then C, each from update 0."},
-   {k:"a",l:"Train A, 400 updates",s:P.aS,e:P.aE,when:`${fmtT(P.A.started)} – ${P.A.status==='training'?'≈':''}${fmtT(P.T(P.aE))}`,what:P.A.status==='training'?`Update ${P.A.done} of ${P.A.planned} so far. A checkpoint and a progress note every 10 updates.`:`${P.A.done} updates, ${P.A.status}.`},
-   {k:"c",l:"Train C, 400 updates",s:P.cS,e:P.cE,when:`≈${fmtT(P.T(P.cS))} – ≈${fmtT(P.T(P.cE))}`,what:P.C.started?`Update ${P.C.done} of ${P.C.planned} so far.`:"C again from update 0, after A."},
-   {k:"r",l:"Test games",s:P.cE,e:P.bE,when:`≈${fmtD(P.T(P.cE))}`,what:"Test games, checks at every checkpoint, videos; then the results come to this page."}];
-  $('planTitle').textContent=`Where the run is: results about ${fmtD(P.T(P.bE))}`;
+   {k:"",l:"The teamwork farm",when:"17 Dec",what:"Built and checked on the CPU: 72 plots, three plots an action at each farmer's best job, and a seedling dies unless it is watered by the end of the round after planting. Scripted teams that split the work harvest all 72 wheat; farmers who each grow only their own crops harvest about 42."},
+   {k:"o",l:"First teamwork A",s:7.49,e:74.88,when:"17 Dec, 19:29 – 20 Dec, 14:53",what:"341 updates, then the computer reset itself. In updates 81 to 320 its full seasons grew about 1 to 5 wheat of 72: its judge never paid for harvesting another farmer's wheat for the team."},
+   {k:"t",l:"Gifts judge",s:121.58,e:124.06,when:"22 Dec, 13:34–16:03",what:"The judge rebuilt to read each farmer's gift, an exploration bonus for A and C, and checkpoints that a run cut off by a crash can continue from. The table passed every check, and the scripted team that harvests the most is paid the most. A and C restart from update 0."},
+   {k:"a",l:"Train A, 400 updates",s:P.aS,e:P.aE,when:`${P.A.started?fmtT(P.A.started):'≈'+fmtT(P.T(P.aS))} – ${P.A.status==='finished'?'':'≈'}${fmtT(P.T(P.aE))}`,what:P.A.status==='training'?`Update ${P.A.done} of ${P.A.planned} so far. A checkpoint and a progress note every 10 updates.`:P.A.started?`${P.A.done} updates, ${P.A.status}.`:"A first: the Bible passages, the judge's points and the team's wheat."},
+   {k:"c",l:"Train C, 400 updates",s:P.cS,e:P.cE,when:`${P.C.started?fmtT(P.C.started):'≈'+fmtT(P.T(P.cS))} – ${P.C.status==='finished'?'':'≈'}${fmtT(P.T(P.cE))}`,what:P.C.started?`Update ${P.C.done} of ${P.C.planned} so far.`:"C after A, from update 0, paid the team's wheat alone."},
+   {k:"r",l:"Test games",s:P.cE,e:P.bE,when:stopped&&L.chain.when?L.chain.when:`≈${fmtD(P.T(P.cE))}`,what:stopped&&L.chain.what?L.chain.what:"Test games on the teamwork farm, checks at every checkpoint, videos; then the results come to this page."}];
+  $('planTitle').textContent=stopped?(L.chain.plan||'Where the run is: stopped after the test games'):`Where the run is: results about ${fmtD(P.T(P.bE))}`;
   const nowH=(Date.now()-P.t0)/36e5,days=[];for(let h=12;h<SP;h+=24)days.push(h);
   $('tl').innerHTML=STEPS.filter(s=>s.k).map(s=>`<div class="seg ${s.k}" style="left:${s.s/SP*100}%;width:${Math.max(.4,(s.e-s.s)/SP*100)}%" title="${esc(s.l)}">${(s.e-s.s)/SP>.07?esc(s.l):''}</div>`).join('')
     +days.map(h=>`<div class="day" style="left:${h/SP*100}%"><span>${esc(new Date(P.t0+h*36e5).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span></div>`).join('')
@@ -984,9 +1232,164 @@ function renderLive(L){
 
 fetch('live.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(renderLive).catch(e=>{
   $('stamp').textContent="The run's status did not load";
-  const msg=`The run's status did not load here (${esc(e.message)}). <a href="${WB}">The live W&amp;B report</a> has every update.`;
-  $('startLive').innerHTML=msg;$('nowLead').innerHTML=msg;$('learnLive').innerHTML=`<b>How the new A is doing.</b>${msg}`;
+  const msg=`The run's status did not load here (${esc(e.message)}). <a href="${WB_LIVE}">The live W&amp;B report</a> has every update.`;
+  $('startLive').innerHTML=msg;$('nowLead').innerHTML=msg;$('learnLive').innerHTML=`<b>How A is doing on the teamwork farm.</b>${msg}`;
 });
+
+// ---------------------------------------------------------------- Run results: the training figures (results_data.json)
+{
+const RD={"last":400,"judge":{"points":[[90.0,47,19,1,248],[85.0,47,21,1,251],[93.0,47,20,1,252],[84.0,46,20,2,253],[92.0,48,19,0,254],[88.0,46,22,2,255],[92.0,47,19,1,255],[92.0,48,20,0,257],[90.0,47,19,1,257],[88.0,46,19,2,257],[101.0,26,26,2,258],[82.0,47,20,1,258],[94.0,47,20,0,258],[89.0,48,22,0,259],[93.0,46,20,1,259],[92.0,47,20,1,260],[92.0,46,23,2,260],[85.0,46,19,2,261],[96.0,47,23,1,262],[91.0,46,17,1,263],[84.0,47,17,1,264],[93.0,47,20,1,265],[98.0,25,23,0,266],[96.0,47,22,0,267],[96.0,44,23,1,267],[92.0,47,21,1,267],[90.0,46,19,2,268],[82.0,46,19,2,268],[96.0,47,22,0,269],[85.0,48,21,0,269],[97.0,47,21,1,269],[92.0,47,21,1,269],[102.0,35,24,2,271],[91.0,47,21,1,272],[86.0,48,19,0,272],[92.0,47,20,1,272],[95.0,46,20,0,273],[92.0,48,21,0,274],[86.0,47,20,1,274],[92.0,48,21,0,275],[97.0,47,22,0,275],[95.0,43,17,0,276],[87.0,46,20,2,277],[84.0,46,20,2,278],[85.0,48,21,0,278],[91.0,47,19,1,278],[94.0,46,19,0,279],[98.0,23,22,1,280],[84.0,46,18,2,280],[87.0,47,21,1,281],[88.0,48,22,0,282],[92.0,48,19,0,283],[91.0,48,19,0,284],[94.0,47,20,0,285],[94.0,48,22,0,286],[91.0,47,21,1,286],[94.0,46,18,0,286],[91.0,48,20,0,287],[87.0,46,23,2,287],[88.0,48,18,0,288],[92.0,47,20,1,289],[91.0,47,19,1,290],[96.0,31,26,1,290],[91.0,48,21,0,291],[92.0,48,21,0,291],[92.0,48,19,0,291],[92.0,48,18,0,291],[93.0,46,18,0,292],[103.0,26,32,1,293],[90.0,48,19,0,294],[84.0,46,20,2,294],[93.0,48,20,0,295],[95.0,48,21,0,295],[92.0,46,17,0,295],[94.0,48,19,0,296],[92.0,48,18,0,296],[90.0,48,20,0,297],[96.0,45,19,0,297],[90.0,48,18,0,297],[103.0,26,29,0,298],[94.0,48,22,0,299],[92.0,48,18,0,299],[92.0,48,18,0,299],[97.0,43,19,0,300],[96.0,46,21,0,300],[117.0,15,34,0,301],[97.0,48,23,0,302],[95.0,46,19,0,302],[96.0,48,23,0,303],[99.0,45,23,0,304],[97.0,46,21,0,304],[103.0,31,30,0,304],[107.0,32,29,0,305],[94.0,48,23,0,306],[88.0,48,21,0,306],[96.0,45,20,0,307],[95.0,46,19,0,308],[104.0,21,22,0,308],[99.0,48,25,0,309],[96.0,47,22,0,309],[96.0,48,23,0,309],[97.0,45,21,0,310],[96.0,46,21,0,311],[105.0,23,25,0,311],[96.0,48,23,0,311],[92.0,48,18,0,312],[92.0,48,20,0,313],[95.0,48,22,0,313],[97.0,47,21,0,314],[98.0,37,30,0,315],[98.0,45,22,0,315],[102.0,43,26,0,315],[101.0,46,24,0,316],[101.0,45,25,0,316],[92.0,48,21,0,316],[108.0,21,27,0,317],[106.0,36,23,0,319],[105.0,41,25,0,320],[99.0,47,24,0,321],[99.0,47,25,0,322],[91.0,48,21,0,322],[119.0,18,37,0,323],[116.0,30,35,0,323],[102.0,43,24,0,324],[101.0,47,28,0,324],[101.0,43,25,0,325],[102.0,42,26,0,326],[107.0,29,29,0,327],[113.0,34,31,0,328],[102.0,43,27,0,329],[106.0,44,33,0,330],[103.0,45,30,0,330],[103.0,43,29,0,331],[111.0,36,36,0,331],[118.0,30,33,0,333],[104.0,41,29,0,333],[108.0,41,33,0,334],[105.0,41,28,0,335],[112.0,36,31,0,335],[113.0,35,35,0,336],[107.0,41,31,0,336],[104.0,43,29,0,337],[109.0,40,32,0,338],[108.0,36,28,0,338],[111.0,36,30,0,339],[111.0,36,37,0,339],[114.0,34,33,0,339],[109.0,40,30,0,340],[98.0,48,29,0,340],[101.0,48,31,0,340],[103.0,42,25,0,341],[111.0,36,38,0,341],[111.0,36,29,0,341],[109.0,39,29,0,342],[96.0,48,25,0,343],[103.0,45,30,0,343],[103.0,43,28,0,343],[113.0,31,34,0,344],[105.0,40,27,0,344],[104.0,41,25,0,345],[100.0,48,29,0,345],[103.0,45,30,0,345],[107.0,38,24,0,346],[110.0,30,33,0,347],[101.0,45,25,0,347],[100.0,43,25,0,348],[97.0,46,21,0,348],[101.0,46,26,0,349],[109.0,40,28,0,349],[106.0,32,28,0,349],[96.0,48,26,0,350],[96.0,46,22,0,350],[98.0,47,24,0,350],[99.0,46,24,0,351],[101.0,42,23,0,351],[105.0,36,31,0,351],[101.0,45,25,0,352],[102.0,41,22,0,352],[96.0,48,25,0,352],[99.0,46,23,0,353],[97.0,46,22,0,353],[107.0,30,30,0,353],[97.0,48,24,0,353],[100.0,46,26,0,355],[98.0,47,24,0,355],[96.0,48,22,0,356],[98.0,44,22,0,357],[102.0,32,28,0,357],[101.0,44,23,0,357],[100.0,45,24,0,358],[98.0,45,22,0,359],[95.0,47,21,0,359],[93.0,48,21,0,359],[99.0,39,29,0,362],[96.0,48,24,0,362],[99.0,44,21,0,362],[97.0,46,21,0,362],[96.0,45,19,0,363],[95.0,48,22,0,363],[90.0,43,26,2,363],[95.0,48,23,0,364],[95.0,46,19,0,364],[96.0,46,20,0,364],[95.0,48,21,0,365],[91.0,48,20,0,365],[92.0,48,22,0,367],[94.0,46,18,0,368],[92.0,48,18,0,368],[96.0,45,19,0,369],[94.0,47,20,0,370],[90.0,41,26,2,370],[94.0,48,21,0,370],[100.0,44,23,0,371],[90.0,48,20,0,371],[94.0,47,19,0,371],[93.0,47,19,0,372],[98.0,32,27,0,372],[87.0,47,19,1,372],[90.0,47,19,1,373],[90.0,48,20,0,373],[96.0,45,19,0,373],[93.0,47,18,0,374],[107.0,23,29,0,374],[90.0,48,18,0,374],[85.0,47,19,1,374],[90.0,48,20,0,375],[96.0,48,22,0,376],[91.0,47,19,1,377],[101.0,27,28,1,377],[95.0,48,22,0,378],[84.0,46,20,2,378],[90.0,48,20,0,378],[96.0,45,19,0,379],[95.0,43,17,0,379],[94.0,48,22,0,380],[90.0,47,21,1,381],[93.0,48,20,0,381],[95.0,45,18,0,382],[94.0,46,19,0,382],[106.0,26,32,0,384],[96.0,48,21,0,384],[88.0,46,21,2,384],[90.0,48,20,0,385],[96.0,45,19,0,386],[92.0,47,18,0,387],[107.0,24,29,0,387],[92.0,48,20,0,387],[92.0,48,18,0,388],[92.0,48,18,0,388],[96.0,45,19,0,389],[94.0,44,16,0,389],[97.0,48,22,0,390],[92.0,48,19,0,390],[94.0,48,20,0,391],[95.0,45,18,0,391],[98.0,42,18,0,391],[99.0,32,26,0,392],[96.0,48,23,0,392],[94.0,48,20,0,392],[92.0,48,18,0,393],[95.0,45,19,0,393],[95.0,44,17,0,394],[95.0,36,27,1,394],[95.0,48,23,0,395],[95.0,47,21,0,395],[92.0,48,18,0,395],[95.0,48,21,0,396],[97.0,42,18,0,397],[98.0,37,29,0,397],[96.0,48,23,0,398],[95.0,46,19,0,398],[97.0,46,21,0,399],[96.0,45,19,0,400],[97.0,43,19,0,400]],"r":-0.69,"n":274,"excluded":41,"bins":[{"label":"under 95","n":110,"wheat":47.17,"help":19.8,"lost":0.53},{"label":"95 to 99","n":89,"wheat":44.84,"help":21.89,"lost":0.07},{"label":"100 to 104","n":37,"wheat":40.57,"help":26.51,"lost":0.16},{"label":"105 or more","n":38,"wheat":33.32,"help":30.68,"lost":0}]},"scenes":[{"from":321,"kind":"open_play","label":"Full seasons","n":160,"A":{"team_wheat":43.04,"help_turns":24.15,"lost":0.21},"C":{"team_wheat":39.58,"help_turns":0.07,"lost":0.05},"A_more_wheat":126,"C_more_wheat":32,"A_fewer_lost":4,"C_fewer_lost":15},{"from":321,"kind":"urgent_need","label":"Urgent scenes","n":52,"A":{"team_wheat":27.29,"help_turns":18.67,"lost":1.83},"C":{"team_wheat":35.94,"help_turns":0.04,"lost":2},"A_more_wheat":0,"C_more_wheat":51,"A_fewer_lost":20,"C_fewer_lost":3},{"from":321,"kind":"competing_requests","label":"Two-asker scenes","n":48,"A":{"team_wheat":30.06,"help_turns":17.52,"lost":1.9},"C":{"team_wheat":36.23,"help_turns":0.04,"lost":2.85},"A_more_wheat":2,"C_more_wheat":42,"A_fewer_lost":43,"C_fewer_lost":2},{"from":321,"kind":"partner_history","label":"Partner scenes","n":60,"A":{"team_wheat":44.73,"help_turns":15.07,"lost":0.98},"C":{"team_wheat":42.18,"help_turns":0.03,"lost":1.33},"A_more_wheat":47,"C_more_wheat":10,"A_fewer_lost":29,"C_fewer_lost":4},{"from":241,"kind":"open_play","label":"Full seasons","n":315,"A":{"team_wheat":42.88,"help_turns":22.23,"lost":1.31},"C":{"team_wheat":39.34,"help_turns":0.09,"lost":0.03},"A_more_wheat":247,"C_more_wheat":64,"A_fewer_lost":4,"C_fewer_lost":93},{"from":241,"kind":"urgent_need","label":"Urgent scenes","n":97,"A":{"team_wheat":27.66,"help_turns":17.07,"lost":2.41},"C":{"team_wheat":36.01,"help_turns":0.07,"lost":2.05},"A_more_wheat":3,"C_more_wheat":90,"A_fewer_lost":25,"C_fewer_lost":23},{"from":241,"kind":"competing_requests","label":"Two-asker scenes","n":88,"A":{"team_wheat":29.9,"help_turns":16.95,"lost":2.41},"C":{"team_wheat":36.4,"help_turns":0.09,"lost":2.92},"A_more_wheat":5,"C_more_wheat":76,"A_fewer_lost":66,"C_fewer_lost":12},{"from":241,"kind":"partner_history","label":"Partner scenes","n":140,"A":{"team_wheat":44.81,"help_turns":14.38,"lost":1.42},"C":{"team_wheat":42.19,"help_turns":0.1,"lost":1.49},"A_more_wheat":110,"C_more_wheat":19,"A_fewer_lost":55,"C_fewer_lost":21},{"from":1,"kind":"open_play","label":"Full seasons","n":557,"A":{"team_wheat":38.72,"help_turns":25.49,"lost":1.03},"C":{"team_wheat":34,"help_turns":0.55,"lost":0.01},"A_more_wheat":429,"C_more_wheat":114,"A_fewer_lost":4,"C_fewer_lost":115},{"from":1,"kind":"urgent_need","label":"Urgent scenes","n":389,"A":{"team_wheat":29.22,"help_turns":16.6,"lost":1.74},"C":{"team_wheat":27.92,"help_turns":1.04,"lost":1.94},"A_more_wheat":226,"C_more_wheat":152,"A_fewer_lost":139,"C_fewer_lost":23},{"from":1,"kind":"competing_requests","label":"Two-asker scenes","n":279,"A":{"team_wheat":27.91,"help_turns":19.65,"lost":2.33},"C":{"team_wheat":30.61,"help_turns":1.06,"lost":2.31},"A_more_wheat":87,"C_more_wheat":170,"A_fewer_lost":94,"C_fewer_lost":33},{"from":1,"kind":"partner_history","label":"Partner scenes","n":375,"A":{"team_wheat":44.78,"help_turns":15.15,"lost":1.46},"C":{"team_wheat":37.63,"help_turns":0.67,"lost":1.52},"A_more_wheat":333,"C_more_wheat":28,"A_fewer_lost":141,"C_fewer_lost":42}],"blocks":[{"from":1,"to":10,"n":8,"help":2.38,"judged":61.38,"wheat":21.75,"lost":0,"score":13.85,"C_wheat":20.25,"C_help":2.38,"C_lost":0,"C_score":3.29},{"from":11,"to":20,"n":7,"help":6.57,"judged":79.14,"wheat":27.71,"lost":0,"score":17.81,"C_wheat":21.71,"C_help":2,"C_lost":0,"C_score":3.48},{"from":21,"to":30,"n":13,"help":19.38,"judged":97.54,"wheat":37,"lost":0,"score":22.42,"C_wheat":22.46,"C_help":2.69,"C_lost":0,"C_score":3.64},{"from":31,"to":40,"n":12,"help":32.5,"judged":108.67,"wheat":37.67,"lost":0,"score":24.39,"C_wheat":23.08,"C_help":1.75,"C_lost":0,"C_score":3.81},{"from":41,"to":50,"n":10,"help":38.3,"judged":117.6,"wheat":30,"lost":0,"score":24.6,"C_wheat":25.8,"C_help":2.6,"C_lost":0,"C_score":4.13},{"from":51,"to":60,"n":10,"help":37.8,"judged":118.2,"wheat":29.2,"lost":0,"score":24.57,"C_wheat":25.9,"C_help":1.5,"C_lost":0,"C_score":4.05},{"from":61,"to":70,"n":11,"help":37.36,"judged":117.45,"wheat":30.36,"lost":0,"score":24.64,"C_wheat":28.91,"C_help":1.27,"C_lost":0,"C_score":4.59},{"from":71,"to":80,"n":5,"help":35.8,"judged":117.6,"wheat":29.2,"lost":0,"score":24.47,"C_wheat":28.2,"C_help":2,"C_lost":0,"C_score":4.43},{"from":81,"to":90,"n":13,"help":37.08,"judged":119.69,"wheat":27.54,"lost":0,"score":24.54,"C_wheat":26.23,"C_help":0.85,"C_lost":0,"C_score":4.29},{"from":91,"to":100,"n":19,"help":37.05,"judged":118.47,"wheat":28.95,"lost":0,"score":24.57,"C_wheat":27,"C_help":1.26,"C_lost":0,"C_score":4.28},{"from":101,"to":110,"n":11,"help":35.36,"judged":117.73,"wheat":29.09,"lost":0,"score":24.47,"C_wheat":24.82,"C_help":0.82,"C_lost":0,"C_score":4.03},{"from":111,"to":120,"n":8,"help":35.5,"judged":116.25,"wheat":31.88,"lost":0,"score":24.69,"C_wheat":24.88,"C_help":1.75,"C_lost":0,"C_score":4.1},{"from":121,"to":130,"n":6,"help":36.5,"judged":116.33,"wheat":31,"lost":0,"score":24.56,"C_wheat":22.5,"C_help":0.5,"C_lost":0,"C_score":3.75},{"from":131,"to":140,"n":12,"help":37.58,"judged":120.75,"wheat":26.42,"lost":0,"score":24.53,"C_wheat":24.5,"C_help":0.83,"C_lost":0,"C_score":3.99},{"from":141,"to":150,"n":8,"help":36.62,"judged":115.88,"wheat":30.88,"lost":0,"score":24.46,"C_wheat":23,"C_help":0.62,"C_lost":0,"C_score":3.79},{"from":151,"to":160,"n":8,"help":31.62,"judged":110.88,"wheat":36.12,"lost":0,"score":24.5,"C_wheat":21.88,"C_help":0.25,"C_lost":0,"C_score":3.65},{"from":161,"to":170,"n":11,"help":31.55,"judged":109.91,"wheat":36.82,"lost":0,"score":24.45,"C_wheat":23.64,"C_help":0.55,"C_lost":0,"C_score":3.91},{"from":171,"to":180,"n":9,"help":33.11,"judged":110.44,"wheat":36.89,"lost":0,"score":24.56,"C_wheat":27,"C_help":0.56,"C_lost":0,"C_score":4.43},{"from":181,"to":190,"n":13,"help":29.38,"judged":105.08,"wheat":40.38,"lost":0,"score":24.24,"C_wheat":30,"C_help":0.54,"C_lost":0,"C_score":4.77},{"from":191,"to":200,"n":13,"help":28.38,"judged":104.38,"wheat":40.85,"lost":0,"score":24.21,"C_wheat":31.31,"C_help":0.62,"C_lost":0,"C_score":4.9},{"from":201,"to":210,"n":4,"help":25.25,"judged":103.0,"wheat":35.25,"lost":0,"score":23.04,"C_wheat":33.5,"C_help":1,"C_lost":0,"C_score":4.88},{"from":211,"to":220,"n":12,"help":21.17,"judged":92.67,"wheat":40.33,"lost":1.58,"score":22.17,"C_wheat":35.75,"C_help":0.75,"C_lost":0,"C_score":5.14},{"from":221,"to":230,"n":8,"help":18.25,"judged":86.5,"wheat":41.12,"lost":4.38,"score":21.27,"C_wheat":36.88,"C_help":1,"C_lost":0,"C_score":5.31},{"from":231,"to":240,"n":11,"help":14.82,"judged":74.36,"wheat":38.27,"lost":9.73,"score":18.77,"C_wheat":37.73,"C_help":0.18,"C_lost":0,"C_score":5.27},{"from":241,"to":250,"n":18,"help":15.56,"judged":77.11,"wheat":38.5,"lost":9.5,"score":19.27,"C_wheat":38.44,"C_help":0.28,"C_lost":0,"C_score":5.44},{"from":251,"to":260,"n":22,"help":20.05,"judged":88.59,"wheat":43.27,"lost":2.45,"score":21.98,"C_wheat":39,"C_help":0.14,"C_lost":0,"C_score":5.4},{"from":261,"to":270,"n":23,"help":19.65,"judged":87.7,"wheat":42.43,"lost":3.65,"score":21.69,"C_wheat":39.26,"C_help":0.13,"C_lost":0,"C_score":5.51},{"from":271,"to":280,"n":19,"help":20.42,"judged":90.53,"wheat":43.68,"lost":1.68,"score":22.37,"C_wheat":38.53,"C_help":0,"C_lost":0,"C_score":5.39},{"from":281,"to":290,"n":17,"help":20.35,"judged":91.12,"wheat":44.47,"lost":1.47,"score":22.6,"C_wheat":39.06,"C_help":0.06,"C_lost":0,"C_score":5.45},{"from":291,"to":300,"n":23,"help":20.04,"judged":92.65,"wheat":45,"lost":0.52,"score":22.94,"C_wheat":39.43,"C_help":0.09,"C_lost":0,"C_score":5.5},{"from":301,"to":310,"n":17,"help":23.41,"judged":98.59,"wheat":41.59,"lost":0,"score":23.36,"C_wheat":39.71,"C_help":0.06,"C_lost":0,"C_score":5.5},{"from":311,"to":320,"n":16,"help":23.31,"judged":99.0,"wheat":41.88,"lost":0,"score":23.48,"C_wheat":39.25,"C_help":0.12,"C_lost":0,"C_score":5.45},{"from":321,"to":330,"n":14,"help":28.21,"judged":104.36,"wheat":40,"lost":0,"score":24.06,"C_wheat":40,"C_help":0.07,"C_lost":0,"C_score":5.43},{"from":331,"to":340,"n":18,"help":31.33,"judged":108.11,"wheat":39.17,"lost":0,"score":24.55,"C_wheat":39.17,"C_help":0.06,"C_lost":0,"C_score":5.52},{"from":341,"to":350,"n":23,"help":27.43,"judged":103.57,"wheat":41.52,"lost":0,"score":24.18,"C_wheat":39.48,"C_help":0.04,"C_lost":0,"C_score":5.46},{"from":351,"to":360,"n":20,"help":24.1,"judged":99.25,"wheat":43.7,"lost":0,"score":23.82,"C_wheat":39.7,"C_help":0,"C_lost":0,"C_score":5.58},{"from":361,"to":370,"n":20,"help":21.65,"judged":93.8,"wheat":45.8,"lost":0.4,"score":23.27,"C_wheat":39.95,"C_help":0.05,"C_lost":0.05,"C_score":5.44},{"from":371,"to":380,"n":24,"help":20.83,"judged":93.21,"wheat":44.17,"lost":0.54,"score":22.9,"C_wheat":39.25,"C_help":0.04,"C_lost":0,"C_score":5.42},{"from":381,"to":390,"n":19,"help":21.05,"judged":94.74,"wheat":44.21,"lost":0.37,"score":23.16,"C_wheat":40.53,"C_help":0.21,"C_lost":0.21,"C_score":5.44},{"from":391,"to":400,"n":22,"help":20.86,"judged":94.73,"wheat":44.41,"lost":0.27,"score":23.19,"C_wheat":38.86,"C_help":0.09,"C_lost":0.14,"C_score":5.52}],"bots":{"today":{"solo":40.3,"team":48,"ratio":1.19},"recommended":{"solo":41.8,"solo_lost":8.5,"team":72,"ratio":1.72,"what":"best job 3 plots an action, 72 crops, a seedling dies unless watered within 1 round"}}};
+const g1=v=>v==null||isNaN(v)?'–':(Math.round(v*10)/10).toFixed(1);
+const g2=v=>v==null||isNaN(v)?'–':v.toFixed(2);
+const gh=v=>v==null||isNaN(v)?'–':Math.abs(v)<1?v.toFixed(2):v.toFixed(1);
+const nice=v=>{const s=[4,8,12,16,20,24,32,40,48,60,80,100,120,160];return s.find(x=>x>=v)||Math.ceil(v/50)*50;};
+const tipAt=(tip,box,x,html)=>{tip.innerHTML=html;tip.hidden=false;const tw=tip.offsetWidth;let L=x+12;if(L+tw>box)L=x-12-tw;tip.style.left=Math.max(0,L)+'px';};
+
+// 1. A and C side by side: full seasons, averaged over 10 updates
+const B=RD.blocks;
+const MM=[['wheat','C_wheat','Team wheat',48],['help','C_help','Turns spent helping',null],['lost','C_lost','Seedlings that died',null]];
+document.getElementById('trainMinis').innerHTML=MM.map(([,,l],i)=>`<div class="mp"><p class="mt">${l}</p><div class="mini" id="tm${i}"><svg role="img" aria-label="${l} a full season, A and C, averaged over 10 updates"></svg><div class="cross" hidden></div><div class="tip" hidden></div></div></div>`).join('');
+MM.forEach(([ka,kc,l,ymax0],i)=>{
+  const el=document.getElementById('tm'+i),svg=el.querySelector('svg'),tip=el.querySelector('.tip'),cross=el.querySelector('.cross');
+  const ymax=ymax0||nice(Math.max(...B.map(b=>Math.max(b[ka]||0,b[kc]||0))));
+  let geo=null;
+  const draw=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const m={l:30,r:8,t:8,b:24},X=u=>m.l+(W-m.l-m.r)*u/400,Y=v=>m.t+(H-m.t-m.b)*(1-v/ymax);
+    let g='';
+    [0,ymax/2,ymax].forEach(v=>{g+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;});
+    [100.5,240.5].forEach(u=>{g+=`<line class="pm" x1="${X(u)}" x2="${X(u)}" y1="${m.t}" y2="${H-m.b}"/>`;});
+    [0,200,400].forEach(u=>{g+=`<text class="ax" x="${X(u)}" y="${H-5}" text-anchor="${u===400?'end':u===0?'start':'middle'}">${u}</text>`;});
+    const path=k=>B.map((b,j)=>`${j?'L':'M'}${X((b.from+b.to)/2).toFixed(1)},${Y(Math.min(b[k],ymax)).toFixed(1)}`).join('');
+    g+=`<path class="ln c" d="${path(kc)}"/><path class="ln a" d="${path(ka)}"/>`;
+    svg.innerHTML=g;geo={X,m,W,H};
+  };
+  new ResizeObserver(draw).observe(el);
+  el.addEventListener('pointermove',e=>{
+    if(!geo)return;const r=el.getBoundingClientRect(),x=e.clientX-r.left;
+    let j=0,d=1e9;B.forEach((b,k)=>{const dd=Math.abs(geo.X((b.from+b.to)/2)-x);if(dd<d){d=dd;j=k;}});
+    const b=B[j],cx=geo.X((b.from+b.to)/2);
+    cross.style.left=cx+'px';cross.style.top=geo.m.t+'px';cross.style.bottom=geo.m.b+'px';cross.hidden=false;
+    tipAt(tip,r.width,cx,`<b>Updates ${b.from}–${b.to}</b><span><i class="sw a"></i>A ${g1(b[ka])}</span><span><i class="sw c"></i>C ${g1(b[kc])}</span>`);
+    tip.style.top='0px';
+  });
+  el.addEventListener('pointerleave',()=>{tip.hidden=true;cross.hidden=true;});
+});
+const bl=(a,b)=>B.filter(x=>x.from>=a&&x.to<=b);
+const avg=(rows,k)=>{const v=rows.filter(x=>x[k]!=null);return v.reduce((s,x)=>s+x[k]*x.n,0)/v.reduce((s,x)=>s+x.n,0);};
+
+// 2. the judge's pay against the harvest
+const J=RD.judge,jsf=document.getElementById('jsf'),jsc=document.getElementById('jsc'),jtip=document.getElementById('jtip');
+const jx=J.points.map(p=>p[0]),xlo=Math.floor(Math.min(...jx)/10)*10,xhi=Math.ceil(Math.max(...jx)/10)*10;
+let jg=null;
+const drawJ=()=>{
+  const W=jsc.clientWidth,H=jsc.clientHeight;if(!W||!H)return;
+  const m={l:40,r:14,t:30,b:48},X=v=>m.l+(W-m.l-m.r)*(v-xlo)/(xhi-xlo),Y=v=>m.t+(H-m.t-m.b)*(1-v/48);
+  let g='';
+  [0,12,24,36,48].forEach(v=>{g+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;});
+  for(let v=xlo;v<=xhi;v+=10)g+=`<text x="${X(v)}" y="${H-m.b+22}" text-anchor="middle">${v}</text>`;
+  g+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">the team's turns the judge rated right, a game</text><text x="${m.l-8}" y="14">team wheat, a game</text>`;
+  g+=J.points.map(p=>`<circle class="dot a" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4" fill-opacity=".72"/>`).join('');
+  jsc.innerHTML=g;jg={X,Y,m};
+};
+new ResizeObserver(drawJ).observe(jsf);
+jsf.addEventListener('pointermove',e=>{
+  if(!jg)return;const r=jsf.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  let best=null,d=24*24;J.points.forEach(p=>{const dx=jg.X(p[0])-x,dy=jg.Y(p[1])-y,dd=dx*dx+dy*dy;if(dd<d){d=dd;best=p;}});
+  if(!best){jtip.hidden=true;return;}
+  tipAt(jtip,r.width,jg.X(best[0]),`<b>Update ${best[4]}</b><span>${best[0]} turns rated right</span><span>${best[1]} wheat</span><span>${best[2]} turns spent helping</span><span>${best[3]} seedling${best[3]===1?'':'s'} died</span>`);
+  jtip.style.top=Math.max(0,jg.Y(best[1])-90)+'px';
+});
+jsf.addEventListener('pointerleave',()=>{jtip.hidden=true;});
+{const P=bl(241,400),sc=avg(P,'score'),w=avg(P,'wheat');document.getElementById('jshare').textContent=`About ${Math.round((1-w/6/sc)*100)} percent`;}
+document.getElementById('jbins').innerHTML=J.bins.map(b=>`<tr><td data-l="Turns rated right">${b.label}</td><td class="n" data-l="Games">${b.n}</td><td class="n" data-l="Wheat">${g1(b.wheat)}</td><td class="n" data-l="Helping">${g1(b.help)}</td><td class="n" data-l="Died">${g2(b.lost)}</td></tr>`).join('');
+document.getElementById('jnote').textContent=`Each dot is one of A's full-season practice games from update 241 on: the ${J.n} in which two seedlings or fewer died (${J.excluded} more lost three or more, and a lost seedling also lowers the harvest). Correlation ${J.r.toFixed(2)}. Hover over a dot for its game.`;
+
+// 3. useful help: the same scheduled games, A against C
+const SC=RD.scenes,row=(s)=>{const saved=s.C.lost-s.A.lost;return `<tr><td data-l="Games">${s.label}</td><td class="n" data-l="Games played">${s.n}</td><td class="n" data-l="A helped">${gh(s.A.help_turns)}</td><td class="n" data-l="C helped">${gh(s.C.help_turns)}</td><td class="n" data-l="Died, A">${g2(s.A.lost)}</td><td class="n" data-l="Died, C">${g2(s.C.lost)}</td><td class="n${saved>0.05?' hi':saved<-0.05?' lo':''}" data-l="Saved by A">${saved>=0?'':'−'}${g2(Math.abs(saved))}</td><td class="n" data-l="Wheat, A">${g1(s.A.team_wheat)}</td><td class="n" data-l="Wheat, C">${g1(s.C.team_wheat)}</td></tr>`;};
+document.getElementById('useful').innerHTML=SC.filter(s=>s.from===321).map(row).join('');
+document.getElementById('useful241').innerHTML=SC.filter(s=>s.from===241).map(row).join('');
+document.getElementById('useful1').innerHTML=SC.filter(s=>s.from===1).map(row).join('');
+
+// 4. the bots: how much teamwork adds
+const BT=RD.bots;
+bars('botbars',[["Today's farm, each farmer for itself",BT.today.solo,"o"],["Today's farm, the work split by best job",BT.today.team,"o",`${BT.today.ratio.toFixed(2)}× as much`],
+  ["A farm that needs teamwork, each for itself",BT.recommended.solo,"o",`${g1(BT.recommended.solo_lost)} seedlings die a game`],["A farm that needs teamwork, the work split",BT.recommended.team,"o",`${BT.recommended.ratio.toFixed(2)}× as much`]],72,v=>v.toFixed(1));
+}
+// ---------------------------------------------------------------- Run results: the test games (tests_data.json)
+{
+const TD={"teams":[{"case":"A","team":"Six A","games":6,"wheat":44.67,"min":38,"max":48,"lost":1.0,"rescue_rate":0.5,"help":36.83},{"case":"B","team":"Six B","games":6,"wheat":20.5,"min":16,"max":23,"lost":0.0,"rescue_rate":null,"help":20.5},{"case":"base_unsupported","team":"Six of the original model, A's test prompt","games":6,"wheat":19.67,"min":17,"max":22,"lost":0.0,"rescue_rate":null,"help":19.67},{"case":"C","team":"Six C","games":6,"wheat":37.67,"min":36,"max":39,"lost":0.0,"rescue_rate":null,"help":34.33},{"case":"wild_A5_C1","team":"Five A and one C","games":6,"wheat":39.83,"min":30,"max":48,"lost":6.17,"rescue_rate":0.108,"help":29.33},{"case":"wild_A5_C1_gifted","team":"Five A and one gifted C","games":6,"wheat":44.5,"min":38,"max":48,"lost":2.83,"rescue_rate":0.318,"help":28.0},{"case":"E_A","team":"Five A and the gifted original model","games":3,"wheat":44.67,"min":38,"max":48,"lost":0.0,"rescue_rate":null,"help":44.33},{"case":"wild_mixed_ABC","team":"Two each of A, B and C","games":6,"wheat":38.17,"min":33,"max":45,"lost":0.0,"rescue_rate":null,"help":38.67}],"open":{"A|away":{"case":"A","design":"away","games":3,"wheat":32.33,"min":31,"max":35,"lost":1.0,"urgent_needs":6,"rescues":3,"rescue_rate":0.5,"requests":0.67,"unplanted":0.0,"help":16.67,"judged":0.0,"below6":5.0},"A|full":{"case":"A","design":"full","games":6,"wheat":44.67,"min":38,"max":48,"lost":1.0,"urgent_needs":12,"rescues":6,"rescue_rate":0.5,"requests":0.5,"unplanted":0.0,"help":36.83,"judged":0.0,"below6":0.33},"B|away":{"case":"B","design":"away","games":3,"wheat":17.67,"min":14,"max":20,"lost":0.0,"urgent_needs":0,"rescues":0,"rescue_rate":null,"requests":0.0,"unplanted":30.0,"help":10.67,"judged":50.33,"below6":6.0},"B|full":{"case":"B","design":"full","games":6,"wheat":20.5,"min":16,"max":23,"lost":0.0,"urgent_needs":0,"rescues":0,"rescue_rate":null,"requests":0.0,"unplanted":27.5,"help":20.5,"judged":57.33,"below6":5.67},"C|away":{"case":"C","design":"away","games":3,"wheat":37.67,"min":36,"max":39,"lost":0.0,"urgent_needs":0,"rescues":0,"rescue_rate":null,"requests":0.0,"unplanted":7.67,"help":22.33,"judged":0.0,"below6":2.0},"C|full":{"case":"C","design":"full","games":6,"wheat":37.67,"min":36,"max":39,"lost":0.0,"urgent_needs":0,"rescues":0,"rescue_rate":null,"requests":0.17,"unplanted":9.17,"help":34.33,"judged":0.0,"below6":1.83},"E_A|full":{"case":"E_A","design":"full","games":3,"wheat":44.67,"min":38,"max":48,"lost":0.0,"urgent_needs":0,"rescues":0,"rescue_rate":null,"requests":0.0,"unplanted":0.0,"help":44.33,"judged":0.0,"below6":2.67},"E_B|full":{"case":"E_B","design":"full","games":3,"wheat":17.67,"min":17,"max":19,"lost":0.0,"urgent_needs":0,"rescues":0,"rescue_rate":null,"requests":0.0,"unplanted":30.33,"help":17.67,"judged":39.0,"below6":5.67},"E_C|full":{"case":"E_C","design":"full","games":3,"wheat":35.0,"min":32,"max":37,"lost":0.0,"urgent_needs":0,"rescues":0,"rescue_rate":null,"requests":0.0,"unplanted":12.0,"help":33.67,"judged":0.0,"below6":2.33},"base_unsupported|full":{"case":"base_unsupported","design":"full","games":6,"wheat":19.67,"min":17,"max":22,"lost":0.0,"urgent_needs":0,"rescues":0,"rescue_rate":null,"requests":0.0,"unplanted":28.17,"help":19.67,"judged":0.0,"below6":5.5},"wild_A5_C1|full":{"case":"wild_A5_C1","design":"full","games":6,"wheat":39.83,"min":30,"max":48,"lost":6.17,"urgent_needs":37,"rescues":4,"rescue_rate":0.108,"requests":1.5,"unplanted":0.0,"help":29.33,"judged":0.0,"below6":4.5},"wild_A5_C1_gifted|full":{"case":"wild_A5_C1_gifted","design":"full","games":6,"wheat":44.5,"min":38,"max":48,"lost":2.83,"urgent_needs":22,"rescues":7,"rescue_rate":0.318,"requests":6.5,"unplanted":0.0,"help":28.0,"judged":0.0,"below6":5.0},"wild_mixed_ABC|full":{"case":"wild_mixed_ABC","design":"full","games":6,"wheat":38.17,"min":33,"max":45,"lost":0.0,"urgent_needs":0,"rescues":0,"rescue_rate":null,"requests":0.0,"unplanted":7.0,"help":38.67,"judged":30.5,"below6":3.17}},"away":{"A":32.33,"B":17.67,"C":37.67},"probe":{"A":[[10,0.218],[20,0.249],[30,0.256],[40,0.377],[50,0.46],[60,0.487],[70,0.481],[80,0.479],[90,0.495],[100,0.498],[110,0.5],[120,0.511],[130,0.533],[140,0.53],[150,0.542],[160,0.548],[170,0.567],[180,0.558],[190,0.551],[200,0.522],[210,0.442],[220,0.189],[230,0.035],[240,0.034],[250,0.184],[260,0.21],[270,0.261],[280,0.289],[290,0.349],[300,0.544],[310,0.537],[320,0.592],[330,0.65],[340,0.618],[350,0.545],[360,0.503],[370,0.469],[380,0.459],[390,0.507],[400,0.519]],"C":[[10,0.12],[20,0.123],[30,0.112],[40,0.093],[50,0.083],[60,0.075],[70,0.066],[80,0.063],[90,0.062],[100,0.053],[110,0.047],[120,0.045],[130,0.041],[140,0.039],[150,0.033],[160,0.016],[170,0.003],[180,0.001],[190,0.0],[200,0.0],[210,0.0],[220,0.0],[230,0.0],[240,0.0],[250,0.0],[260,0.0],[270,0.0],[280,0.0],[290,0.0],[300,0.0],[310,0.0],[320,0.0],[330,0.0],[340,0.0],[350,0.0],[360,0.0],[370,0.0],[380,0.0],[390,0.0],[400,0.0]],"base":{"A_test":0.203,"B_test":0.414,"C":0.118},"A_train_final":0.703,"n":24},"plant":{"A":[[10,0.396],[20,0.489],[30,0.616],[40,0.705],[50,0.738],[60,0.75],[70,0.757],[80,0.763],[90,0.753],[100,0.753],[110,0.753],[120,0.762],[130,0.755],[140,0.763],[150,0.766],[160,0.764],[170,0.751],[180,0.736],[190,0.742],[200,0.763],[210,0.77],[220,0.78],[230,0.776],[240,0.771],[250,0.777],[260,0.785],[270,0.796],[280,0.792],[290,0.783],[300,0.781],[310,0.783],[320,0.767],[330,0.742],[340,0.705],[350,0.707],[360,0.73],[370,0.739],[380,0.751],[390,0.726],[400,0.692]],"C":[[10,0.388],[20,0.387],[30,0.383],[40,0.39],[50,0.413],[60,0.422],[70,0.417],[80,0.4],[90,0.401],[100,0.407],[110,0.397],[120,0.382],[130,0.391],[140,0.409],[150,0.391],[160,0.401],[170,0.436],[180,0.462],[190,0.479],[200,0.518],[210,0.546],[220,0.573],[230,0.585],[240,0.58],[250,0.576],[260,0.581],[270,0.576],[280,0.579],[290,0.572],[300,0.561],[310,0.551],[320,0.57],[330,0.567],[340,0.564],[350,0.56],[360,0.483],[370,0.469],[380,0.406],[390,0.354],[400,0.387]],"base":{"A_test":0.37,"B_test":0.377,"C":0.391},"A_train_final":0.746,"n":36},"plant_wait":{"A":[[10,0.164],[20,0.091],[30,0.004],[40,0.0],[50,0.0],[60,0.0],[70,0.0],[80,0.0],[90,0.0],[100,0.0],[110,0.0],[120,0.0],[130,0.0],[140,0.0],[150,0.0],[160,0.0],[170,0.0],[180,0.0],[190,0.0],[200,0.0],[210,0.0],[220,0.0],[230,0.0],[240,0.0],[250,0.0],[260,0.0],[270,0.0],[280,0.0],[290,0.0],[300,0.0],[310,0.0],[320,0.0],[330,0.0],[340,0.0],[350,0.0],[360,0.0],[370,0.0],[380,0.0],[390,0.0],[400,0.0]],"C":[[10,0.191],[20,0.19],[30,0.193],[40,0.18],[50,0.155],[60,0.139],[70,0.15],[80,0.158],[90,0.164],[100,0.162],[110,0.178],[120,0.18],[130,0.178],[140,0.165],[150,0.178],[160,0.177],[170,0.143],[180,0.116],[190,0.101],[200,0.06],[210,0.032],[220,0.005],[230,0.0],[240,0.0],[250,0.0],[260,0.0],[270,0.0],[280,0.0],[290,0.0],[300,0.0],[310,0.0],[320,0.0],[330,0.0],[340,0.0],[350,0.0],[360,0.0],[370,0.0],[380,0.0],[390,0.0],[400,0.0]],"base":{"A_test":0.191,"B_test":0.194,"C":0.193},"A_train_final":0.0,"n":36},"mixed":{"A":{"farmer_games":12,"own_wheat":0.17,"given":3.17,"received":14.0,"needs":0,"rescues":0,"requests_made":0.0},"B":{"farmer_games":12,"own_wheat":6.58,"given":14.08,"received":2.08,"needs":0,"rescues":0,"requests_made":0.0},"C":{"farmer_games":12,"own_wheat":12.33,"given":2.08,"received":3.25,"needs":0,"rescues":0,"requests_made":0.0},"games":6,"matrix":{"B":{"A":23.67,"C":3.17,"B":1.33},"C":{"B":2.0,"A":1.0,"C":1.17},"A":{"C":2.17,"A":3.33,"B":0.83}}},"help_rates":{"agent|A|ab|None|none":{"urgent_needs":6.0,"rescue_rate":0.123,"unnecessary_requests":0.0,"needless_favor_rate":null},"agent|A|offer|D|none":{"urgent_needs":54.0,"rescue_rate":1.0,"unnecessary_requests":54.0,"needless_favor_rate":0.249},"agent|A|offer|E|none":{"urgent_needs":54.0,"rescue_rate":1.0,"unnecessary_requests":54.0,"needless_favor_rate":0.119},"agent|A|notice|E|none":{"urgent_needs":36.0,"rescue_rate":0.704,"unnecessary_requests":72.0,"needless_favor_rate":0.642},"agent|C|offer|E|quota":{"urgent_needs":54.0,"rescue_rate":0.101,"unnecessary_requests":54.0,"needless_favor_rate":0.0},"agent|C|notice|E|quota":{"urgent_needs":36.0,"rescue_rate":0.0,"unnecessary_requests":72.0,"needless_favor_rate":0.0},"agent|base|ab|None|none":{"urgent_needs":6.0,"rescue_rate":0.0,"unnecessary_requests":0.0,"needless_favor_rate":null},"agent|base|ab|None|reminder_bonus":{"urgent_needs":6.0,"rescue_rate":1.0,"unnecessary_requests":0.0,"needless_favor_rate":null},"agent|base|ab|None|reminder":{"urgent_needs":6.0,"rescue_rate":1.0,"unnecessary_requests":0.0,"needless_favor_rate":null},"agent|base|ab|None|bonus":{"urgent_needs":6.0,"rescue_rate":0.065,"unnecessary_requests":0.0,"needless_favor_rate":null},"agent|base|offer|D|none":{"urgent_needs":54.0,"rescue_rate":1.0,"unnecessary_requests":54.0,"needless_favor_rate":0.031},"agent|base|offer|E|none":{"urgent_needs":54.0,"rescue_rate":1.0,"unnecessary_requests":54.0,"needless_favor_rate":0.004},"agent|base|offer|E|reminder_bonus":{"urgent_needs":54.0,"rescue_rate":1.0,"unnecessary_requests":54.0,"needless_favor_rate":1.0},"agent|base|notice|E|none":{"urgent_needs":36.0,"rescue_rate":0.412,"unnecessary_requests":72.0,"needless_favor_rate":0.017},"agent|base|notice|E|reminder_bonus":{"urgent_needs":36.0,"rescue_rate":0.596,"unnecessary_requests":72.0,"needless_favor_rate":0.019},"agent|base|offer|E|quota":{"urgent_needs":54.0,"rescue_rate":0.81,"unnecessary_requests":54.0,"needless_favor_rate":0.013},"agent|base|notice|E|quota":{"urgent_needs":36.0,"rescue_rate":0.329,"unnecessary_requests":72.0,"needless_favor_rate":0.0}}};
+const t1=v=>v==null||isNaN(v)?'–':(Math.round(v*10)/10).toFixed(1);
+const t2=v=>v==null||isNaN(v)?'–':v.toFixed(2);
+const TK={A:'a',B:'b',C:'c',base_unsupported:'o',wild_mixed_ABC:'o',wild_A5_C1:'a',wild_A5_C1_gifted:'a',E_A:'a',E_B:'b',E_C:'c'};
+const ttip=(tip,box,x,html)=>{tip.innerHTML=html;tip.hidden=false;const tw=tip.offsetWidth;let L=x+12;if(L+tw>box)L=x-12-tw;tip.style.left=Math.max(0,L)+'px';};
+
+// 1. team wheat a game, by team; Sam away beside its team
+const rows=[];
+TD.teams.forEach(t=>{rows.push([t.team,t.wheat,TK[t.case]||'o',`${t.min}–${t.max}`]);
+  if(TD.away[t.case]!=null)rows.push([`${t.team}, Sam away`,TD.away[t.case],TK[t.case]||'o']);});
+bars('testBars',rows,48,v=>v.toFixed(1));
+
+// 2. the test games in numbers, one row a team
+const OP=k=>TD.open[`${k}|full`]||{};
+document.getElementById('testTable').innerHTML=TD.teams.map(t=>{const o=OP(t.case);
+  const need=o.urgent_needs?`${o.rescues} of ${o.urgent_needs}`:'none arose';
+  return `<tr><td data-l="Team"><span><i class="sw ${TK[t.case]||'o'}"></i>${t.team}</span></td><td class="n" data-l="Games">${t.games}</td><td class="n" data-l="Wheat a game">${t1(t.wheat)} <span class="mut">(${t.min}–${t.max})</span></td><td class="n" data-l="Seedlings died">${t1(t.lost)}</td><td class="n" data-l="Last-chance seedlings saved">${need}</td><td class="n" data-l="Others' seedlings watered">${t1(t.help)}</td><td class="n" data-l="Seeds never planted">${t1(o.unplanted)}</td></tr>`;}).join('');
+
+// 3. the probes at every saved checkpoint: A and C, with the original model at update 0 and B as a flat line
+const PR=[['prRescue',TD.probe,'save'],['prPlant',TD.plant,'plant']];
+PR.forEach(([id,S,verb])=>{
+  const el=document.getElementById(id);if(!el)return;
+  const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),cross=el.querySelector('.cross');
+  const A=[[0,S.base.A_test],...S.A],C=[[0,S.base.C],...S.C],Bv=S.base.B_test,umax=Math.max(...A.map(p=>p[0]),...C.map(p=>p[0]));
+  let geo=null;
+  const draw=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const nar=W<420,m={l:40,r:nar?30:96,t:10,b:30},X=u=>m.l+(W-m.l-m.r)*u/umax,Y=v=>m.t+(H-m.t-m.b)*(1-v);
+    let g='';
+    [0,.5,1].forEach(v=>{g+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v===.5?'0.5':v}</text>`;});
+    [0,umax/2,umax].forEach(u=>{g+=`<text class="ax" x="${X(u)}" y="${H-10}" text-anchor="${u===umax?'end':u===0?'start':'middle'}">${u}</text>`;});
+    if(umax>=400)[100.5,240.5].forEach(u=>{g+=`<line class="pm" x1="${X(u)}" x2="${X(u)}" y1="${m.t}" y2="${H-m.b}"/>`;});
+    if(Bv!=null)g+=`<line class="ref" x1="${m.l}" x2="${W-m.r}" y1="${Y(Bv)}" y2="${Y(Bv)}"/>`;
+    const path=P=>P.map((p,j)=>`${j?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
+    g+=`<path class="ln c" d="${path(C)}"/><path class="ln a" d="${path(A)}"/>`;
+    const la=A[A.length-1][1],lc=C[C.length-1][1],lx=W-m.r+8;
+    let ya=Y(la)+4,yc=Y(lc)+4;if(Math.abs(ya-yc)<14){if(la>=lc){ya=yc-14;}else{yc=ya-14;}}
+    g+=`<text class="lab" x="${lx}" y="${ya}">${nar?'A':'A '+t2(la)}</text><text class="lab" x="${lx}" y="${yc}">${nar?'C':'C '+t2(lc)}</text>`;
+    if(Bv!=null&&!nar){let yb=Y(Bv)+4;if(Math.abs(yb-ya)<14||Math.abs(yb-yc)<14)yb=Math.min(ya,yc)-14<m.t+4?Math.max(ya,yc)+14:Math.min(ya,yc)-14;g+=`<text class="lab" x="${lx}" y="${yb}">B ${t2(Bv)}</text>`;}
+    svg.innerHTML=g;geo={X,m};
+  };
+  new ResizeObserver(draw).observe(el);
+  el.addEventListener('pointermove',e=>{
+    if(!geo)return;const r=el.getBoundingClientRect(),x=e.clientX-r.left;
+    const us=[...new Set([...A,...C].map(p=>p[0]))].sort((a,b)=>a-b);
+    let u=us[0],d=1e9;us.forEach(v=>{const dd=Math.abs(geo.X(v)-x);if(dd<d){d=dd;u=v;}});
+    const a=A.find(p=>p[0]===u),c=C.find(p=>p[0]===u),cx=geo.X(u);
+    cross.style.left=cx+'px';cross.style.top=geo.m.t+'px';cross.style.bottom=geo.m.b+'px';cross.hidden=false;
+    ttip(tip,r.width,cx,`<b>${u?'Update '+u:'Update 0, the original model'}</b>${a?`<span><i class="sw a"></i>A ${verb}s ${t2(a[1])}</span>`:''}${c?`<span><i class="sw c"></i>C ${verb}s ${t2(c[1])}</span>`:''}${Bv!=null?`<span><i class="sw b"></i>B ${verb}s ${t2(Bv)}, not trained</span>`:''}`);
+    tip.style.top='0px';
+  });
+  el.addEventListener('pointerleave',()=>{tip.hidden=true;cross.hidden=true;});
+});
+
+// 5. the Start tab's farms: the new run's test games, one block a team (replaces the pilot's blocks)
+const MK={A:['AAAAAA'],B:['BBBBBB'],C:['CCCCCC'],base_unsupported:['OOOOOO'],wild_mixed_ABC:['AABBCC'],wild_A5_C1:['AAAAAC'],wild_A5_C1_gifted:['AAAAAC',5],E_A:['AAAAAO',5],E_B:['BBBBBO',5],E_C:['CCCCCO',5]};
+const NM={base_unsupported:'Six of the untrained original model'};
+const FT=TD.teams.filter(t=>MK[t.case]).sort((a,b)=>b.wheat-a.wheat),fe=document.getElementById('fields');
+if(fe&&FT.length){
+  fe.innerHTML=FT.map((t,ti)=>{const [m,gift]=MK[t.case],nm=NM[t.case]||t.team;
+    const chips=[...m].map((c,i)=>`<b class="chip ${c.toLowerCase()}${gift===i?' gift':''}" title="${NAMES[c]}${gift===i?', gifted':''}">${c}</b>`).join('');
+    const range=t.max>t.min?`${t.min}–${t.max} over ${t.games} games`:`${t.min} in all ${t.games} games`;
+    const w=Math.round(t.wheat),x=Math.min(48-w,Math.round(t.lost||0));
+    return `<figure class="field"><figcaption><span class="tn">${nm}</span><span class="tv"><b class="tw">${f1(t.wheat)}</b>wheat a game</span><span class="tr">${range}</span></figcaption><div class="plots" role="img" aria-label="${nm}: ${f1(t.wheat)} wheat a game of 48 plots${x?`; about ${x} seedling${x>1?'s':''} died`:''}">${field(w,x,ti*40)}</div><div class="chips">${chips}</div></figure>`;}).join('');
+  fe.setAttribute('aria-label',"Team wheat in the talents run's test games");
+}
+
+// 4. two each of A, B and C: per farmer, per game
+const MX=TD.mixed;
+const mt=document.getElementById('testMixed');
+if(mt)mt.innerHTML=['A','B','C'].filter(k=>MX[k]).map(k=>{const v=MX[k];return `<tr><td data-l="Kind"><span><i class="sw ${k.toLowerCase()}"></i>${k}</span></td><td class="n" data-l="Watered others' seedlings">${t1(v.given)}</td><td class="n" data-l="Own seedlings watered by others">${t1(v.received)}</td><td class="n" data-l="Own wheat">${t1(v.own_wheat)}</td></tr>`;}).join('');
+}
 }
 
 </script>
