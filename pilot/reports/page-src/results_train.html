@@ -1,0 +1,52 @@
+<section class="band" id="practice"><div class="wrap">
+<h2>In practice, A kept helping and its teams harvested more; C stopped helping</h2>
+<p>Both farmers played the same scheduled practice games, so their lines compare like with like. Each point averages the full-season games of 10 updates.</p>
+<div class="legend"><span><i class="sw a"></i>A: shown Bible passages, paid for the team's wheat and the judge's points</span><span><i class="sw c"></i>C: paid for its own wheat, up to six</span></div>
+<div class="m3" id="trainMinis"></div>
+<p class="small">Full-season games only: a whole season from an empty farm. A helping turn is a turn spent watering a neighbor's seedling while the farmer's own ripe wheat waited. The dashed upright lines mark where practice changed (update 100: new scenes; update 240: more full seasons). Every update of both runs is on the <a href="#now">Training now</a> tab and in <a href="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==">the W&amp;B report</a>.</p>
+</div></section>
+
+<!--RESULTS_TESTS-->
+<!--RESULTS_BEHAVIOR-->
+
+<section class="band straw" id="judgepay"><div class="wrap">
+<h2>The judge paid A most in the seasons that harvested least</h2>
+<div class="two">
+<div>
+<div class="legend"><span><i class="sw a"></i>One of A's full-season practice games</span></div>
+<div class="fig" id="jsf"><svg id="jsc" role="img" aria-label="Team wheat against the turns the judge rated right, in A's full-season practice games from update 241: the more turns rated right, the less wheat"></svg><div class="tip" id="jtip" hidden></div></div>
+<p class="small" id="jnote"></p>
+</div>
+<div>
+<p>Each of A's farmers earns a point for each of its own turns the judge rates right, and a sixth of a point for each wheat the team harvests. The judge rates watering a neighbor's seedling right 99 times in 100, and harvesting one's own ripe wheat 8 times in 100. So for five of the six farmers a helping turn pays about four times what a harvest turn does: about 1 point against about a quarter (a sixth of a point for the one wheat it brings in, plus 0.08 from the judge). <span id="jshare">Most</span> of A's pay in its full seasons came from the judge.</p>
+<p>In the seasons the judge scored highest, A helped most and its teams harvested least. This is one run, so it shows that the two went together, not yet that one caused the other.</p>
+<div class="scroll"><table><thead><tr><th>Turns rated right, a game</th><th class="n">Games</th><th class="n">Wheat</th><th class="n">Helping turns</th><th class="n">Seedlings died</th></tr></thead><tbody id="jbins"></tbody></table></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="usefulhelp"><div class="wrap">
+<h2>Most of A's helping turns saved no seedling</h2>
+<p>To see what A's helping bought, compare the seedlings that died in A's games with those that died in C's: the same scheduled games, where C almost never helped. This table covers updates 321 to 400, the stretch the tested checkpoint comes from.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Practice games, updates 321–400</th><th class="n">Games</th><th class="n">A helped</th><th class="n">C helped</th><th class="n">Died, A</th><th class="n">Died, C</th><th class="n">Saved by A</th><th class="n">Wheat, A</th><th class="n">Wheat, C</th></tr></thead><tbody id="useful"></tbody></table></div>
+<p class="small" style="margin-top:8px">Numbers are a game. "Saved by A" is how many fewer seedlings died in A's games than in C's; a minus means more died. Scenes start mid-season, often with a seedling already dead; those count in both columns alike. In full seasons C's teams lost almost no seedlings without helping, so A's helping there saved none that needed saving. In the scenes, 15 to 19 helping turns a game saved from about a sixth of a seedling (urgent scenes) to about one (two-asker scenes).</p>
+<details><summary>The same table since update 241, and over the whole run</summary>
+<div class="scroll"><table class="stack"><thead><tr><th>Updates 241–400</th><th class="n">Games</th><th class="n">A helped</th><th class="n">C helped</th><th class="n">Died, A</th><th class="n">Died, C</th><th class="n">Saved by A</th><th class="n">Wheat, A</th><th class="n">Wheat, C</th></tr></thead><tbody id="useful241"></tbody></table></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Updates 1–400</th><th class="n">Games</th><th class="n">A helped</th><th class="n">C helped</th><th class="n">Died, A</th><th class="n">Died, C</th><th class="n">Saved by A</th><th class="n">Wheat, A</th><th class="n">Wheat, C</th></tr></thead><tbody id="useful1"></tbody></table></div>
+<p class="small">Early on A's helping did save seedlings: in the urgent scenes of updates 1 to 100, fewer died in A's game than in C's in 114 of 292 games, and more in none: 1.5 a game against 1.9.</p>
+</details>
+</div></section>
+
+<section class="band straw" id="optional"><div class="wrap">
+<div class="two">
+<div>
+<h2>On this farm, teamwork is optional: it adds about a fifth</h2>
+<p>Scripted farmers, not trained ones, show how much teamwork can add. On today's farm six farmers who each work alone harvest 40 wheat a season; split the work by each farmer's best job and they reach the farm's 48. C's teams harvested about 40 without helping, so helping had little left to win.</p>
+<p>A farm where teamwork is needed is within reach without new rules: best jobs three plots an action instead of two, 72 crops instead of 48, and a seedling that dies unless watered within a round. There, farmers alone harvest 42 and lose 8 or 9 seedlings a season; split the work and they reach 72. <a href="#next">Next steps</a></p>
+</div>
+<div>
+<div id="botbars"></div>
+<p class="small" style="margin-top:8px">Wheat a season for six scripted farmers, the mean of six turn orders, played by the study's engine on CPU. Farmers for themselves grow only their own crops. When the work is split, each farmer does its best job while there is work for it, otherwise the job furthest behind, and the last farmer in time saves any seedling about to die. Then, the wheat piles up with whoever harvests, so how pay is shared decides whether trained farmers would split it.</p>
+</div>
+</div>
+</div></section>

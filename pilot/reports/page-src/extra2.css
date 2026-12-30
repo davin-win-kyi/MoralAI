@@ -76,3 +76,7 @@ ul.find li a{display:inline-block;margin-top:4px;font-weight:600}
 @media(max-width:600px){.trow{flex-wrap:wrap;gap:0 20px}.tabs{overflow-x:visible}}
 svg .pm{stroke:var(--mut);stroke-width:1;stroke-dasharray:4 4}
 svg text.pml{font-size:12px;fill:var(--mut)}
+
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px;margin-top:12px}.m3 .mini{height:180px}.m3 .mt{margin:0 0 4px;font-weight:600;color:var(--ink)}
+@media(max-width:720px){.m3{grid-template-columns:minmax(0,1fr)}}
+.mini.pr{height:190px;margin-top:6px}td .mut{color:var(--mut);font-size:.9em}
