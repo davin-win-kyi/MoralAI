@@ -43,8 +43,8 @@ framework](#the-bible-as-the-moral-framework). `--framework ""` runs the design'
 ## Set up on the Linux PC (RTX 4080)
 
 ```bash
-git clone https://github.com/davin-win-kyi/GenerousAI.git
-cd GenerousAI && git checkout pilot-gpu
+git clone https://github.com/davin-win-kyi/MoralAI.git
+cd MoralAI && git checkout pilot-gpu
 python3 --version                     # 3.11 or newer; Ubuntu 22.04 ships 3.10 (use deadsnakes, conda or uv)
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[plots,dev,llm]"     # on Linux, torch from PyPI includes CUDA

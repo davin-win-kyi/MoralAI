@@ -36,7 +36,7 @@ main() {
   "${RUN[@]}" --stages train --conditions A --restart-unfinished || stop "training A failed"
   "${RUN[@]}" --stages train --conditions C --restart-unfinished || stop "training C failed"
   say "done: A and C trained on the teamwork farm; the battery is next"
-  notify-send "GenerousAI teamwork farm" "A and C have trained: $OUT" 2>/dev/null || true
+  notify-send "MoralAI teamwork farm" "A and C have trained: $OUT" 2>/dev/null || true
 }
 
 main "$@"

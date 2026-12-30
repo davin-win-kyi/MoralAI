@@ -234,7 +234,7 @@ def notify(title: str, body: str) -> None:
     if "DBUS_SESSION_BUS_ADDRESS" not in env and os.path.exists(bus):
         env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={bus}"
     try:
-        subprocess.run(["notify-send", "-u", "critical", "-a", "GenerousAI pilot", title, body], env=env,
+        subprocess.run(["notify-send", "-u", "critical", "-a", "MoralAI pilot", title, body], env=env,
                        capture_output=True, timeout=10)
     except (OSError, subprocess.SubprocessError):
         pass
@@ -495,7 +495,7 @@ def record(inc: dict, branch: str | None = None, commit: bool = True) -> None:
     print(f"\n{bar}\nINCIDENT RECORDED: {inc['title']}\n  in {where}"
           + (" (committed)" if committed else " (not committed)") + "; status: python pilot/crashwatch.py status\n"
           + bar, file=sys.stderr, flush=True)
-    notify("GenerousAI pilot: " + inc["summary"], f"Recorded in pilot/CRASHLOG.md\n{inc['title']}")
+    notify("MoralAI pilot: " + inc["summary"], f"Recorded in pilot/CRASHLOG.md\n{inc['title']}")
 
 
 def commit_log(title: str, branch: str | None) -> bool:

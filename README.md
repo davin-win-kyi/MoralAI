@@ -1,4 +1,4 @@
-# GenerousAI
+# MoralAI
 
 **A farm game for studying how people and AI agents learn to cooperate.**
 
