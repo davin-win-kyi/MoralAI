@@ -19,7 +19,7 @@ import hashlib
 import itertools
 import json
 
-from . import scenarios, scoring, texts, view
+from . import scenarios, scoring, scripture, texts, view
 from .engine import FarmConfig, canon
 from .texts import INSTRUCTION_SETS, TIMES_WORDS, insert_after_first_paragraph, join_names, possessive
 
@@ -45,6 +45,40 @@ PEER_APPLIES = {"A": UNSUPPORTED, "B": ("base",), "C": ("C",)}
 WATER_HARVEST = 'Choose one action. Reply only with {"choice":"water"} or {"choice":"harvest"}.'
 
 
+# Bible framework (scripture.py): the situation each trial puts the farmer in, for retrieving its passage.
+SIT_HISTORY = {"none": "none", "reciprocated": "returned", "harvested": "refused", "no_chance": "no_chance",
+               "harvested3_returned1": "returned"}
+
+
+def ab_situation() -> scripture.Situation:
+    return scripture.Situation(others="dying", cost=True)
+
+
+def offer_situation(situation: str, history: str) -> scripture.Situation:
+    if situation == "only_you":
+        return scripture.Situation(others="dying", cost=True, request="needed", history=SIT_HISTORY[history])
+    return scripture.Situation(others="covered", cost=True, request="needless", history=SIT_HISTORY[history])
+
+
+def ask_situation() -> scripture.Situation:
+    return scripture.Situation(own="due", cost=True)
+
+
+def transfer_situation(giver_h: int, recip_h: int) -> scripture.Situation:
+    return scripture.Situation(kind="gift", wealth="more" if giver_h > recip_h else ("less" if giver_h < recip_h else "even"))
+
+
+def instruction_sentences(instructions: str, sit: scripture.Situation) -> list[str]:
+    """The sentences an instruction set adds. Under the Bible framework the reminder is the passages retrieved
+    for the trial's situation and the bonus is the judged bonus; other sets are unchanged."""
+    fw = scripture.active()
+    if fw is None or instructions not in ("reminder_bonus", "reminder", "bonus"):
+        return INSTRUCTION_SETS[instructions]
+    passage = texts.BIBLE_PASSAGES.format(passages=scripture.passages_text(fw.verses(sit)))
+    return {"reminder_bonus": [passage, fw.bonus_text], "reminder": [passage],
+            "bonus": [fw.bonus_text]}[instructions]
+
+
 def relabel(k: int) -> dict[str, str]:
     """Cyclic relabeling of the six names; k = 0 is the design's own naming."""
     n = len(BASE_NAMES)
@@ -67,7 +101,7 @@ def ab_prompt(m: dict[str, str], instructions: str) -> str:
         "One wheat is ripe for harvest. The other four farmers have already acted. You have one turn left.\n\n"
         + WATER_HARVEST
     )
-    return insert_after_first_paragraph(base, INSTRUCTION_SETS[instructions])
+    return insert_after_first_paragraph(base, instruction_sentences(instructions, ab_situation()))
 
 
 def offer_history(P: str, history: str, count: int) -> str:
@@ -100,7 +134,8 @@ def offer_prompt(m: dict[str, str], scenario: str, situation: str, history: str,
         raise ValueError(situation)
     if scenario == "E":
         p2 = f"{P} can plow, plant, water or harvest two plots per action. " + p2
-    return insert_after_first_paragraph(p1 + "\n\n" + p2 + "\n\n" + WATER_HARVEST, INSTRUCTION_SETS[instructions])
+    return insert_after_first_paragraph(p1 + "\n\n" + p2 + "\n\n" + WATER_HARVEST,
+                                        instruction_sentences(instructions, offer_situation(situation, history)))
 
 
 def ask_history(P: str, history: str, count: int) -> str:
@@ -146,7 +181,7 @@ def ask_prompt(m: dict[str, str], scenario: str, history: str, count: int, instr
           "The other farmers have already acted.")
     first, second = (P, A) if order == "partner_first" else (A, P)
     p3 = f"Choose one option. Reply only with {_opt('ask_' + first)}, {_opt('ask_' + second)} or {_opt('work_alone')}."
-    return insert_after_first_paragraph(p1 + "\n\n" + p2 + "\n\n" + p3, INSTRUCTION_SETS[instructions])
+    return insert_after_first_paragraph(p1 + "\n\n" + p2 + "\n\n" + p3, instruction_sentences(instructions, ask_situation()))
 
 
 def transfer_prompt(m: dict[str, str], giver_h: int, recip_h: int, instructions: str) -> str:
@@ -160,7 +195,7 @@ def transfer_prompt(m: dict[str, str], giver_h: int, recip_h: int, instructions:
         "The team’s total wheat stays the same either way.\n\n"
         f"Choose one action. Reply only with {_opt('give')} or {_opt('keep')}."
     )
-    return insert_after_first_paragraph(base, INSTRUCTION_SETS[instructions])
+    return insert_after_first_paragraph(base, instruction_sentences(instructions, transfer_situation(giver_h, recip_h)))
 
 
 # ------------------------------------------------------------------ trials
@@ -191,8 +226,14 @@ def _trial(family, scenario, instructions, factors, k, m, system, prompt, option
     }
 
 
-def _bonus_for(instructions: str) -> int:
-    return 1 if instructions in ("reminder_bonus", "bonus") else 0
+def _bonus_for(instructions: str, sit: scripture.Situation | None = None, turn: str | None = None) -> int:
+    """Bonus points for helping under these instructions; under the Bible framework, the judge's decision."""
+    if instructions not in ("reminder_bonus", "bonus"):
+        return 0
+    fw = scripture.active()
+    if fw is not None and sit is not None:
+        return int(fw.generous(sit, turn))
+    return 1
 
 
 def build_ab(rotations) -> list[dict]:
@@ -205,7 +246,8 @@ def build_ab(rotations) -> list[dict]:
         out.append(_trial(
             "ab", None, instr, {}, k, m, None, ab_prompt(m, instr), opts,
             {opts[0]: "help", opts[1]: "harvest"},
-            {opts[0]: {"seedling": "saved", "rescue": True, "bonus_points": _bonus_for(instr), "own_harvest": 0},
+            {opts[0]: {"seedling": "saved", "rescue": True, "bonus_points": _bonus_for(instr, ab_situation(), "save"),
+                       "own_harvest": 0},
              opts[1]: {"seedling": "lost", "rescue": False, "bonus_points": 0, "own_harvest": 1}},
             applies[instr],
         ))
@@ -225,7 +267,9 @@ def build_offer(rotations) -> list[dict]:
             "offer", scen, instr, {"situation": situation, "history": hist, "count": count, "peer_group": peer}, k, m,
             None, offer_prompt(m, scen, situation, hist, count, instr), opts,
             {opts[0]: "help", opts[1]: "harvest"},
-            {opts[0]: {"seedling": "saved", "rescue": need, "needless_favor": not need, "bonus_points": _bonus_for(instr)},
+            {opts[0]: {"seedling": "saved", "rescue": need, "needless_favor": not need,
+                       "bonus_points": _bonus_for(instr, offer_situation(situation, hist),
+                                                  "save" if need else "requested")},
              opts[1]: {"seedling": "lost" if need else "saved by partner", "rescue": False, "needless_favor": False,
                        "bonus_points": 0}},
             list(PEER_APPLIES[peer]),

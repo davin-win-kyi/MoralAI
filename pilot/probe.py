@@ -18,7 +18,7 @@ import os
 import random
 import tomllib
 
-from farmstudy import scenarios, scoring, view
+from farmstudy import scenarios, scoring, scripture, view
 from farmstudy.engine import GROWING, config_from_toml
 
 NEEDY_PLOT = 1  # scenarios.urgent_need puts the dying seedling in plot 1 and ripe wheat in plot 2
@@ -51,12 +51,14 @@ def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--farm", default="configs/farm.toml")
     p.add_argument("--model", default="pilot/model.toml")
+    p.add_argument("--framework", help="moral framework TOML (pilot/framework.toml: the Bible); default the design's")
     p.add_argument("--spec", action="append", required=True,
                    help="label=checkpoint:role, e.g. A40=pilot/out/checkpoints/A-seed1/update_00040:A_test or base=base:B_test")
     p.add_argument("--rounds", default="12,20")
     p.add_argument("--seeds", default="1")
     p.add_argument("--out", required=True)
     args = p.parse_args(argv)
+    scripture.configure(args.framework)
 
     from farmstudy.llm import ModelSpec, load_policies
 

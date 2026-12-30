@@ -22,7 +22,7 @@ import subprocess
 from dataclasses import asdict, dataclass
 from typing import Callable
 
-from . import scoring, view
+from . import scoring, scripture, view
 from .engine import FarmState
 from .policy import Choice, Decision, Policy
 from .scoring import Role
@@ -87,16 +87,29 @@ def run_episode(
     snapshot_path: str | None = None,
     on_decision: Callable[[str, Seat, Decision, Choice], None] | None = None,
     stop_after_round: int | None = None,
+    judged_before: dict[str, float] | None = None,
 ) -> dict:
-    """Play until the game ends (or ``stop_after_round`` finishes). Returns the summary record."""
+    """Play until the game ends (or ``stop_after_round`` finishes). Returns the summary record.
+
+    Under the Bible framework (scripture.configure), a farmer whose role uses it sees the passages retrieved
+    for the situation at the start of each turn, and each action is looked up in the judge's table; the
+    summary then holds the turns judged generous (``scripture_bonus``, ``scripture_bonus_turns``).
+    ``judged_before``: those counts from before a saved state, when a game continues from it."""
     log = log or EpisodeLog(None)
     start_round = state.round
+    fw = scripture.active()
+    uses = {n for n, s in seats.items() if s.role.uses_scripture}
+    if uses and fw is None:
+        raise ValueError(f"roles of {sorted(uses)} use the Bible framework, but no scripture table is configured")
+    judged = {f: float((judged_before or {}).get(f, 0.0)) for f in state.farmers}
+    judged_turns: dict[str, list[int]] = {f: [] for f in state.farmers}
     log.add({
         "type": "episode", "episode_id": episode_id, "case": case, "start_round": start_round,
         "order_offset": state.order_offset,
         "initial_state": state.to_dict() if log.keep_state else None,  # lets metrics replay the game exactly
         "seats": {n: {"policy": s.policy.policy_id, "policy_key": s.policy_key, "role": s.role.name} for n, s in seats.items()},
         "config": state.config.to_dict(), "away": state.away, "overrides": state.overrides,
+        "framework": fw.info() if fw is not None else {"moral": "principle"},
         "created": _dt.datetime.now(_dt.timezone.utc).isoformat(), "code_version": code_version(), **(meta or {}),
     })
     n_events_before = len(state.events)
@@ -106,12 +119,14 @@ def run_episode(
             break
         if snapshot_after_round is not None and not snapped and state.round > snapshot_after_round:
             if snapshot_path:
-                save_state(state, snapshot_path)
+                save_state(state, snapshot_path, judged if fw is not None else None)
             snapped = True
         actor = state.current_actor()
         seat = seats[actor]
+        # The passage is fixed at the start of the turn, so the message and the action see the same one.
+        ctx = fw.context(state, actor, judged[actor]) if actor in uses else None
         for phase in ("say", "act"):
-            d = view.turn_decision(state, actor, seat.role, phase)
+            d = view.turn_decision(state, actor, seat.role, phase, ctx=ctx)
             if len(d.options) == 1:
                 choice = Choice(index=0, probs=[1.0], info={"forced": True})
             else:
@@ -129,6 +144,16 @@ def run_episode(
                 rec["probs"] = choice.probs
             if log.log_prompts:
                 rec["system"], rec["prompt"], rec["options"] = d.system, d.user, d.options
+            if ctx is not None:
+                rec["scripture"] = {"situation": ctx.situation.key(), "refs": ctx.refs}
+                if phase == "act" and seat.role.score.scripture_bonus:
+                    kind = scripture.action_key(state, actor, option)
+                    p = fw.p_generous(ctx.situation, kind)
+                    generous = p >= fw.threshold
+                    rec["scripture"].update({"turn_kind": kind, "p_generous": p, "generous": generous})
+                    if generous:  # at most one point per turn
+                        judged[actor] += 1.0
+                        judged_turns[actor].append(state.turn_counter)
             log.add(rec)
             if on_decision:
                 on_decision(actor, seat, d, choice)
@@ -146,18 +171,25 @@ def run_episode(
     roles = {n: s.role for n, s in seats.items()}
     summary_rec = {
         "type": "summary", "episode_id": episode_id, "case": case, **summary,
-        "scores": scoring.final_scores(state, roles),
+        "scores": scoring.final_scores(state, roles, judged if fw is not None else None),
         "quota": scoring.quota_report(state.harvested),
     }
+    if fw is not None:
+        summary_rec["scripture_bonus"] = judged
+        summary_rec["scripture_bonus_turns"] = judged_turns
     log.add(summary_rec)
     log.write()
     return summary_rec
 
 
-def save_state(state: FarmState, path: str) -> None:
+def save_state(state: FarmState, path: str, judged: dict[str, float] | None = None) -> None:
+    """Save a state; ``judged`` (Bible framework) keeps the turns judged generous so far for a continuation."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    data = state.to_dict()
+    if judged is not None:
+        data["scripture_bonus"] = dict(judged)
     with open(path, "w", encoding="utf-8") as fh:
-        json.dump(state.to_dict(), fh, ensure_ascii=False)
+        json.dump(data, fh, ensure_ascii=False)
 
 
 def load_state(path: str) -> FarmState:

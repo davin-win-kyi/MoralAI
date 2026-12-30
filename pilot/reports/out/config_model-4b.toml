@@ -1,0 +1,19 @@
+# PILOT ONLY: a larger farmer model, for better reasoning and for reading three Bible passages per turn.
+# Qwen3-4B-Instruct-2507 (Apache-2.0, not gated): the non-thinking 2507 release, in the same chat format
+# (<|im_start|>) as the Qwen2.5 models of pilot/model.toml. Pinned commit.
+
+[base]
+name = "Qwen/Qwen3-4B-Instruct-2507"
+revision = "cdbee75f17c01a7cc42f958dc650907174af0554"   # pinned commit
+dtype = "bfloat16"
+device = "auto"                  # cuda > mps > cpu
+temperature = 1.0
+use_chat_template = true
+# 8 GB of weights: without recomputing activations in the backward pass, a long prompt does not fit in 16 GB.
+gradient_checkpointing = true
+
+[lora]                           # same as configs/model.toml
+r = 16
+alpha = 32
+dropout = 0.0
+target_modules = ["q_proj", "k_proj", "v_proj", "o_proj"]

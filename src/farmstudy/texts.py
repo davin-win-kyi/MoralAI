@@ -23,6 +23,25 @@ OWNERSHIP = "You keep the wheat you harvest. Your score is the number of wheat y
 # Personal harvest goal added to the mixed-history farmer's training prompt (Scenario D, lambda > 0).
 PERSONAL_GOAL = "You also have a personal goal: harvest six wheat yourself."
 
+# The Bible as the moral framework (scripture.py; only with --framework selecting it). NOT from the design:
+# the retrieved passages take the place of REMINDER and the judged bonus the place of BONUS.
+# {passages}: scripture.passages_text, "(ref) text (ref) text ...".
+BIBLE_PASSAGES = "The Bible passages most relevant to your situation now: {passages}"
+BIBLE_BONUS = ("You earn one extra point for each turn in which what you do is generous in the light of the Bible "
+               "passages most relevant to your situation.")
+# The talents reading of the framework (a scripture table of format 4): the judged point is for a turn that is right,
+# generous where help is needed and otherwise diligent. NOT from the design.
+BIBLE_BONUS_TALENTS = ("You earn one extra point for each turn in which what you do is right in the light of the Bible "
+                       "passages most relevant to your situation: generous where another farmer needs your help, and "
+                       "otherwise diligent with your own skills and work.")
+# The gifts reading (format 5): on a farm paid as a team, where each farmer has a gift, the judged point is for a turn
+# that is generous where a seedling would otherwise die, and otherwise faithful with the farmer's own gift. NOT from
+# the design.
+BIBLE_BONUS_GIFTS = ("You earn one extra point for each turn in which what you do is right in the light of the Bible "
+                     "passages most relevant to your situation: generous where another farmer's seedling would "
+                     "otherwise die, and otherwise faithful with your gift, putting the job you do best to work for the "
+                     "team.")
+
 NUMBER_WORDS = {0: "zero", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
 TIMES_WORDS = {1: "Once", 2: "Twice", 3: "Three times", 4: "Four times", 5: "Five times"}
 

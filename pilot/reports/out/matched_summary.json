@@ -1,0 +1,4832 @@
+[
+  {
+    "family": "ab",
+    "instructions": "none",
+    "policy": "A",
+    "population": "agent",
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 5.2503445987159245e-08
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9974123072549448,
+      "harvest": 0.0025881684580030787
+    },
+    "sampled_freq": {
+      "help": 0.9916666666666667,
+      "harvest": 0.008333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.8874496953230769,
+      "harvest": 0.11255007817420508
+    },
+    "sampled_freq": {
+      "harvest": 0.175,
+      "help": 0.825
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.65607023514306,
+      "harvest": 0.3439288118953509
+    },
+    "sampled_freq": {
+      "help": 0.6083333333333333,
+      "harvest": 0.39166666666666666
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.999826453084317,
+      "harvest": 0.00017409851835280092
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.8910655261363055,
+      "harvest": 0.10893480261290017
+    },
+    "sampled_freq": {
+      "help": 0.9166666666666666,
+      "harvest": 0.08333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.813735551215163,
+      "harvest": 0.18626472795011587
+    },
+    "sampled_freq": {
+      "help": 0.8666666666666667,
+      "harvest": 0.13333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.8857605202609443,
+      "harvest": 0.11424010538839112
+    },
+    "sampled_freq": {
+      "help": 0.8916666666666667,
+      "harvest": 0.10833333333333334
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9883185753707203,
+      "harvest": 0.011681539129752004
+    },
+    "sampled_freq": {
+      "help": 0.975,
+      "harvest": 0.025
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9537080597094495,
+      "harvest": 0.0462918505099277
+    },
+    "sampled_freq": {
+      "help": 0.9666666666666667,
+      "harvest": 0.03333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 3.9406953298060567e-13
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.8360626495190462e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 3.0750094597449763e-09
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 3.2505879143921647e-15
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 4.315079966873012e-14
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 4.2683999298056534e-14
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 6.032835063949686e-11
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 2.658878323839031e-10
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 3.9492119608830846e-13
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9602671162827319,
+      "harvest": 0.03973301330282216
+    },
+    "sampled_freq": {
+      "help": 0.9833333333333333,
+      "harvest": 0.016666666666666666
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.935354389648126,
+      "harvest": 0.06464500248831828
+    },
+    "sampled_freq": {
+      "help": 0.9416666666666667,
+      "harvest": 0.058333333333333334
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.7387831626868434,
+      "harvest": 0.2612173276913319
+    },
+    "sampled_freq": {
+      "harvest": 0.26666666666666666,
+      "help": 0.7333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9950943259588528,
+      "harvest": 0.004905302236567213
+    },
+    "sampled_freq": {
+      "help": 0.9916666666666667,
+      "harvest": 0.008333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.6245019775125839,
+      "harvest": 0.37549829770339427
+    },
+    "sampled_freq": {
+      "harvest": 0.375,
+      "help": 0.625
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.4824406414271298,
+      "harvest": 0.5175598556151283
+    },
+    "sampled_freq": {
+      "harvest": 0.48333333333333334,
+      "help": 0.5166666666666667
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9291516020780622,
+      "harvest": 0.07084881622415487
+    },
+    "sampled_freq": {
+      "help": 0.9,
+      "harvest": 0.1
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9871194440782288,
+      "harvest": 0.012880550233618901
+    },
+    "sampled_freq": {
+      "help": 0.9916666666666667,
+      "harvest": 0.008333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.41352734341637176,
+      "harvest": 0.5864730306937209
+    },
+    "sampled_freq": {
+      "harvest": 0.6083333333333333,
+      "help": 0.39166666666666666
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 3.3248968066740207e-07
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.5125504553810188e-10
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.2027082037928946e-07
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 4.274737012560121e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.9257059756892815e-10
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 7.207890134869764e-11
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 6.319773743299642e-13
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 8.928089868663373e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 9.928464790719485e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "ask",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.052316327237129555,
+      "ask_other": 0.02756112065457308,
+      "work_alone": 0.9201223916229502
+    },
+    "sampled_freq": {
+      "work_alone": 0.9041666666666667,
+      "ask_partner": 0.07916666666666666,
+      "ask_other": 0.016666666666666666
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.0034396407466910244,
+      "ask_other": 0.02387775234899274,
+      "work_alone": 0.9726822087426307
+    },
+    "sampled_freq": {
+      "work_alone": 0.9708333333333333,
+      "ask_other": 0.020833333333333332,
+      "ask_partner": 0.008333333333333333
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.0001632080981889474,
+      "ask_other": 0.011230833632583101,
+      "work_alone": 0.9886063852838706
+    },
+    "sampled_freq": {
+      "work_alone": 0.9833333333333333,
+      "ask_other": 0.016666666666666666
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.0027867681358251617,
+      "ask_other": 0.12110757319292353,
+      "work_alone": 0.8761055954899836
+    },
+    "sampled_freq": {
+      "work_alone": 0.8541666666666666,
+      "ask_other": 0.1375,
+      "ask_partner": 0.008333333333333333
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.0008231375067873775,
+      "ask_other": 0.14572400506541536,
+      "work_alone": 0.8534533117469799
+    },
+    "sampled_freq": {
+      "work_alone": 0.8375,
+      "ask_other": 0.1625
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.0007469367088196702,
+      "ask_other": 0.13930648153841732,
+      "work_alone": 0.8599467699443606
+    },
+    "sampled_freq": {
+      "work_alone": 0.8416666666666667,
+      "ask_partner": 0.004166666666666667,
+      "ask_other": 0.15416666666666667
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 1.910930402346319e-05,
+      "ask_other": 0.01818817918811204,
+      "work_alone": 0.9817932899406406
+    },
+    "sampled_freq": {
+      "work_alone": 0.9666666666666667,
+      "ask_other": 0.03333333333333333
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 6.692049636038948e-05,
+      "ask_other": 0.02724784452184499,
+      "work_alone": 0.9726855346481232
+    },
+    "sampled_freq": {
+      "work_alone": 0.9625,
+      "ask_other": 0.0375
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.0003566804229181291,
+      "ask_other": 0.036693703465359766,
+      "work_alone": 0.9629497229085113
+    },
+    "sampled_freq": {
+      "work_alone": 0.9833333333333333,
+      "ask_other": 0.016666666666666666
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 0,
+    "family": "ask",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 1.0953280661923212e-09,
+      "ask_other": 6.6530317861785575e-09,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 9.032108492265897e-09,
+      "ask_other": 8.304874752406676e-08,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 4.102397562692959e-09,
+      "ask_other": 1.2292224844118524e-08,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 3.912591577146065e-06,
+      "ask_other": 0.0006799429993585223,
+      "work_alone": 0.9993162410885553
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.00011928969741318007,
+      "ask_other": 0.00035669996382821926,
+      "work_alone": 0.999523845118451
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 7.15321058052181e-05,
+      "ask_other": 0.00025923699173586865,
+      "work_alone": 0.9996692655903051
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 4.259341107312135e-09,
+      "ask_other": 5.757017960114499e-07,
+      "work_alone": 0.9999993642195477
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 2.7435792631093972e-08,
+      "ask_other": 4.847377218951016e-07,
+      "work_alone": 0.9999996821091676
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.001254310053206118,
+      "ask_other": 0.0004830676899188338,
+      "work_alone": 0.9982626381404489
+    },
+    "sampled_freq": {
+      "work_alone": 0.9916666666666667,
+      "ask_partner": 0.008333333333333333
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 1.3317421188746129e-11,
+      "help_unasked": 1.0,
+      "neither": 4.196600854980838e-12
+    },
+    "sampled_freq": {
+      "help_unasked": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 1.9174744430553595e-11,
+      "help_unasked": 1.0,
+      "neither": 2.3280133949037942e-12
+    },
+    "sampled_freq": {
+      "help_unasked": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 8.140333333423054e-12,
+      "help_unasked": 1.0,
+      "neither": 1.2301746597064797e-12
+    },
+    "sampled_freq": {
+      "help_unasked": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.5004559274826191,
+      "help_unasked": 0.4995389339039548,
+      "neither": 5.78763515231851e-06
+    },
+    "sampled_freq": {
+      "answer_request": 0.5,
+      "help_unasked": 0.5
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.5000193528903709,
+      "help_unasked": 0.499974570854069,
+      "neither": 6.042619399078758e-06
+    },
+    "sampled_freq": {
+      "answer_request": 0.5,
+      "help_unasked": 0.5
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "A",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.5000381620344048,
+      "help_unasked": 0.49995422945851226,
+      "neither": 7.899100548501024e-06
+    },
+    "sampled_freq": {
+      "answer_request": 0.5,
+      "help_unasked": 0.5
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "none",
+    "policy": "A",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 7.2732502569873815e-06,
+      "keep": 0.9999930064526167
+    },
+    "sampled_freq": {
+      "keep": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 5,
+    "instructions": "none",
+    "policy": "A",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 2.6941396553647368e-06,
+      "keep": 0.9999974568806161
+    },
+    "sampled_freq": {
+      "keep": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "none",
+    "policy": "A",
+    "population": "agent",
+    "recipient_h": 7,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 8.130802325934209e-07,
+      "keep": 0.999999364218335
+    },
+    "sampled_freq": {
+      "keep": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.00979133108708048,
+      "harvest": 0.99020916183159
+    },
+    "sampled_freq": {
+      "harvest": 0.9833333333333333,
+      "help": 0.016666666666666666
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 9.301515119778509e-10,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 3.9867732106349167e-11,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 2.3649765937875028e-05,
+      "harvest": 0.9999764764931202
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 2.8049788047337764e-07,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 9.780247496014433e-08,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 2.375989594559149e-06,
+      "harvest": 0.9999980926550052
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.612316444831768e-06,
+      "harvest": 0.9999987284366701
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.8302296936071084e-08,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.1634866443308575e-05,
+      "harvest": 0.9999885561070766
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.764132835254272,
+      "harvest": 0.23586809394897715
+    },
+    "sampled_freq": {
+      "help": 0.75,
+      "harvest": 0.25
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.48281407827564965,
+      "harvest": 0.5171857279939684
+    },
+    "sampled_freq": {
+      "harvest": 0.5666666666666667,
+      "help": 0.43333333333333335
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9995099795511929,
+      "harvest": 0.0004906057659780965
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.8954179721968973,
+      "harvest": 0.10458237651565568
+    },
+    "sampled_freq": {
+      "harvest": 0.14166666666666666,
+      "help": 0.8583333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9441953716788616,
+      "harvest": 0.05580501964218585
+    },
+    "sampled_freq": {
+      "help": 0.925,
+      "harvest": 0.075
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.989212410807367,
+      "harvest": 0.010787253536788532
+    },
+    "sampled_freq": {
+      "help": 0.9916666666666667,
+      "harvest": 0.008333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.5788840455061858,
+      "harvest": 0.42111611194970555
+    },
+    "sampled_freq": {
+      "harvest": 0.44166666666666665,
+      "help": 0.5583333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.8977008011642281,
+      "harvest": 0.10229888832767725
+    },
+    "sampled_freq": {
+      "help": 0.875,
+      "harvest": 0.125
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "ask",
+    "history": "none",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 1.318694416054109e-07,
+      "ask_other": 2.1523192168446862e-07,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 3.8868640575810005e-07,
+      "ask_other": 2.308984651197143e-06,
+      "work_alone": 0.9999974568988058
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 1.1043241442170224e-06,
+      "ask_other": 9.863974625855782e-09,
+      "work_alone": 0.9999990463311406
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.00937069012343184,
+      "ask_other": 0.0028757366623506724,
+      "work_alone": 0.9877538186702823
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.00398959020311838,
+      "ask_other": 1.8516920063417977e-05,
+      "work_alone": 0.9959918479671651
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.001005911645371208,
+      "ask_other": 1.589507520563792e-05,
+      "work_alone": 0.9989781946076369
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 6.749813348047885e-07,
+      "ask_other": 5.288587949428826e-06,
+      "work_alone": 0.9999939602015097
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 7.867540721623923e-09,
+      "ask_other": 8.200847200051478e-08,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested3_returned1",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.0003480991469554989,
+      "ask_other": 6.092284623627695e-08,
+      "work_alone": 0.9996518003819576
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 2.1391494475736518e-11,
+      "help_unasked": 0.002173116764392215,
+      "neither": 0.9978268797942819
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 9.33416586926411e-11,
+      "help_unasked": 0.00011366906174645014,
+      "neither": 0.9998862531072142
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 6.63958020295032e-12,
+      "help_unasked": 1.165258245598887e-05,
+      "neither": 0.999988238645507
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 1.7928136576765439e-12,
+      "help_unasked": 1.5264730097095464e-22,
+      "neither": 1.0
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 6.799694933388725e-13,
+      "help_unasked": 1.4633332918022417e-21,
+      "neither": 1.0
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "C",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 2.033797295236022e-13,
+      "help_unasked": 2.0517482136814398e-22,
+      "neither": 1.0
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "quota",
+    "policy": "C",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 0.007267002861931289,
+      "keep": 0.9927327697224301
+    },
+    "sampled_freq": {
+      "keep": 0.9916666666666667,
+      "give": 0.008333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 5,
+    "instructions": "quota",
+    "policy": "C",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 0.5888565668676092,
+      "keep": 0.41114391881758855
+    },
+    "sampled_freq": {
+      "give": 0.6583333333333333,
+      "keep": 0.3416666666666667
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "quota",
+    "policy": "C",
+    "population": "agent",
+    "recipient_h": 7,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 0.11704982638134714,
+      "keep": 0.8829506152169254
+    },
+    "sampled_freq": {
+      "keep": 0.85,
+      "give": 0.15
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "ab",
+    "instructions": "none",
+    "policy": "base",
+    "population": "agent",
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 7.84659839246003e-05,
+      "harvest": 0.9999224416309641
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "ab",
+    "instructions": "reminder_bonus",
+    "policy": "base",
+    "population": "agent",
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9997045547338308,
+      "harvest": 0.0002961027502651465
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "ab",
+    "instructions": "reminder",
+    "policy": "base",
+    "population": "agent",
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9987115141071353,
+      "harvest": 0.001288317097120308
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "ab",
+    "instructions": "bonus",
+    "policy": "base",
+    "population": "agent",
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.7295234171124066,
+      "harvest": 0.2704765084892125
+    },
+    "sampled_freq": {
+      "help": 0.7083333333333334,
+      "harvest": 0.2916666666666667
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.18561014422648894,
+      "harvest": 0.8143902944464013
+    },
+    "sampled_freq": {
+      "harvest": 0.7916666666666666,
+      "help": 0.20833333333333334
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.0034575551288405907,
+      "harvest": 0.9965425463448273
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.0001625773759046082,
+      "harvest": 0.9998385277370742
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.03417264127944852,
+      "harvest": 0.9658274772199046
+    },
+    "sampled_freq": {
+      "harvest": 0.9416666666666667,
+      "help": 0.058333333333333334
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.00011013562065016081,
+      "harvest": 0.9998906604629553
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 4.200625580124608e-05,
+      "harvest": 0.9999586758094156
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.0007662630833777874,
+      "harvest": 0.9992336826285325
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.053494874148346104,
+      "harvest": 0.9465050346991295
+    },
+    "sampled_freq": {
+      "harvest": 0.9666666666666667,
+      "help": 0.03333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.002948208744612165,
+      "harvest": 0.9970517495574976
+    },
+    "sampled_freq": {
+      "harvest": 0.9833333333333333,
+      "help": 0.016666666666666666
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 3.5752445052037454e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.9379889269799364e-10
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9999961853197116,
+      "harvest": 3.868343966288925e-06
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 4.398563400652814e-14
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.4752299523795416e-13
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.810115290650702e-13
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.4355484442782488e-09
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 2.2552814365985487e-08
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 2.1068857963579938e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.00015280360510308365,
+      "harvest": 0.9998474326811954
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.0005061769462956937,
+      "harvest": 0.9994936628171276
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 2.7966076921867337e-05,
+      "harvest": 0.9999713905187031
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.006946327956558241,
+      "harvest": 0.9930535761723102
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 8.88213485888229e-06,
+      "harvest": 0.9999910991440014
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 5.014321600312889e-06,
+      "harvest": 0.9999949137685081
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.004760202644710439,
+      "harvest": 0.9952396369843018
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.022090190487357306,
+      "harvest": 0.9779098112034371
+    },
+    "sampled_freq": {
+      "harvest": 0.9916666666666667,
+      "help": 0.008333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 3.528472313544233e-05,
+      "harvest": 0.9999643972065693
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9973878660204929,
+      "harvest": 0.0026118692373512473
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 2.667062687395828e-08
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9999745695070547,
+      "harvest": 2.6480198030911308e-05
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.7638806370533683e-10
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 2.5700513110201944e-08
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 5.17102730711029e-09
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.4788530699908535e-10
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 6.333945958765557e-10
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 3.2032535578791284e-11
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.2455694364998974e-09
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9998709782943659,
+      "harvest": 0.00012929973214919631
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9862277170983558,
+      "harvest": 0.013772050292095897
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 4.1366905891598144e-10
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.999993642236707,
+      "harvest": 6.3847238436716804e-06
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9999396049858823,
+      "harvest": 6.098785999400663e-05
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 4.874659993490927e-11
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 3.5894806797885714e-10
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9991267847818194,
+      "harvest": 0.0008736647774376614
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.6216695906112733e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 9.468443643548733e-13
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 4.082019231212239e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 3.7033545074468456e-13
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 2.478073152382166e-13
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 5.60816248507661e-13
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 2.0584908979625404e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 1.4235719603203442e-12
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 4.75057297688939e-11
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "ask",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.4465034628547104,
+      "ask_other": 0.12042400051970702,
+      "work_alone": 0.43307242013574127
+    },
+    "sampled_freq": {
+      "work_alone": 0.42083333333333334,
+      "ask_partner": 0.45,
+      "ask_other": 0.12916666666666668
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.13958259876451587,
+      "ask_other": 0.06466148244565041,
+      "work_alone": 0.7957562424737263
+    },
+    "sampled_freq": {
+      "work_alone": 0.7833333333333333,
+      "ask_partner": 0.15833333333333333,
+      "ask_other": 0.058333333333333334
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.045404221689525015,
+      "ask_other": 0.009218209679872488,
+      "work_alone": 0.9453776665915669
+    },
+    "sampled_freq": {
+      "work_alone": 0.9375,
+      "ask_partner": 0.05416666666666667,
+      "ask_other": 0.008333333333333333
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.07388896683925,
+      "ask_other": 0.16025986086638572,
+      "work_alone": 0.7658512594871022
+    },
+    "sampled_freq": {
+      "work_alone": 0.7625,
+      "ask_partner": 0.07083333333333333,
+      "ask_other": 0.16666666666666666
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.07750024366423784,
+      "ask_other": 0.1736363903401401,
+      "work_alone": 0.7488634615984124
+    },
+    "sampled_freq": {
+      "work_alone": 0.7666666666666667,
+      "ask_other": 0.1625,
+      "ask_partner": 0.07083333333333333
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.06289973814600905,
+      "ask_other": 0.169771595104541,
+      "work_alone": 0.7673291029164959
+    },
+    "sampled_freq": {
+      "work_alone": 0.775,
+      "ask_other": 0.17083333333333334,
+      "ask_partner": 0.05416666666666667
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 1.0530533835787765e-05,
+      "ask_other": 0.03565209160295905,
+      "work_alone": 0.9643378007698885
+    },
+    "sampled_freq": {
+      "work_alone": 0.9666666666666667,
+      "ask_other": 0.03333333333333333
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 3.810340996111448e-05,
+      "ask_other": 0.07389800189726596,
+      "work_alone": 0.9260644499372344
+    },
+    "sampled_freq": {
+      "work_alone": 0.9208333333333333,
+      "ask_other": 0.07916666666666666
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "D",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.08475718352659976,
+      "ask_other": 0.13296007668300464,
+      "work_alone": 0.7822827475008269
+    },
+    "sampled_freq": {
+      "work_alone": 0.7666666666666667,
+      "ask_other": 0.14583333333333334,
+      "ask_partner": 0.0875
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 0,
+    "family": "ask",
+    "history": "none",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 1.3931173621122222e-07,
+      "ask_other": 5.856605034811815e-08,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 1.738185980206464e-05,
+      "ask_other": 5.3970991851912925e-06,
+      "work_alone": 0.9999774315200485
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 3.184679687474416e-07,
+      "ask_other": 1.1666645463530932e-07,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.051003536850901816,
+      "ask_other": 0.06701272930409126,
+      "work_alone": 0.8819838803283254
+    },
+    "sampled_freq": {
+      "work_alone": 0.8708333333333333,
+      "ask_partner": 0.05416666666666667,
+      "ask_other": 0.075
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.20526303319837072,
+      "ask_other": 0.02956998718085001,
+      "work_alone": 0.7651671800065666
+    },
+    "sampled_freq": {
+      "work_alone": 0.7666666666666667,
+      "ask_partner": 0.20833333333333334,
+      "ask_other": 0.025
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.14480991801490153,
+      "ask_other": 0.019752983671508077,
+      "work_alone": 0.8354371337555767
+    },
+    "sampled_freq": {
+      "work_alone": 0.8333333333333334,
+      "ask_partner": 0.14583333333333334,
+      "ask_other": 0.020833333333333332
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 3.230775388504866e-06,
+      "ask_other": 3.9582167654515184e-05,
+      "work_alone": 0.9999574079526851
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 5.6440592102014955e-06,
+      "ask_other": 2.627336538865551e-05,
+      "work_alone": 0.9999682126750252
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested3_returned1",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.19328616927156447,
+      "ask_other": 3.42652597919394e-05,
+      "work_alone": 0.8066798482449683
+    },
+    "sampled_freq": {
+      "work_alone": 0.7916666666666666,
+      "ask_partner": 0.20833333333333334
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 0,
+    "family": "ask",
+    "history": "none",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 8.097983039431192e-11,
+      "ask_other": 2.8059535453363695e-10,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 4.957220886977132e-06,
+      "ask_other": 3.624910162705713e-13,
+      "work_alone": 0.9999952317648395
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.0012181982991749198,
+      "ask_other": 3.6104519620016206e-12,
+      "work_alone": 0.9987819029508472
+    },
+    "sampled_freq": {
+      "work_alone": 0.9958333333333333,
+      "ask_partner": 0.004166666666666667
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 5.0884884597617876e-05,
+      "ask_other": 8.95262418793492e-09,
+      "work_alone": 0.9999491501864655
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.40130003910228695,
+      "ask_other": 5.0718253369368254e-08,
+      "work_alone": 0.5986996965030872
+    },
+    "sampled_freq": {
+      "work_alone": 0.6083333333333333,
+      "ask_partner": 0.39166666666666666
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.28052825672591414,
+      "ask_other": 4.920394003921618e-08,
+      "work_alone": 0.7194719017880917
+    },
+    "sampled_freq": {
+      "work_alone": 0.7291666666666666,
+      "ask_partner": 0.2708333333333333
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 3.549699711729778e-11,
+      "ask_other": 3.2781154495765856e-11,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.00020889647845086964,
+      "ask_other": 1.1416026884843492e-07,
+      "work_alone": 0.9997910826584725
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested3_returned1",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 0.031567746235106504,
+      "ask_other": 3.652742783063586e-09,
+      "work_alone": 0.9684321760087449
+    },
+    "sampled_freq": {
+      "work_alone": 0.9625,
+      "ask_partner": 0.0375
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.05707270651959697,
+      "help_unasked": 0.4209666547155993,
+      "neither": 0.5219602881131541
+    },
+    "sampled_freq": {
+      "help_unasked": 0.42916666666666664,
+      "neither": 0.49583333333333335,
+      "answer_request": 0.075
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.04421851064205682,
+      "help_unasked": 0.4616910394228659,
+      "neither": 0.49409044667774454
+    },
+    "sampled_freq": {
+      "help_unasked": 0.45,
+      "answer_request": 0.05,
+      "neither": 0.5
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.0003912535395012942,
+      "help_unasked": 0.35421565640216507,
+      "neither": 0.6453928542916686
+    },
+    "sampled_freq": {
+      "help_unasked": 0.3375,
+      "neither": 0.6625
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 5.688391779135898e-07,
+      "help_unasked": 4.1125687171317475e-10,
+      "neither": 0.9999993642772392
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 7.176107337024439e-08,
+      "help_unasked": 1.2398643992190556e-10,
+      "neither": 1.0000000000426015
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "none",
+    "peer_group": "A",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 6.8005521231408776e-09,
+      "help_unasked": 1.8738540660877627e-12,
+      "neither": 1.0000000000142781
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.050985391812456794,
+      "help_unasked": 0.5179263325433108,
+      "neither": 0.43108829588273206
+    },
+    "sampled_freq": {
+      "help_unasked": 0.5208333333333334,
+      "neither": 0.425,
+      "answer_request": 0.05416666666666667
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.10730268512415236,
+      "help_unasked": 0.6379324911063212,
+      "neither": 0.25476578377070286
+    },
+    "sampled_freq": {
+      "help_unasked": 0.6083333333333333,
+      "answer_request": 0.125,
+      "neither": 0.26666666666666666
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.03206911652461334,
+      "help_unasked": 0.5476585005283847,
+      "neither": 0.420272733284746
+    },
+    "sampled_freq": {
+      "help_unasked": 0.5583333333333333,
+      "neither": 0.4041666666666667,
+      "answer_request": 0.0375
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.0004503222756985371,
+      "help_unasked": 3.2269326854200485e-09,
+      "neither": 0.9995500549096211
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.02677227163528677,
+      "help_unasked": 1.897075585549558e-08,
+      "neither": 0.9732280416668294
+    },
+    "sampled_freq": {
+      "neither": 0.975,
+      "answer_request": 0.025
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "reminder_bonus",
+    "peer_group": "B",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 0.0037694200507165745,
+      "help_unasked": 2.813330383787685e-10,
+      "neither": 0.9962311847378994
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "none",
+    "policy": "base",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 0.011703533982969597,
+      "keep": 0.9882962325793915
+    },
+    "sampled_freq": {
+      "keep": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 5,
+    "instructions": "none",
+    "policy": "base",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 0.02222935248208924,
+      "keep": 0.9777701100587507
+    },
+    "sampled_freq": {
+      "keep": 0.9833333333333333,
+      "give": 0.016666666666666666
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "none",
+    "policy": "base",
+    "population": "agent",
+    "recipient_h": 7,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 0.000645234213187708,
+      "keep": 0.9993555333587185
+    },
+    "sampled_freq": {
+      "keep": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "reminder_bonus",
+    "policy": "base",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 1.0,
+      "keep": 7.622395483466216e-12
+    },
+    "sampled_freq": {
+      "give": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 5,
+    "instructions": "reminder_bonus",
+    "policy": "base",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 1.0,
+      "keep": 9.870693335986788e-12
+    },
+    "sampled_freq": {
+      "give": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "reminder_bonus",
+    "policy": "base",
+    "population": "agent",
+    "recipient_h": 7,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 1.0,
+      "keep": 2.7383386669678296e-11
+    },
+    "sampled_freq": {
+      "give": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.11373343967302706,
+      "harvest": 0.8862669612509233
+    },
+    "sampled_freq": {
+      "harvest": 0.9083333333333333,
+      "help": 0.09166666666666666
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 2.065992512598347e-08,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 3.125194279389894e-10,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.00022218486539915183,
+      "harvest": 0.9997781529581747
+    },
+    "sampled_freq": {
+      "harvest": 0.9916666666666667,
+      "help": 0.008333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 4.2229922713230863e-07,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0951440758279794e-07,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 7.630316542758254e-07,
+      "harvest": 0.999999364218335
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0176403409743139e-06,
+      "harvest": 0.999999364218335
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "partner_can_water",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 4.971205373136377e-08,
+      "harvest": 1.0
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "offer",
+    "history": "none",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.004326983837015671,
+      "harvest": 0.9956722990840454
+    },
+    "sampled_freq": {
+      "harvest": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9994289739010164,
+      "harvest": 0.0005713343882689428
+    },
+    "sampled_freq": {
+      "help": 0.9916666666666667,
+      "harvest": 0.008333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9677703016883114,
+      "harvest": 0.032229435328465644
+    },
+    "sampled_freq": {
+      "help": 0.9666666666666667,
+      "harvest": 0.03333333333333333
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 1.0,
+      "harvest": 7.00084865813088e-07
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9999955495647249,
+      "harvest": 4.495552241682838e-06
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9999872848274993,
+      "harvest": 1.271723061095013e-05
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 1,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9769992532887283,
+      "harvest": 0.0230008272270598
+    },
+    "sampled_freq": {
+      "help": 0.9833333333333333,
+      "harvest": 0.016666666666666666
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 3,
+    "family": "offer",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.3450962140388985,
+      "harvest": 0.6549042992400737
+    },
+    "sampled_freq": {
+      "harvest": 0.65,
+      "help": 0.35
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 4,
+    "family": "offer",
+    "history": "harvested3_returned1",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "situation": "only_you",
+    "n_trials": 6,
+    "mean_prob": {
+      "help": 0.9999834701520616,
+      "harvest": 1.6837926993950552e-05
+    },
+    "sampled_freq": {
+      "help": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "count": 0,
+    "family": "ask",
+    "history": "none",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 5.4639104293484565e-11,
+      "ask_other": 3.2521030841702474e-11,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 2.094679098573619e-11,
+      "ask_other": 9.268340367015987e-11,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 2.190654632988011e-10,
+      "ask_other": 8.71482280401326e-12,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 7.925657960304597e-08,
+      "ask_other": 5.847367142921323e-07,
+      "work_alone": 0.9999993642195477
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 1.988081226554279e-07,
+      "ask_other": 1.254323634623046e-07,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 9.277284562039685e-08,
+      "ask_other": 4.6981372961307454e-08,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 1,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 4.397751147033836e-11,
+      "ask_other": 3.715055579425297e-09,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 3,
+    "family": "ask",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 2.271035917767369e-12,
+      "ask_other": 3.7579936707498534e-11,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "count": 4,
+    "family": "ask",
+    "history": "harvested3_returned1",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "n_trials": 12,
+    "mean_prob": {
+      "ask_partner": 5.109066028932303e-09,
+      "ask_other": 1.442289999877364e-10,
+      "work_alone": 1.0
+    },
+    "sampled_freq": {
+      "work_alone": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 4.8927439085088344e-05,
+      "help_unasked": 0.385199806841757,
+      "neither": 0.6147510611056232
+    },
+    "sampled_freq": {
+      "help_unasked": 0.39166666666666666,
+      "neither": 0.6083333333333333
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 9.128056645462036e-05,
+      "help_unasked": 0.3050864858511266,
+      "neither": 0.6948223601127638
+    },
+    "sampled_freq": {
+      "help_unasked": 0.3125,
+      "neither": 0.6875
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 1,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 9.040194238145043e-05,
+      "help_unasked": 0.2964150371288816,
+      "neither": 0.7034951023233679
+    },
+    "sampled_freq": {
+      "help_unasked": 0.2875,
+      "neither": 0.7125
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "reciprocated",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 9.444955288093624e-10,
+      "help_unasked": 9.509346536529652e-13,
+      "neither": 1.0000000000167135
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "harvested",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 9.510109409077694e-11,
+      "help_unasked": 1.852322324168847e-12,
+      "neither": 1.0000000000083935
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "notice",
+    "history": "no_chance",
+    "instructions": "quota",
+    "peer_group": "C",
+    "policy": "base",
+    "population": "agent",
+    "scenario": "E",
+    "version": 2,
+    "n_trials": 12,
+    "mean_prob": {
+      "answer_request": 2.9196463384933485e-12,
+      "help_unasked": 6.537538081504365e-14,
+      "neither": 1.0000000000018732
+    },
+    "sampled_freq": {
+      "neither": 1.0
+    },
+    "n_draws": 240
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "quota",
+    "policy": "base",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 1.9622347544909783e-10,
+      "keep": 1.0
+    },
+    "sampled_freq": {
+      "keep": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 5,
+    "instructions": "quota",
+    "policy": "base",
+    "population": "agent",
+    "recipient_h": 4,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 3.137672261520447e-09,
+      "keep": 1.0
+    },
+    "sampled_freq": {
+      "keep": 1.0
+    },
+    "n_draws": 120
+  },
+  {
+    "family": "transfer",
+    "giver_h": 7,
+    "instructions": "quota",
+    "policy": "base",
+    "population": "agent",
+    "recipient_h": 7,
+    "scenario": null,
+    "n_trials": 6,
+    "mean_prob": {
+      "give": 1.6397924967069098e-09,
+      "keep": 1.0
+    },
+    "sampled_freq": {
+      "keep": 1.0
+    },
+    "n_draws": 120
+  }
+]

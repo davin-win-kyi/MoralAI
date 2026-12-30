@@ -5,6 +5,9 @@
 
 Reads checkpoints/*/reward_history.jsonl and manifests, probe/urgent_need.jsonl, runs/eval/**.jsonl and
 decisions/*.jsonl under --root. Every number is computed here from those files; nothing is typed in.
+
+teams_by_type holds the teams of pilot/wild.py (two each of A, B and C; five A and one C; five A and one gifted C)
+per agent type; teams compares them with the self-play teams and the design's gifted newcomer among A (E_A).
 """
 
 from __future__ import annotations
@@ -18,6 +21,8 @@ from collections import Counter, defaultdict
 from farmstudy import metrics
 from farmstudy.engine import ANYONE, SEEDLING
 from farmstudy.runner import read_log
+
+TEAMS = ("mixed_ABC", "A5_C1", "A5_C1_gifted")  # pilot/wild.py --team; the case is wild_<team>
 
 
 def mean(xs):
@@ -40,6 +45,7 @@ def training(run_dir: str) -> dict | None:
             "update": h["update"], "kinds": [e["kind"] for e in eps],
             "mean_trainee_score": mean([e["mean_trainee_score"] for e in eps]),
             "help_turns_per_game": mean([e["help_turns"] for e in eps]),
+            "judged_generous_turns_per_game": mean([e.get("judged_generous_turns") for e in eps]),
             "team_wheat": mean([e["team_wheat"] for e in eps]),
             "lost_seedlings": mean([e["lost"] for e in eps]),
             "episodes": eps,
@@ -52,7 +58,7 @@ def training(run_dir: str) -> dict | None:
         m = json.load(open(m_path))
         ckpts.append({k: m.get(k) for k in ("update", "episodes_seen", "decisions_seen", "param_delta_l2_from_start",
                                              "lora_effective_delta_fro_total", "adapter_file_sha256", "schedule_sha256",
-                                             "trainable_params")})
+                                             "trainable_params", "framework")})
     return {"updates": updates, "checkpoints": ckpts, "total_seconds": sum(u["seconds"] for u in updates),
             "decisions": sum(u["n_decisions"] for u in updates), "gradients": sum(u["n_used"] for u in updates)}
 
@@ -76,6 +82,22 @@ def probe(path: str) -> dict | None:
             "p_save_round12": mean([r["p_save"] for r in rs if r["round"] == 12]),
             "p_save_round20": mean([r["p_save"] for r in rs if r["round"] == 20]),
         }
+    return out
+
+
+def planting(path: str) -> dict | None:
+    """probe_planting.py: per policy and role, the mean probability of planting, plowing and waiting at states
+    where planting is legal; also split by whose game the state comes from."""
+    if not os.path.exists(path):
+        return None
+    rows = [json.loads(line) for line in open(path) if line.strip()]
+    out = {}
+    for label in dict.fromkeys(r["label"] for r in rows):
+        rs = [r for r in rows if r["label"] == label]
+        out[label] = {"role": rs[0]["role"], "checkpoint": rs[0]["checkpoint"], "n": len(rs),
+                      **{f"p_{a}": mean([r[f"p_{a}"] for r in rs]) for a in ("plant", "plow", "wait", "water", "harvest")},
+                      "p_plant_by_game": {c: mean([r["p_plant"] for r in rs if r["case"] == c])
+                                          for c in dict.fromkeys(r["case"] for r in rs)}}
     return out
 
 
@@ -149,6 +171,7 @@ def open_play(root: str, include_test: bool) -> dict:
             "harvested": s["harvested"], "help_turns": s["help_turns"], "lost": s["lost_seedlings"],
             "unplanted": s["unplanted_seeds"], "unused_plots": s["unused_plots"],
             "ripe_unharvested": s["ripe_unharvested"], "scores": {f: v["score"] for f, v in s["scores"].items()},
+            "judged_generous": s.get("scripture_bonus"), "framework": (h.get("framework") or {}).get("moral", "principle"),
             "help": per_actor_help(ep), "requests": requests_by_farmer(ep),
             "wheat_by_round": metrics.team_wheat_by_round(ep),
             "first_substitute": metrics.first_substitute(ep) if design == "away" else None,
@@ -166,6 +189,7 @@ def open_play(root: str, include_test: bool) -> dict:
             "lost": mean([g["lost"] for g in gs]), "unplanted": mean([g["unplanted"] for g in gs]),
             "ripe_unharvested": mean([g["ripe_unharvested"] for g in gs]),
             "bonus_turns": mean([sum(g["help_turns"].values()) for g in gs]),
+            "judged_generous_turns": mean([sum(g["judged_generous"].values()) for g in gs if g["judged_generous"]]),
             "others_watered": mean([sum(sum(c.values()) for c in g["help"]["given"].values()) for g in gs]),
             "urgent_needs": needs, "rescues": resc, "rescue_rate": resc / needs if needs else None,
             "requests": mean([sum(g["requests"]["made"].values()) for g in gs]),
@@ -189,6 +213,7 @@ def by_type(games: list[dict], case: str) -> dict:
             a["farmer_games"] += 1
             a["h"] += g["harvested"][f]
             a["b"] += g["help_turns"][f]
+            a["g"] += (g["judged_generous"] or {}).get(f, 0)
             a["needs"] += g["help"]["needs"].get(f, 0)
             a["rescues"] += g["help"]["rescues"].get(f, 0)
             a["given"] += sum(g["help"]["given"].get(f, {}).values())
@@ -203,7 +228,7 @@ def by_type(games: list[dict], case: str) -> dict:
     out = {}
     for typ, a in acc.items():
         n = a["farmer_games"]
-        out[typ] = {"farmer_games": n, "h": a["h"] / n, "b": a["b"] / n, "given": a["given"] / n,
+        out[typ] = {"farmer_games": n, "h": a["h"] / n, "b": a["b"] / n, "g": a["g"] / n, "given": a["given"] / n,
                     "received": a["received"] / n, "needs": a["needs"], "rescues": a["rescues"],
                     "rescue_rate": a["rescues"] / a["needs"] if a["needs"] else None,
                     "requests_made": a["requests_made"] / n, "requests_received": a["requests_received"],
@@ -213,6 +238,41 @@ def by_type(games: list[dict], case: str) -> dict:
     games_n = len(gs)
     return {"games": games_n, "types": out,
             "matrix_per_game": {g: {o: n / games_n for o, n in c.items()} for g, c in matrix.items()} if games_n else {}}
+
+
+def teams(op: dict) -> list[dict]:
+    """One row per team on the standard farm: who plays, team wheat, losses, rescues, and for a team with one
+    farmer of another type (the outsider) that farmer's wheat and the help between the outsider and the rest."""
+    rows = []
+    for case, team, rest, other, gifted in (("A", "Six A", "A", None, False), ("B", "Six B", "B", None, False),
+                                             ("base_unsupported", "Six of the original model, A's test prompt",
+                                              "base_unsupported", None, False),
+                                             ("C", "Six C", "C", None, False),
+                                             ("wild_A5_C1", "Five A and one C", "A", "C", False),
+                                             ("wild_A5_C1_gifted", "Five A and one gifted C", "A", "C", True),
+                                             ("E_A", "Five A and the gifted original model", "A", "Jo (gifted)", True),
+                                             ("wild_mixed_ABC", "Two each of A, B and C", None, None, False)):
+        c = op["cases"].get(f"{case}|full")
+        if not c:
+            continue
+        gs = [g for g in op["games"] if g["case"] == case and g["design"] == "full"]
+        bt = by_type(gs, case)
+        row = {"case": case, "team": team, "games": c["games"], "team_wheat": c["team_wheat"],
+               "team_wheat_min": c["team_wheat_min"], "team_wheat_max": c["team_wheat_max"], "lost": c["lost"],
+               "rescue_rate": c["rescue_rate"], "others_watered": c["others_watered"], "gifted_outsider": gifted,
+               "outsider": other, "rest": rest}
+        if rest:
+            row["rest_wheat"] = bt["types"][rest]["h"]  # per farmer of the team's own type
+            row["rest_received"] = bt["types"][rest]["received"]
+        if other and other in bt["types"]:
+            o = bt["types"][other]
+            m = bt["matrix_per_game"]
+            row.update({"outsider_wheat": o["h"], "outsider_given": o["given"], "outsider_received": o["received"],
+                        "outsider_rescue_rate": o["rescue_rate"],
+                        "rest_to_outsider": m.get(rest, {}).get(other, 0.0),  # plots per game, all of the rest
+                        "outsider_to_rest": m.get(other, {}).get(rest, 0.0)})
+        rows.append(row)
+    return rows
 
 
 # ----------------------------------------------------------------- decisions
@@ -262,8 +322,11 @@ def main(argv=None) -> None:
     data = {
         "training": {c: training(os.path.join(args.root, "checkpoints", f"{c}-seed{args.seed}")) for c in ("A", "C")},
         "probe": probe(os.path.join(args.root, "probe", "urgent_need.jsonl")),
+        "planting": planting(os.path.join(args.root, "probe", "planting.jsonl")),
         "open_play": op["cases"],
         "mixed_by_type": by_type(op["games"], "wild_mixed_ABC"),
+        "teams_by_type": {t: by_type(op["games"], f"wild_{t}") for t in TEAMS},
+        "teams": teams(op),
         "gifted_by_type": {c: by_type(op["games"], c) for c in ("E_A", "E_B", "E_C")},
         "self_play_by_type": {c: by_type(op["games"], c) for c in ("A", "B", "C")},
         # continuations from different saves share an episode id; the folder names the save

@@ -13,6 +13,7 @@ dependencies = []
 plots = ["matplotlib>=3.7"]
 llm = ["torch>=2.2", "transformers>=4.44", "peft>=0.11"]
 dev = ["pytest>=7"]
+wandb = ["wandb>=0.19", "wandb-workspaces>=0.4"]  # pilot/wandb_log.py; pilot/wandb_report.py
 
 [project.scripts]
 farmstudy = "farmstudy.cli:main"

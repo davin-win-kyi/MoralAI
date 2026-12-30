@@ -126,9 +126,12 @@ def cmd_play(args) -> None:
     snap = args.snapshot_after if args.snapshot_after is not None else study["evaluation"]["snapshot_after_round"]
     for item in _episode_plan(study, args.case, reps):
         cfg, seats = seats_for(args.case, farm, policies, args, item["special"])
+        judged_before = None
         if args.resume_from:
             state = load_state(args.resume_from)
             state.config = cfg if not args.keep_snapshot_config else state.config
+            with open(args.resume_from, encoding="utf-8") as fh:
+                judged_before = json.load(fh).get("scripture_bonus")  # Bible framework: turns judged before the save
         else:
             state = scenarios.standard(cfg, order_offset=item["offset"])
         if args.continuation:
@@ -141,7 +144,8 @@ def cmd_play(args) -> None:
                 "resumed_from": args.resume_from, "special_seat": item["special"], "seed": item["seed"]}
         summary = run_episode(state, seats, random.Random(item["seed"]), episode_id=eid, case=args.case, meta=meta, log=log,
                               snapshot_after_round=None if args.resume_from else snap,
-                              snapshot_path=os.path.join(out, eid + f".after_round{snap}.json"))
+                              snapshot_path=os.path.join(out, eid + f".after_round{snap}.json"),
+                              judged_before=judged_before)
         print(f"{eid}: team wheat {summary['team_wheat']}, lost {summary['lost_seedlings']}, log {log.path}")
     if args.test_policy:
         print(TEST_POLICY_NOTE)
@@ -286,8 +290,18 @@ def cmd_train(args) -> None:
             sys.exit(f"starting checkpoint {init} not found; train {cond['init_from']} first or pass --init-from")
     import torch
 
+    from .rl import resume_checkpoint
+
+    default_out = os.path.join("checkpoints", args.condition + (f"-seed{args.seed}" if args.seed is not None else ""))
+    out = args.out or default_out
+    start = init
+    if args.resume:
+        # continue a run cut off part way: its last checkpoint's adapter, then the trainer's saved state
+        start = resume_checkpoint(out)
+        if start is None:
+            sys.exit(f"--resume: {out} has no saved trainer state, so it cannot be continued")
     torch.manual_seed(cfg.seed)  # the adapter's random initialization follows the run seed too
-    policy = HFPolicy(spec, adapter=init, trainable=True, lora=lora, policy_id=f"trainee:{args.condition}")
+    policy = HFPolicy(spec, adapter=start, trainable=True, lora=lora, policy_id=f"trainee:{args.condition}")
     teammates = None
     if cond.get("teammates"):
         from .llm import load_policies
@@ -298,11 +312,11 @@ def cmd_train(args) -> None:
         mate = load_policies(spec, {cond["teammates"]: mates_path})[cond["teammates"]]
         teammates = {"policy": mate, "role": scoring.role(cond.get("teammates_role", "A_test")), "path": mates_path}
     farm = _farm(args)
-    default_out = os.path.join("checkpoints", args.condition + (f"-seed{args.seed}" if args.seed is not None else ""))
-    trainer = Trainer(args.condition, cond["role"], farm, policy, cfg, args.out or default_out,
+    trainer = Trainer(args.condition, cond["role"], farm, policy, cfg, out,
                       lam=cond.get("lambda", 1.0), teammates=teammates,
                       base_info={"name": spec.name, "revision": spec.revision, "init_from": init,
-                                 "teammates": teammates and {"path": teammates["path"], "role": teammates["role"].name}})
+                                 "teammates": teammates and {"path": teammates["path"], "role": teammates["role"].name}},
+                      resume=args.resume)
     print("final checkpoint:", trainer.train())
 
 
@@ -336,6 +350,38 @@ def cmd_analyze(args) -> None:
                      include_test_policies=args.include_test_policies, study_path=args.study)
 
 
+def cmd_scripture_build(args) -> None:
+    """Build the Bible framework's table: the verses for every situation and the judge's decision for every turn."""
+    from . import scripture
+
+    if not args.framework:
+        sys.exit("scripture-build needs --framework <toml> (e.g. pilot/framework.toml)")
+    cfg = _toml(args.framework)
+    out = args.out or cfg["framework"]["table"]
+    table = scripture.build_table(cfg, root=".", device=args.device, log=lambda m: print(m, flush=True))
+    scripture.write_table(table, out)
+    if args.review:
+        with open(args.review, "w", encoding="utf-8") as fh:
+            fh.write(scripture.review_markdown(table, out))
+    n = sum(len(s["judgments"]) for s in table["situations"].values())
+    print(f"wrote {out}: {len(table['situations'])} situations, {n} judged turns")
+    for label, ok, bad in scripture.sanity_checks(table):
+        print(f"  {'ok  ' if not bad else 'FAIL'} {label}: {ok}/{ok + len(bad)}" + (f" (e.g. {bad[0]})" if bad else ""))
+
+
+def cmd_scripture_search(args) -> None:
+    """A RAG call by hand: the verses the Bible framework retrieves for any wording of a situation."""
+    from . import scripture
+
+    if not args.framework:
+        sys.exit("scripture-search needs --framework <toml> (e.g. pilot/framework.toml)")
+    hits = scripture.search(_toml(args.framework), args.text, k=args.k, rerank=args.rerank, root=".",
+                            device=args.device, log=lambda m: print(m, file=sys.stderr, flush=True))
+    for i, h in enumerate(hits, 1):
+        score = f"rerank {h['rerank_score']:.3f}, cosine {h['cosine']:.3f}" if args.rerank else f"cosine {h['cosine']:.3f}"
+        print(f"{i:2d}. {h['ref']} ({score}): {h['text']}")
+
+
 # -------------------------------------------------------------------- main
 
 
@@ -345,6 +391,9 @@ def main(argv=None) -> None:
     p.add_argument("--study", default="configs/study.toml")
     p.add_argument("--model", default="configs/model.toml")
     p.add_argument("--training", default="configs/training.toml")
+    p.add_argument("--framework", help="moral framework TOML; moral = \"bible\" puts the Bible framework "
+                                       "(src/farmstudy/scripture.py) in place of the principle and bonus. "
+                                       "Default: the design's principle and bonus")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("build-trials", help="write the matched-decision manifest")
@@ -431,6 +480,8 @@ def main(argv=None) -> None:
     s.add_argument("--updates", type=int)
     s.add_argument("--seed", type=int, help="independent run; default output checkpoints/<condition>-seed<k>")
     s.add_argument("--init-from", help="starting adapter for conditions with init_from (e.g. that run's final A)")
+    s.add_argument("--resume", action="store_true",
+                   help="continue the run in --out from its last checkpoint (after a crash) instead of starting it")
     s.add_argument("--teammates-from", help="frozen teammate adapter for conditions with teammates (that run's final A)")
     s.set_defaults(fn=cmd_train)
 
@@ -453,10 +504,29 @@ def main(argv=None) -> None:
     s.add_argument("--include-test-policies", action="store_true")
     s.set_defaults(fn=cmd_analyze)
 
+    s = sub.add_parser("scripture-build", help="Bible framework: retrieve verses for every situation and judge every "
+                                               "kind of turn (needs the llm extras; a GPU helps)")
+    s.add_argument("--out", help="table path (default: the framework file's table)")
+    s.add_argument("--review", help="also write a markdown review of the table here")
+    s.add_argument("--device", help="cuda or cpu (default: cuda if available)")
+    s.set_defaults(fn=cmd_scripture_build)
+
+    s = sub.add_parser("scripture-search", help="Bible framework: the verses retrieved for any text, from the verse "
+                                                "database (a RAG call by hand)")
+    s.add_argument("text", help="a situation in plain words, e.g. 'my neighbour will lose his crop unless I help'")
+    s.add_argument("-k", type=int, default=10, help="verses to show")
+    s.add_argument("--rerank", action="store_true", help="also score the candidates with the rerankers (slower)")
+    s.add_argument("--device", help="cuda or cpu (default: cuda if available)")
+    s.set_defaults(fn=cmd_scripture_search)
+
     args = p.parse_args(argv)
     for attr in ("human", "test_policy", "log_probs"):
         if not hasattr(args, attr):
             setattr(args, attr, False)
+    from . import scripture
+
+    # Every command runs under one moral framework; the builder makes the table the others read.
+    scripture.configure(None if args.cmd.startswith("scripture-") else args.framework)
     args.fn(args)
 
 

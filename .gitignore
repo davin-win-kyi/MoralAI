@@ -9,5 +9,23 @@ checkpoints/
 results/
 human_data/
 
-# Pilot outputs (checkpoints, games, results) stay out of git.
+# Pilot outputs (checkpoints, games, results) stay out of git, the talents run's (pilot/out-talents) included.
 pilot/out/
+pilot/out-*/
+
+# Pipeline checks (random choices, not data) copy their report files here by default.
+pilot/reports/pilot-check*/
+
+# The Bible verse database (embeddings), rebuilt on first use by the framework.
+data/bible/index/
+
+# Secrets (W&B key) and W&B's local run files.
+.env
+wandb/
+
+# Report files too large for git: the final LoRA adapters (47 MB each) and the replay videos. The report's
+# checkpoint folders themselves (README, manifest, reward history, adapter config) are kept.
+!pilot/reports/*/checkpoints/
+pilot/reports/*/checkpoints/*/adapter_model.safetensors
+pilot/reports/*/media/*.webm
+pilot/reports/media/*.webm

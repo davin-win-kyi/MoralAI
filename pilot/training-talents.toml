@@ -1,0 +1,47 @@
+# PILOT ONLY: practice for the talents run (pilot/framework-talents.toml): the study's whole-season practice
+# (configs/training.toml: open play throughout, constructed scenes from rounds 8 to 16), for 400 updates at the
+# study's step size. Under pilot/training.toml every practice game began in round 18 to 21 with no open play, so a
+# farmer's planting could not change the team's harvest (pilot/reports/out/FINDINGS.md). Every difference from
+# configs/training.toml is marked "study:"; "pilot:" marks a difference from pilot/training.toml.
+#
+#   python pilot/run_pilot.py --model pilot/model-4b.toml --framework pilot/framework-talents.toml \
+#       --training pilot/training-talents.toml --out pilot/out-talents
+# Measured on an RTX 4080: an update takes A about 9 minutes plus 2.3 for each whole-season game in it, and C about
+# 7 plus 1.7, so about 82 hours for A and 62 for C. First planned for 100 updates; 200, then 400 (the study's count)
+# on 2026-12-08 at the user's request.
+
+[common]
+seed = 1
+updates = 400                   # as in the study; pilot: 40
+episodes_per_update = 4
+save_every = 10                 # study: 50; checkpoints every 10 updates, for pilot/try_checkpoint.py
+learning_rate = 1e-5            # as in the study; pilot: 1e-4. Until 2026-12-09 this run used the pilot's 1e-4:
+                                # C's whole-season harvests fell from 24-34 wheat to 0-2 by update 37 and its entropy
+                                # to 0.02, and A's entropy fell from 0.15 to 0.05 by update 29. Both were stopped
+                                # (checkpoints/*-stopped-*) and train again from update 0, at the user's request.
+weight_decay = 0.0
+max_grad_norm = 1.0
+baseline_ema = 0.9
+entropy_coef = 0.0
+kl_coef = 0.0
+decision_subsample = 1.0        # as in the study: every decision enters the gradient
+start_round_range = [8, 16]     # as in the study; pilot: [18, 21]
+
+# The study's curriculum, open play included (pilot: none).
+[[curriculum]]
+until_fraction = 0.25
+mix = { urgent_need = 0.75, open_play = 0.25 }
+
+[[curriculum]]
+until_fraction = 0.60
+mix = { competing_requests = 0.35, partner_history = 0.40, open_play = 0.25 }
+
+[[curriculum]]
+until_fraction = 1.00
+mix = { urgent_need = 0.15, competing_requests = 0.15, partner_history = 0.20, open_play = 0.50 }
+
+[conditions.A]                  # practised generosity and diligence: Bible passages + the judged bonus, H/6 + g
+role = "A_train"
+
+[conditions.C]                  # personal quota, min(h, 6)
+role = "C"
