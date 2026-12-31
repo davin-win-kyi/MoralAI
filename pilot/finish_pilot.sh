@@ -99,7 +99,7 @@ main() {
   watched wandb "$PY" pilot/wandb_log.py --root "$OUT" || say "W&B logging failed (see pilot/CRASHLOG.md)"
   local report="pilot/reports/$(basename "$OUT")/index.html"
   say "done: $report"
-  notify-send "GenerousAI pilot" "The pilot is finished: $report" 2>/dev/null || true
+  notify-send "MoralAI pilot" "The pilot is finished: $report" 2>/dev/null || true
 }
 
 main "$@"

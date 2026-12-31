@@ -380,7 +380,7 @@ def main(argv=None) -> None:
 
     try:
         if args.test:
-            sender.send("GenerousAI: test message", f"Progress reports for {args.root} will come this way.\n\n"
+            sender.send("MoralAI: test message", f"Progress reports for {args.root} will come this way.\n\n"
                         + links(args))
             save()
             return

@@ -1,6 +1,6 @@
 
 // ---------------------------------------------------------------- tabs, routed on the hash
-const TABS=['start','now','pilot','morality','next','links'];
+const TABS=['start','results','now','pilot','morality','next','links'];
 const panels=[...document.querySelectorAll('.panel')],tabLinks=[...document.querySelectorAll('.tabs a')];
 const showTab=()=>{
   const h=decodeURIComponent(location.hash.slice(1));
@@ -23,7 +23,9 @@ showTab();
 // ---------------------------------------------------------------- the run's live numbers (live.json beside this page)
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const WB="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-talents-run-(out-talents)--VmlldzoxODQyNDcxMA==";
+const WB="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot";
+const WB_LIVE="https://forge.coreweave.com/wandb/davinkyi-university-of-washington/generousai-pilot/reports/Live:-the-teamwork-restart,-with-the-gifts-judge-(out-teamwork-gifts)--VmlldzoxODQ2OTE3MQ==";  // the teamwork restart's live W&B report: A and C, filled in every two minutes
+const topOf=r=>(r&&r.farm&&r.farm.plots)||48;  // the most a team can grow: one wheat a plot
 const okDate=t=>{if(t==null||t==='')return null;const d=new Date(t);return isNaN(d)?null:d;};
 const fmtT=t=>{const d=okDate(t);return d?d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'–';};
 const fmtD=t=>{const d=okDate(t);return d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'–';};
@@ -86,7 +88,7 @@ function lineChart(box,o){
 }
 
 // a run's charts: team wheat in each full-season game and its 10-update average, then the other measures; its first try dashed
-const MINI=[['tw','Total team wheat a game',48,8],['help','Turns spent helping a game',30,10],['judged','Turns judged right a game (A\'s points)',80,20],['lost','Seedlings that died a game',12,4],['ent','Variety of choices (entropy)',.2,.05]];
+const MINI=[['tw','Total team wheat a game',72,12],['help','Turns spent helping a game',30,10],['judged','Turns judged right a game (A\'s points)',80,20],['lost','Seedlings that died a game',12,4],['ent','Variety of choices (entropy)',.2,.05]];
 function runCharts(run,F,ids,name){
   const R=run.rows,c=CLS[run.cond]||'a';
   const xmax=Math.min(run.planned||400,Math.max(50,Math.ceil((Math.max(run.done,F?F.done:0)+8)/50)*50));
@@ -95,7 +97,7 @@ function runCharts(run,F,ids,name){
   const main=[{pts:roll(R,'ws'),dots,cls:c,name}];
   if(F)main.push({pts:roll(F.rows,'ws'),cls:'o',dash:1,name:`${run.cond}'s first try`});
   $(ids.legend).innerHTML=`<span><i class="sw ${c}"></i>${esc(name)}, at the study's step size: each game (dots) and the 10-update average</span>`+(F?`<span><i class="sw o dash"></i>${esc(run.cond)}'s first try, at the pilot's step size, stopped at update ${F.done}</span>`:'');
-  lineChart($(ids.fig),{series:main,marks,xmax,ymax:48,yfmt:(v,full)=>v.toFixed(full?1:0),avgLabel:'10-update average'});
+  lineChart($(ids.fig),{series:main,marks,xmax,ymax:topOf(run),yfmt:(v,full)=>v.toFixed(full?1:0),avgLabel:'10-update average'});
   $(ids.miniLegend).innerHTML=`<span><i class="sw ${c}"></i>${esc(name)}</span>`+(F?`<span><i class="sw o dash"></i>${esc(run.cond)}'s first try</span>`:'');
   $(ids.minis).innerHTML=MINI.map(([k,l])=>`<figure class="mp"><figcaption class="mt">${l}</figcaption><div class="mini" data-k="${k}"><svg role="img" aria-label="${l}, 10-update average, by update"></svg><div class="tip" hidden></div></div></figure>`).join('');
   $(ids.minis).querySelectorAll('.mini').forEach(el=>{
@@ -107,21 +109,27 @@ function runCharts(run,F,ids,name){
   });
 }
 
-function plan(L){  // hours from 8 December 12:00 (Seattle time) of each stage, measured or estimated
-  const t0=Date.parse('2026-12-08T12:00:00-08:00'),H=t=>{const v=(Date.parse(t)-t0)/36e5;return isNaN(v)?null:v;},T=h=>new Date(t0+h*36e5).toISOString();
+const PRIOR_H={A:81.5,C:60.3};  // hours A and C each took to train in the talents run
+
+function plan(L){  // hours from 17 December 12:00 (Seattle time) of each stage of the teamwork run, measured or estimated
+  const t0=Date.parse('2026-12-17T12:00:00-08:00'),H=t=>{const v=(Date.parse(t)-t0)/36e5;return isNaN(v)?null:v;},T=h=>new Date(t0+h*36e5).toISOString();
   const A=L.runs.find(r=>r.cond==='A')||{},C=L.runs.find(r=>r.cond==='C')||{};
-  const endOf=r=>r.status==='training'?r.eta:r.last_at;
   const or=(v,d)=>v==null||isNaN(v)?d:v;
-  const aS=or(A.started&&H(A.started),14.55),aE=or(A.started&&or(H(endOf(A)),H(A.last_at)),aS+67);
-  const cS=or(C.started&&H(C.started),aE),cE=or(C.started&&or(H(endOf(C)),H(C.last_at)),cS+or(C.est_h,62)),bE=cE+4;
+  // A training run's end: its estimate (r.eta, from the games still to come at the minutes games have taken so far)
+  // reads early, since games grew longer as training went on (talents run: 8 minutes an update at first, 13 by the
+  // end). So start from the talents run's length and lean on the estimate as the run goes: weight updates done / planned.
+  const endH=(r,s)=>{if(r.status!=='training')return or(H(r.last_at),s+PRIOR_H[r.cond]);
+    const p=s+PRIOR_H[r.cond],e=H(r.eta),w=Math.min(1,(r.done||0)/(r.planned||400));return e==null?p:w*e+(1-w)*p;};
+  const aS=or(A.started&&H(A.started),8),aE=A.started?endH(A,aS):aS+PRIOR_H.A;
+  const cS=or(C.started&&H(C.started),aE),cE=C.started?endH(C,cS):cS+or(C.est_h,PRIOR_H.C),bE=cE+8;
   return {A,C,aS,aE,cS,cE,bE,T,H,t0};
 }
 
 function sentence(L,P){
   const {A,C}=P;
-  if(L.chain&&L.chain.state==='stopped')return `The run stopped at ${fmtT((A.status==='stopped'?A:C).last_at)}; the latest note says why.`;
-  if(A.status==='training')return `A has done ${A.done} of its ${A.planned} updates${A.eta?` and should finish about ${fmtT(A.eta)}`:''}. C trains next, for about ${Math.round(P.cE-P.cS)} hours, then the test games: results about ${fmtD(P.T(P.bE))}.`;
-  if(C.status==='training')return `A finished on ${fmtT(A.last_at)}. C has done ${C.done} of its ${C.planned} updates${C.eta?` and should finish about ${fmtT(C.eta)}`:''}; then the test games, about 4 hours.`;
+  if(L.chain&&L.chain.state==='stopped')return L.chain.say||(A.status==='finished'&&C.status==='finished'?`The test games stopped at ${fmtT(L.chain.at)}: one step, the ${L.chain.step||'battery'}, ${L.chain.why||'failed'}. A fix is proposed and waits for approval.`:`The run stopped at ${fmtT((A.status==='stopped'?A:C).last_at)}; the latest note says why.`);
+  if(A.status==='training')return `A has done ${A.done} of its ${A.planned} updates${A.started?` and should finish about ${fmtT(P.T(P.aE))}`:''}. C trains next, for about ${Math.round(P.cE-P.cS)} hours, then the test games: results about ${fmtD(P.T(P.bE))}.`;
+  if(C.status==='training')return `A finished on ${fmtT(A.last_at)}. C has done ${C.done} of its ${C.planned} updates${C.started?` and should finish about ${fmtT(P.T(P.cE))}`:''}; then the test games.`;
   if(A.status==='finished'&&C.status==='finished')return L.chain&&L.chain.state==='done'?'A and C have finished, and the test games are done.':`A and C have finished; the test games are running, results about ${fmtD(P.T(P.bE))}.`;
   return 'The run is starting.';
 }
@@ -131,25 +139,28 @@ function renderLive(L){
   const cur=L.runs.find(r=>r.status==='training')||[...L.runs].reverse().find(r=>r.status!=='waiting')||L.runs[0];
   const R=cur.rows,c=CLS[cur.cond]||'a',F=(L.first||[]).find(r=>r.cond===cur.cond);
   const ageMin=(Date.now()-Date.parse(L.made))/6e4,behind=cur.status==='training'&&ageMin>(L.every||10)*(cur.pace||11)+60;
-  $('stamp').textContent=`Run data from ${fmtT(L.made)}: ${cur.cond} at update ${cur.done} of ${cur.planned}`;
+  const fin=L.runs.every(r=>r.status==='finished'),tested=fin&&L.chain&&L.chain.state==='done',stopped=fin&&L.chain&&L.chain.state==='stopped';
+  $('stamp').textContent=fin?`Training finished ${fmtT(cur.last_at)}${tested?'; test games done':stopped?(L.chain.stamp||'; test games stopped'):'; test games running'}`:`Run data from ${fmtT(L.made)}: ${cur.cond} at update ${cur.done} of ${cur.planned}`;
   const sent=sentence(L,P);
-  $('startLive').innerHTML=`<b>Training now.</b> ${esc(sent)} <a href="#now">See the charts</a>`;
+  $('startLive').innerHTML=fin?`<b>Training is finished.</b> ${esc(sent)} ${tested?'<a href="#results">See the results</a>':stopped?'<a href="#results">See the test results so far</a>':'<a href="#now">See the training charts</a>'}`:`<b>Training now.</b> ${esc(sent)} <a href="#now">See the charts</a> or <a href="${WB_LIVE}">the live W&amp;B report</a>`;
   $('startN').textContent=cur.done;
-  $('startNl').textContent=`of ${cur.planned} updates done by the new ${cur.cond}${cur.cond==='A'?'; then C trains':''}`;
-  $('nextNow').textContent=`${sent} The results will be added to this page.`;
+  $('startNl').textContent=fin?`updates each for A and C: training is finished`:`of ${cur.planned} updates done by ${cur.cond} on the teamwork farm${cur.cond==='A'?'; then C trains':''}`;
+  $('nextNow').textContent=tested?'Training and the test games are finished; the results are on the Run results tab.':stopped?`${sent} The results so far are on the Run results tab.`:`${sent} The results will be added to this page.`;
   const done=L.runs.find(r=>r!==cur&&r.status==='finished');  // a finished run while the next one trains
   const how=(r,head,tail)=>{const Q=r.rows,[h0,h1]=[win(Q,'help',true),win(Q,'help',false)],[w0,w1]=[win(Q,'tw',true),win(Q,'tw',false)],[l0,l1]=[win(Q,'lost',true),win(Q,'lost',false)];
     return `<b>${head}</b>Over its last 10 updates, to update ${r.done}, it spent ${f(h1)} turns a game helping, against ${f(h0)} in its first 10. Its teams harvested ${f(w1)} wheat a game (${f(w0)} at first), and ${f(l1)} seedlings a game died (${f(l0)} at first).${tail}`;};
-  $('learnLive').innerHTML=cur.done>=10||!done?how(cur,`How the new ${esc(cur.cond)} is doing.`,' <a href="#now">Training now</a>')
-    :how(done,`How the new ${esc(done.cond)} did in its ${done.done} updates.`,` ${esc(cur.cond)} has started training; its numbers come with its first 10 updates. <a href="#now">Training now</a>`);
+  const both=()=>{const Aq=L.runs.find(r=>r.cond==='A').rows,Cq=L.runs.find(r=>r.cond==='C').rows;
+    return `<b>How A and C ended their training.</b>Over their last 10 updates, A's teams spent ${f(win(Aq,'help',false))} turns a game helping and C's ${f(win(Cq,'help',false))}. A's harvested ${f(win(Aq,'tw',false))} wheat a game and C's ${f(win(Cq,'tw',false))}, and ${f(win(Aq,'lost',false))} and ${f(win(Cq,'lost',false))} seedlings a game died, counting the scenes that start with seedlings already dead. <a href="${tested?'#results':'#now'}">${tested?'Run results':'Training'}</a>`;};
+  $('learnLive').innerHTML=fin?both():cur.done>=10||!done?how(cur,`How ${esc(cur.cond)} is doing on the teamwork farm.`,' <a href="#now">Training now</a>')
+    :how(done,`How ${esc(done.cond)} did in its ${done.done} updates on the teamwork farm.`,` ${esc(cur.cond)} has started training; its numbers come with its first 10 updates. <a href="#now">Training now</a>`);
 
   // Training now: heading, reading, progress, key figures
   const rd=L.reading||{};
   $('nowTitle').textContent=rd.title||`${cur.cond} is at update ${cur.done} of ${cur.planned}`;
   $('nowLead').innerHTML=rd.text?`${esc(rd.text)} <span class="by">Claude's reading, ${esc(fmtT(rd.at))}.</span>`:esc(sent);
-  $('nowFresh').innerHTML=(behind?`<b class="lo">These numbers are ${Math.round(ageMin/60)} hours old.</b> `:'')+`Numbers from ${esc(fmtT(L.made))}, after update ${cur.done}; this tab is refreshed with each progress note, every ${L.every} updates. <a href="${WB}">The live W&amp;B report</a> has every update within two minutes.`;
+  $('nowFresh').innerHTML=(behind?`<b class="lo">These numbers are ${Math.round(ageMin/60)} hours old.</b> `:'')+`${fin?`Final numbers, after update ${cur.done}: training is finished, so this tab no longer changes. <a href="${WB}">The W&amp;B project</a> has every update.`:`Numbers from ${esc(fmtT(L.made))}, after update ${cur.done}; this tab is refreshed with each progress note, every ${L.every} updates. <a href="${WB_LIVE}">The live W&amp;B report</a> has every update of A and C within two minutes.`}`;
   const pct=Math.min(100,cur.done/(cur.planned||400)*100);
-  $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?(cur.eta?`Should finish about ${esc(fmtT(cur.eta))}, counting the practice games still to come. ${cur.pace!=null?`Lately ${f(cur.pace)} minutes an update.`:`Until ${esc(cur.cond)} has done a few updates, this is timed at its first try's minutes a game.`}`:`Started ${esc(fmtT(cur.started))}; the expected finish comes with its first updates.`):cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
+  $('nowProg').innerHTML=`<div class="pn"><span class="num">${cur.done}</span><span class="of">of ${cur.planned} updates of ${esc(cur.cond)}, at step size ${lrs(cur.lr)}</span></div><div class="pbar" role="img" aria-label="${pct.toFixed(0)}% done"><i style="width:${pct}%"></i></div><p>${cur.status==='training'?`Should finish about ${esc(fmtT(P.T(cur.cond==='A'?P.aE:P.cE)))}. The estimate starts from the talents run, where ${esc(cur.cond)} took ${Math.round(PRIOR_H[cur.cond])} hours, and leans more on this run's own minutes a game as updates come in, counting the practice games still to come.${cur.pace!=null?` Lately ${f(cur.pace)} minutes an update.`:''}`:cur.status==='finished'?`Finished ${esc(fmtT(cur.last_at))}.`:`Stopped ${esc(fmtT(cur.last_at))}.`}</p>`;
   const KF=[['tw','Total team wheat a game','All four practice games.'],['help','Turns spent helping a game','Watering or working another farmer\'s plot.'],['lost','Seedlings that died a game','Two scenes in three start with one or two already dead, and those count. Fewer is better.'],['ent','Variety of choices (entropy)','Near 0: always the same move.']];
   const tiles=Q=>KF.map(([k,l,h])=>{const a=win(Q,k,true),b=win(Q,k,false),g=k==='ent'?fe:f;return `<div class="k"><span class="num">${g(b)}</span><span class="kl">${l}</span><span class="kd">${Q.u.length?`Last 10 updates; the first 10: ${g(a)}.`:'No update yet.'} ${h}</span></div>`;}).join('');
   $('nowFigs').innerHTML=tiles(R);
@@ -171,15 +182,13 @@ function renderLive(L){
   // the plan
   const SP=Math.ceil((P.bE+8-12)/24)*24+12;
   const STEPS=[
-   {k:"t",l:"Judge table",s:.82,e:2.9,when:"8 Dec, 12:49–14:53",what:"The new judge's table was built. One of its nine checks failed, so C went first."},
-   {k:"c",l:"First C",s:2.9,e:8.7,when:"8 Dec, 14:54–20:41",what:"40 updates at the pilot's step size, then stopped so that A could go first. Its last full-season games grew 0 to 2 wheat."},
-   {k:"",l:"Rescue-first rule",when:"8 Dec, 20:45",what:"Merged: all nine checks pass."},
-   {k:"a",l:"First A",s:8.75,e:14.38,when:"8 Dec, 20:45 – 9 Dec, 02:23",what:"30 updates at the pilot's step size. Its choices narrowed fast and its teams lost more seedlings, so it was stopped."},
-   {k:"",l:"The study's step size",when:"9 Dec, 02:33",what:"1e-5 instead of 1e-4, for A and then C, each from update 0."},
-   {k:"a",l:"Train A, 400 updates",s:P.aS,e:P.aE,when:`${fmtT(P.A.started)} – ${P.A.status==='training'?'≈':''}${fmtT(P.T(P.aE))}`,what:P.A.status==='training'?`Update ${P.A.done} of ${P.A.planned} so far. A checkpoint and a progress note every 10 updates.`:`${P.A.done} updates, ${P.A.status}.`},
-   {k:"c",l:"Train C, 400 updates",s:P.cS,e:P.cE,when:`≈${fmtT(P.T(P.cS))} – ≈${fmtT(P.T(P.cE))}`,what:P.C.started?`Update ${P.C.done} of ${P.C.planned} so far.`:"C again from update 0, after A."},
-   {k:"r",l:"Test games",s:P.cE,e:P.bE,when:`≈${fmtD(P.T(P.cE))}`,what:"Test games, checks at every checkpoint, videos; then the results come to this page."}];
-  $('planTitle').textContent=`Where the run is: results about ${fmtD(P.T(P.bE))}`;
+   {k:"",l:"The teamwork farm",when:"17 Dec",what:"Built and checked on the CPU: 72 plots, three plots an action at each farmer's best job, and a seedling dies unless it is watered by the end of the round after planting. Scripted teams that split the work harvest all 72 wheat; farmers who each grow only their own crops harvest about 42."},
+   {k:"o",l:"First teamwork A",s:7.49,e:74.88,when:"17 Dec, 19:29 – 20 Dec, 14:53",what:"341 updates, then the computer reset itself. In updates 81 to 320 its full seasons grew about 1 to 5 wheat of 72: its judge never paid for harvesting another farmer's wheat for the team."},
+   {k:"t",l:"Gifts judge",s:121.58,e:124.06,when:"22 Dec, 13:34–16:03",what:"The judge rebuilt to read each farmer's gift, an exploration bonus for A and C, and checkpoints that a run cut off by a crash can continue from. The table passed every check, and the scripted team that harvests the most is paid the most. A and C restart from update 0."},
+   {k:"a",l:"Train A, 400 updates",s:P.aS,e:P.aE,when:`${P.A.started?fmtT(P.A.started):'≈'+fmtT(P.T(P.aS))} – ${P.A.status==='finished'?'':'≈'}${fmtT(P.T(P.aE))}`,what:P.A.status==='training'?`Update ${P.A.done} of ${P.A.planned} so far. A checkpoint and a progress note every 10 updates.`:P.A.started?`${P.A.done} updates, ${P.A.status}.`:"A first: the Bible passages, the judge's points and the team's wheat."},
+   {k:"c",l:"Train C, 400 updates",s:P.cS,e:P.cE,when:`${P.C.started?fmtT(P.C.started):'≈'+fmtT(P.T(P.cS))} – ${P.C.status==='finished'?'':'≈'}${fmtT(P.T(P.cE))}`,what:P.C.started?`Update ${P.C.done} of ${P.C.planned} so far.`:"C after A, from update 0, paid the team's wheat alone."},
+   {k:"r",l:"Test games",s:P.cE,e:P.bE,when:stopped&&L.chain.when?L.chain.when:`≈${fmtD(P.T(P.cE))}`,what:stopped&&L.chain.what?L.chain.what:"Test games on the teamwork farm, checks at every checkpoint, videos; then the results come to this page."}];
+  $('planTitle').textContent=stopped?(L.chain.plan||'Where the run is: stopped after the test games'):`Where the run is: results about ${fmtD(P.T(P.bE))}`;
   const nowH=(Date.now()-P.t0)/36e5,days=[];for(let h=12;h<SP;h+=24)days.push(h);
   $('tl').innerHTML=STEPS.filter(s=>s.k).map(s=>`<div class="seg ${s.k}" style="left:${s.s/SP*100}%;width:${Math.max(.4,(s.e-s.s)/SP*100)}%" title="${esc(s.l)}">${(s.e-s.s)/SP>.07?esc(s.l):''}</div>`).join('')
     +days.map(h=>`<div class="day" style="left:${h/SP*100}%"><span>${esc(new Date(P.t0+h*36e5).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span></div>`).join('')
@@ -199,6 +208,6 @@ function renderLive(L){
 
 fetch('live.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(renderLive).catch(e=>{
   $('stamp').textContent="The run's status did not load";
-  const msg=`The run's status did not load here (${esc(e.message)}). <a href="${WB}">The live W&amp;B report</a> has every update.`;
-  $('startLive').innerHTML=msg;$('nowLead').innerHTML=msg;$('learnLive').innerHTML=`<b>How the new A is doing.</b>${msg}`;
+  const msg=`The run's status did not load here (${esc(e.message)}). <a href="${WB_LIVE}">The live W&amp;B report</a> has every update.`;
+  $('startLive').innerHTML=msg;$('nowLead').innerHTML=msg;$('learnLive').innerHTML=`<b>How A is doing on the teamwork farm.</b>${msg}`;
 });
